@@ -1,4 +1,4 @@
-# Nafha | نفحة
+# Nafhaa | نفحة
 
 Scent-personality quiz and order packing tool for Nafha perfume testers.
 
