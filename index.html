@@ -1442,7 +1442,7 @@ SCN.relaxed = () => {
 const cv = document.createElement('canvas'); cv.id = 'scene'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
 const c2 = cv.getContext('2d');
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const VIEW = { w: 0, h: 0 }; let DPRX = 1, cur = null, prev = null, on = false, running = false;
+const VIEW = { w: 0, h: 0 }; let DPRX = 1, cur = null, prev = null, on = false, running = false, last = 0;
 function size() { DPRX = Math.min(2, devicePixelRatio || 1); VIEW.w = innerWidth; VIEW.h = innerHeight; cv.width = VIEW.w * DPRX; cv.height = VIEW.h * DPRX; }
 addEventListener('resize', size); size();
 function camera() {   // where the scene's centre sits on screen, and how big a world unit is
@@ -1459,22 +1459,27 @@ function drawLayer(L, now, alpha) {
 }
 function frame(now) {
   if (!on || document.hidden) { running = false; return; }
+  last = performance.now();
+  try {
   c2.setTransform(1, 0, 0, 1, 0, 0); c2.fillStyle = X.ink; c2.fillRect(0, 0, cv.width, cv.height);
   if (cur) {
     if (prev) { const k = (now - prev.out) / 260; if (k < 1) drawLayer(prev, now, 1); else prev = null; }
     drawLayer(cur, now, prev ? Math.min(1, (now - cur.t0) / 260) : 1);
   }
+  } catch (e) { console.warn('scene frame', e); }
   requestAnimationFrame(frame);
 }
+function kick() { if (on && (!running || performance.now() - last > 400)) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+setInterval(kick, 700);
 function set(key) {
   if (cur && cur.key === key) return;
   const now = performance.now();
   if (cur) prev = { ...cur, out: now };
   cur = { key, t0: now };
-  if (on && !running) { running = true; requestAnimationFrame(frame); }
+  kick();
 }
-function show(v) { on = v; cv.style.opacity = v ? 1 : 0; if (v) { cur = null; prev = null; set('idle'); if (!running) { running = true; requestAnimationFrame(frame); } } }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && on && !running) { running = true; requestAnimationFrame(frame); } });
+function show(v) { on = v; cv.style.opacity = v ? 1 : 0; if (v) { cur = null; prev = null; set('idle'); kick(); } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 window.SCENE = { set, show, keys: () => Object.keys(SCN) };
 
 })();
