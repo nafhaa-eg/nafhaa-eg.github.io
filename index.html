@@ -213,8 +213,8 @@ function person(x, y, s, o = {}) {
   const limb = (px, py, a, w, l) => (c) => { c.beginPath(); c.save(); c.translate(px, py); c.rotate(a * f); c.roundRect(-w / 2, 0, w, l, w / 2); c.restore(); };
   const sit = pose === 'sit';
   const parts = sit ? [
-    { p: limb(-11, -64, 0, 15, 50), c: pa, tone: .2 }, { p: limb(11, -64, 0, 15, 50), c: pa, tone: .2 },
-    { p: shape.rect(52, 22, 10, 0, -62), c: pa, tone: .2 },
+    { p: limb(-10, -58, -1.45, 15, 50), c: pa, tone: .2 }, { p: limb(10, -58, -1.35, 15, 50), c: pa, tone: .2 },
+    { p: limb(38 * f, -64, 0, 14, 46), c: pa, tone: .2 }, { p: limb(55 * f, -62, 0, 14, 46), c: pa, tone: .2 },
   ] : [{ p: limb(-9, -62, ll, 15, 62), c: pa, tone: .2 }, { p: limb(9, -62, rl, 15, 62), c: pa, tone: .2 }];
   if (o.girl) parts.push({ p: shape.rect(50, 62, 22, 0, -128), c: hr });
   parts.push({ p: limb(-25, -122, la, 12, 52), c: o.girl ? sk : sh, tone: .22 }, { p: limb(25, -122, ra, 12, 52), c: o.girl ? sk : sh, tone: .22 },
@@ -739,7 +739,8 @@ SCN.relaxed = () => {
   const sw = Math.sin(Math.floor(ST / 3) * .9) * 6;
   cut([{ p: (q) => { q.beginPath(); q.moveTo(-320, -60); q.quadraticCurveTo(0, 150 + sw, 320, -60); q.quadraticCurveTo(0, 110 + sw, -320, -60); }, c: P.terra, tone: .2 }], { x: 0, y: 0, s: pop(.25), id: 4, edge: 4 });
   person(-10, 85 + sw, 1.1 * pop(.4), { shirt: P.sea, pants: P.cocoa, pose: 'sit', id: 46 });
-  cut([{ p: shape.arc(22, Math.PI * 1.1, Math.PI * 1.9, 0, 0), c: P.ink, line: 5 }, { p: shape.rect(10, 16, 3, -21, 2), c: P.red }, { p: shape.rect(10, 16, 3, 21, 2), c: P.red }], { x: -10, y: -60 + sw, s: pop(.5), id: 5, edge: 3 });
+  const hy = 85 + sw - 144 * 1.1;   // centre of the head
+  if (after(.5)) cut([{ p: shape.arc(27, Math.PI * 1.02, Math.PI * 1.98, 0, 0), c: P.ink, line: 6 }, { p: shape.rect(13, 22, 5, -26, 2), c: P.ink }, { p: shape.rect(9, 16, 4, -26, 2), c: P.red }, { p: shape.rect(13, 22, 5, 26, 2), c: P.ink }, { p: shape.rect(9, 16, 4, 26, 2), c: P.red }], { x: -10, y: hy, s: 1, id: 46, edge: 3, shadow: .5 });
   for (let i = 0; i < 4; i++) { const k = ((ST + i * 5) % 20) / 20; label('♪', 40 + i * 40 + Math.sin(k * 6) * 10, -90 - k * 170, { s: 1.2 - k * .5, bg: P.paper, size: 28, id: 80 + i }); }
   label(L('Easy-going', 'على راحتي'), -250, -200, { s: pop(.7), rot: .05, id: 70 });
 };
