@@ -33,7 +33,7 @@
       </div></section>`;
     const sec = wrap.firstChild, s = svg('nf-hero-svg'); s.setAttribute('aria-hidden', 'true'); sec.appendChild(s);
     host.parentNode.insertBefore(wrap, host);
-    NafhaaDrift(s, { dark: true });                    // the banner is dark in both store modes, so the animation keeps its dark palette
+    live.push(NafhaaDrift(s, { dark: dark() }));      // light store → light hero, dark store → dark hero
     const fit = () => { s.setAttribute('viewBox', innerWidth <= 760 ? '140 30 720 420' : '170 10 700 440'); s.setAttribute('preserveAspectRatio', 'xMidYMid slice'); };
     fit(); addEventListener('resize', fit);
   }
