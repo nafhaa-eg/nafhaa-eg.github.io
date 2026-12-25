@@ -41,7 +41,7 @@ p{line-height:1.6;color:#D9CFC2;margin:0}
 .card:focus-visible,.btn:focus-visible,.lang:focus-visible,.back:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .card small{color:var(--muted);font-size:14px}
 .card.big{padding:22px}
-#scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;opacity:0;transition:opacity .4s;pointer-events:none}#stage{height:clamp(200px,36vh,360px);margin:-6px -20px 6px}.wrap{position:relative;z-index:1}
+#scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;opacity:0;transition:opacity .4s;pointer-events:none}#stage{height:30vh}@media(min-width:901px){#stage{height:0}.wrap{margin-left:auto;margin-right:7vw}}.qpanel{background:rgba(23,19,15,.62);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(201,160,80,.22);border-radius:22px;padding:14px 16px 18px}.wrap{position:relative;z-index:1}
 .q .card{background:rgba(30,24,19,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.q .card.picked{border-color:var(--gold);background:rgba(60,45,25,.9)}
 .q h2{text-shadow:0 2px 14px rgba(0,0,0,.6)}
 .card.mini{min-height:0;padding:13px 18px;gap:2px;font-size:15px!important}.card.mini strong{font-weight:500;font-size:16px;color:var(--gold2)}.card.mini small{font-size:13px}
@@ -967,494 +967,502 @@ const STYLE = {
   ones: true,
 };
 
-// ---------- Nafhaa quiz scenes: isometric line art (cth9191/animate "isometric" style, brand palette) ----------
-// Each answer is a small diorama on a plinth; the cube-bot is the quiz-taker acting the answer out.
-// Hover (or touch) an answer: its diorama drops in on springs, then holds with small idle life.
-const VW = 1000, VH = 800;                        // the diorama's virtual stage
-// brand palette for the kit's roles: ink ground, gold edges, dim-gold inner lines, sand = the one bright accent
-Object.assign(PAL, { paper: '#17130F', face: '#17130F', edge: '#C9A050', inner: '#5A4828', accent: '#F3EBDF', text: '#D9CFC2', textD: '#8a7a5c' });
-const GOLD2 = '#E3C27A';
-
-// ---- helpers shared by the scenes ----
-const DROP = (d, hgt = 240) => (1 - spring(TT, d, { k: 130, damp: 0.52 })) * hgt;   // drop-in offset (world z)
-const GROW = (d, o) => clamp(spring(TT, d, o || { k: 150, damp: 0.55 }), 0, 1.15);  // 0 -> 1 with a little overshoot
-const hops = (p, o = 0.5) => { const n = Math.floor((TT - o) / p); return n >= 0 ? [o + n * p, o + Math.max(0, n - 1) * p] : []; };
-function plinth(w = 360, d = 360) {             // the stage every diorama stands on; returns its top z
-  return isoPlates(-w / 2, -d / 2, -DROP(0, 120), w, d, [{ h: 18, r: 30 }, { h: 10, inset: 14, gap: 6, r: 24 }]);
-}
-function flat(z, x0, y0, w, d) { return faceOf([x0, y0, z], [1, 0, 0], [0, 1, 0]); }   // a horizontal face (u = x, v = y)
-function frontY(x, y, z, w, h) { return faceOf([x, y, z + h], [1, 0, 0], [0, 0, -1]); } // the +y face of a box (u along x, v down)
-function frontX(x, y, z, d, h) { return faceOf([x, y, z + h], [0, 1, 0], [0, 0, -1]); } // the +x face of a box (u along y, v down)
-function rod(x, y, z, r, L, axis) {              // a cylinder lying along x or y
-  return axis === 'x' ? isoSlab([x, y - r, z], [0, 1, 0], [0, 0, 1], [1, 0, 0], 2 * r, 2 * r, L, { r, seg: 8, crease: false })
-                      : isoSlab([x - r, y, z], [1, 0, 0], [0, 0, 1], [0, 1, 0], 2 * r, 2 * r, L, { r, seg: 8, crease: false });
-}
-function star2(x, y, s, a) {                     // a tiny twinkle in screen space (inner gold)
-  ctx.save(); ctx.globalAlpha = a; polyPath([[x - s, y], [x + s, y]], false); hair(PAL.edge); ctx.stroke(); polyPath([[x, y - s], [x, y + s]], false); ctx.stroke(); ctx.restore();
-}
-function sky(n, key, top = 40, bot = 260) {      // twinkles across the back of the stage
-  const r = RNG(key).f;
-  for (let i = 0; i < n; i++) { const x = r() * VW, y = top + r() * (bot - top), ph = r() * 6; star2(x, y, 3 + r() * 4, 0.35 + 0.65 * Math.abs(Math.sin(TT * 1.6 + ph))); }
-}
-function moon2(x, y, r) {                        // a crescent: the scene's one bright accent
-  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip();
-  ctx.beginPath(); ctx.rect(x - r, y - r, 2 * r, 2 * r); ctx.arc(x - r * 0.42, y - r * 0.22, r * 0.92, 0, TAU); ctx.fillStyle = PAL.accent; ctx.fill('evenodd'); ctx.restore();
-  ctx.beginPath(); ctx.arc(x, y, r * 1.5, 0, TAU); hair(PAL.inner); ctx.stroke();
-}
-function heart2(x, y, k, fill) {
-  ctx.beginPath();
-  for (let a = 0; a <= TAU + 0.01; a += 0.06) { const hx = 16 * Math.sin(a) ** 3, hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); a ? ctx.lineTo(x + hx * k, y + hy * k) : ctx.moveTo(x + hx * k, y + hy * k); }
-  ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } hair(PAL.edge); ctx.stroke();
-}
-function steam3(x, y, z, n = 2, hgt = 70) {
-  for (let i = 0; i < n; i++) { const P = []; for (let k = 0; k <= 12; k++) { const q = k / 12; P.push([x - 8 + i * 14 + Math.sin(q * 5 + TT * 3 + i * 2) * 7 * q, y - 8 + i * 14, z + 10 + q * hgt]); } line3(P, PAL.inner); }
-}
-
-// ---- scenes, part 1: questions 1-4 (and the idle stage) ----
-const SCN = {};
-SCN.idle = () => {
-  const z = plinth();
-  sky(14, 'idle');
-  cubeBot(0, 40, z, 86, { key: 'idle', look: Math.sin(TT * 0.8) * 0.8, hop: hops(3.2, 1.4) });
+// ---------- Nafhaa quiz scenes v2: full-screen, filled isometric, a human character ----------
+// Projection and springs come from the animate skill's kit (iso(), spring, kick, RNG). Everything here is filled
+// shapes in shades of the brand palette: top face light, left face mid, right face dark.
+const X = {
+  ink: '#17130F', esp: '#241C15', cocoa: '#3B2C20', walnut: '#5A4330', bronze: '#8A6A3A', gold: '#C9A050', honey: '#E3C27A',
+  sand: '#F3EBDF', cream: '#E7D8BF', rose: '#C47E73', blush: '#E2AE9F', terra: '#B5653E', sage: '#7F8C62', olive: '#5E6B45',
+  teal: '#4F7A78', sea: '#6E9C98', plum: '#6B4A58', night: '#1C1F2E', dusk: '#2E2A3A', skin: '#D6A17A', hair: '#2A1B12',
 };
+function hex2(c) { return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); }
+function shade(c, k) { const v = hex2(c), t = k > 0 ? 255 : 0, a = Math.abs(k); return `rgb(${v.map((x) => Math.round(x + (t - x) * a)).join(',')})`; }
+let DL = [];                                                  // display list: drawn back to front by depth
+const add = (k, f) => DL.push({ k, f });
+function poly3(P, fill, edge) { const Q = P.map((p) => iso(p[0], p[1], p[2])); ctx.beginPath(); ctx.moveTo(Q[0][0], Q[0][1]); for (let i = 1; i < Q.length; i++) ctx.lineTo(Q[i][0], Q[i][1]); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = 1 / ISO.u; ctx.stroke(); } }
+// a box: x,y,z back-bottom corner; w along x, d along y, h up. Visible faces: top, +y (left, mid), +x (right, dark)
+function boxNow(x, y, z, w, d, h, c, o = {}) {
+  const e = o.edge === false ? null : shade(c, -0.45);
+  poly3([[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]], o.l || c, e);
+  poly3([[x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h]], o.r || shade(c, -0.25), e);
+  poly3([[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]], o.t || shade(c, 0.16), e);
+}
+const box = (x, y, z, w, d, h, c, o = {}) => add(o.k ?? (x + w / 2 + y + d / 2 + z * 0.02), () => boxNow(x, y, z, w, d, h, c, o));
+// an upright cylinder centred on (x, y)
+function cylNow(x, y, z, r, h, c, o = {}) {
+  const n = 28, top = [], bot = [];
+  for (let i = 0; i <= n; i++) { const a = -Math.PI / 4 + (i / n) * Math.PI; top.push(iso(x + Math.cos(a) * r, y + Math.sin(a) * r, z + h)); bot.push(iso(x + Math.cos(a) * r, y + Math.sin(a) * r, z)); }
+  const g = ctx.createLinearGradient(bot[n][0], 0, bot[0][0], 0); g.addColorStop(0, shade(c, 0.08)); g.addColorStop(1, shade(c, -0.3));
+  ctx.beginPath(); top.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); for (let i = n; i >= 0; i--) ctx.lineTo(bot[i][0], bot[i][1]); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+  ctx.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * TAU, p = iso(x + Math.cos(a) * r, y + Math.sin(a) * r, z + h); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.closePath(); ctx.fillStyle = o.t || shade(c, 0.18); ctx.fill();
+  if (o.edge !== false) { ctx.strokeStyle = shade(c, -0.45); ctx.lineWidth = 1 / ISO.u; ctx.stroke(); }
+}
+const cyl = (x, y, z, r, h, c, o = {}) => add(o.k ?? (x + y + z * 0.02), () => cylNow(x, y, z, r, h, c, o));
+function disc(x, y, z, r, c, k) { add(k ?? (x + y - 999), () => { ctx.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * TAU, p = iso(x + Math.cos(a) * r, y + Math.sin(a) * r, z); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.closePath(); ctx.fillStyle = c; ctx.fill(); }); }
+const flush = () => { DL.sort((a, b) => a.k - b.k); for (const it of DL) it.f(); DL = []; };
+const D2 = (f) => add(1e9, f);                                // screen-space overlay drawn last
 
-// Q1 going out: a little city at night, windows flicking on, the cube hopping to go
-SCN.nightout = () => {
-  sky(26, "night", 40, 300); moon2(840, 120, 38);
-  const z = plinth();
-  const T = [[-170, -170, 70, 190], [-90, -170, 64, 140], [-170, -90, 64, 120], [-20, -170, 60, 100], [-170, -10, 56, 84], [-95, -95, 58, 76]];
-  T.forEach(([x, y, w, h], i) => {
-    const hh = h * GROW(0.15 + i * 0.07, { k: 120, damp: 0.6 });
-    if (hh < 2) return;
-    isoBox(x, y, z, w, w, hh, { r: 4 });
-    const fy = frontY(x, y + w, z, w, hh), fx = frontX(x + w, y, z, w, hh);
-    for (let r = 14; r < hh - 10; r += 22) for (let c = 10; c < w - 10; c += 18) {
-      const on = Math.sin(r * 7 + c * 13 + i * 5 + Math.floor(TT * 1.3 + i)) > 0.1;
-      faceRR(fy, c, r, 8, 10, 1.5, on ? { fill: PAL.edge, stroke: false } : { stroke: PAL.inner });
-      faceRR(fx, c, r, 8, 10, 1.5, Math.sin(r * 3 + c * 11 + i + Math.floor(TT * 1.1)) > 0.3 ? { fill: PAL.edge, stroke: false } : { stroke: PAL.inner });
+// ---- the character: a person built from boxes and cylinders; walks, sits, waves, jumps ----
+// o: { face: 'y' (toward lower-left, default) | 'x' (toward lower-right), pose: 'stand'|'walk'|'sit'|'wave'|'jump'|'point',
+//      shirt, pants, hair, skin, s (scale), k (depth override) }
+function person(x, y, z, o = {}) {
+  const t = TT, s = o.s ?? 1, shirt = o.shirt ?? X.terra, pants = o.pants ?? X.cocoa, skin = o.skin ?? X.skin, hairC = o.hair ?? X.hair;
+  const fx = o.face === 'x', pose = o.pose ?? 'stand';
+  // local frame: lx = to the person's side, ly = forward; mapped to a world box
+  const B = (lx, ly, lz, w, d, h, c, extra = {}) => {
+    lx *= s; ly *= s; lz *= s; w *= s; d *= s; h *= s;
+    const bx = fx ? x + ly : x + lx, by = fx ? y - lx - w : y + ly, bw = fx ? d : w, bd = fx ? w : d;
+    box(bx, by, z + lz, bw, bd, h, c, { k: (o.k ?? x + y) + (bx + bw / 2 - x + by + bd / 2 - y) * 0.01 + lz * 0.0005 + (extra.dk || 0), edge: false });
+  };
+  const walk = pose === 'walk' ? Math.sin(t * 9) : 0, jumpH = pose === 'jump' ? Math.max(0, Math.sin(t * 6)) * 26 : 0;
+  const bob = (pose === 'walk' ? Math.abs(Math.sin(t * 9)) * 2 : Math.sin(t * 2) * 0.8) + jumpH;
+  if (pose === 'sit') {
+    B(-9, 0, 18, 8, 22, 8, pants); B(1, 0, 18, 8, 22, 8, pants);                  // thighs forward
+    B(-9, 18, 0, 8, 7, 18, pants); B(1, 18, 0, 8, 7, 18, pants);                    // shins down
+    B(-9, 18, 0, 8, 12, 4, X.esp); B(1, 18, 0, 8, 12, 4, X.esp);                    // shoes
+  } else {
+    for (const [i, sgn] of [[0, 1], [1, -1]]) {                                     // legs and shoes
+      const sw = walk * 6 * sgn, lift = pose === 'walk' ? Math.max(0, -walk * sgn) * 3 : 0;
+      B(-9 + i * 10, -4 + sw, lift + bob - jumpH + jumpH, 8, 8, 34, pants);
+      B(-9 + i * 10, -4 + sw, lift + bob, 8, 13, 5, X.esp, { dk: 0.001 });
     }
+  }
+  const zt = pose === 'sit' ? 22 : 34 + bob;
+  B(-12, -6, zt, 24, 13, 30, shirt);                                                // torso
+  const armSw = walk * 5;
+  for (const [i, sgn] of [[0, 1], [1, -1]]) {                                       // arms
+    const ax = i ? 12 : -17, up = (pose === 'wave' && i === 1) || (pose === 'jump') ;
+    if (up) { const wv = Math.sin(t * 8) * 3; B(ax + wv * (i ? 1 : -1), -3, zt + 26, 5, 6, 24, shirt); B(ax + wv * (i ? 1 : -1), -3, zt + 50, 5, 6, 6, skin); }
+    else if (pose === 'point' && i === 1) { B(ax, -3, zt + 20, 5, 20, 6, shirt); B(ax, 17, zt + 20, 5, 6, 6, skin); }
+    else { B(ax, -3 - armSw * sgn, zt + 6, 5, 6, 24, shirt); B(ax, -3 - armSw * sgn, zt + 1, 5, 6, 6, skin); }
+  }
+  B(-3, -2, zt + 30, 6, 6, 4, skin);                                                // neck
+  // head: a cylinder with hair; eyes and a smile on the side it faces
+  const hz = z + (zt + 33) * s, hx = x, hy = y, R = 11 * s;
+  const kh = (o.k ?? x + y) + 0.2;
+  cyl(hx, hy, hz, R, 21 * s, skin, { k: kh, edge: false });
+  cyl(hx - (fx ? 2 : 0) * s, hy - (fx ? 0 : 2) * s, hz + 15 * s, R + 1.2 * s, 8 * s, hairC, { k: kh + 0.001, edge: false });
+  add(kh + 0.002, () => {
+    const blink = mod(t + x * 0.01, 4) < 0.12, fwd = fx ? [1, 0] : [0, 1], side = fx ? [0, -1] : [1, 0];
+    for (const e of [-4.2, 4.2]) { const p = iso(hx + fwd[0] * R * 0.92 + side[0] * e * s, hy + fwd[1] * R * 0.92 + side[1] * e * s, hz + 11 * s); ctx.fillStyle = X.hair; ctx.beginPath(); ctx.ellipse(p[0], p[1], 1.6 * s, blink ? 0.4 : 2.2 * s, 0, 0, TAU); ctx.fill(); }
+    const m = iso(hx + fwd[0] * R * 0.95, hy + fwd[1] * R * 0.95, hz + 6 * s); ctx.strokeStyle = shade(skin, -0.45); ctx.lineWidth = 1.4 / ISO.u * ISO.u; ctx.beginPath(); ctx.arc(m[0], m[1] - 1.5 * s, 2.6 * s, 0.2, Math.PI - 0.2); ctx.stroke();
+    const c1 = iso(hx + fwd[0] * R * 0.9 + side[0] * 7 * s, hy + fwd[1] * R * 0.9 + side[1] * 7 * s, hz + 8 * s); ctx.fillStyle = 'rgba(214,120,110,.35)'; ctx.beginPath(); ctx.arc(c1[0], c1[1], 2.2 * s, 0, TAU); ctx.fill();
   });
-  cubeBot(90, 90, z + DROP(0.5), 74, { key: 'out', hop: hops(1.1, 0.9), look: -0.6 });
+  return { top: hz + 23 * s, hand: iso(x + (fx ? 0 : 14) * s, y + (fx ? -14 : 0) * s, z + (zt + 52) * s) };
+}
+
+// ---- environments that fill the whole screen ----
+const DROPF = (d, hgt = 260) => (1 - spring(TT, d, { k: 120, damp: 0.55 })) * hgt;
+const GROWF = (d) => clamp(spring(TT, d, { k: 150, damp: 0.6 }), 0, 1.12);
+function skyFill(top, bot) { add(-9e9, () => { ctx.save(); ctx.setTransform(DPRX, 0, 0, DPRX, 0, 0); const g = ctx.createLinearGradient(0, 0, 0, VIEW.h); g.addColorStop(0, top); g.addColorStop(1, bot); ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW.w, VIEW.h); ctx.restore(); }); }
+function ground(c1, c2, size = 900, tile = 60) {   // a big tiled floor (checker in two shades)
+  for (let i = -size; i < size; i += tile) for (let j = -size; j < size; j += tile) {
+    const c = ((i + j) / tile) % 2 === 0 ? c1 : c2;
+    add(-1e6 + i + j, () => poly3([[i, j, 0], [i + tile, j, 0], [i + tile, j + tile, 0], [i, j + tile, 0]], c));
+  }
+}
+function groundFlat(c, size = 1200) { add(-2e6, () => poly3([[-size, -size, 0], [size, -size, 0], [size, size, 0], [-size, size, 0]], c)); }
+function walls(cL, cR, h = 900, at = -260) {        // two back walls (left: along x at y = at; right: along y at x = at)
+  add(-3e6, () => { poly3([[at, at, 0], [1400, at, 0], [1400, at, h], [at, at, h]], cR); poly3([[at, at, 0], [at, 1400, 0], [at, 1400, h], [at, at, h]], cL); });
+}
+function stars2(n, key, col = X.honey) { const r = RNG(key).f; D2(() => { ctx.save(); ctx.setTransform(DPRX, 0, 0, DPRX, 0, 0); for (let i = 0; i < n; i++) { const x = r() * VIEW.w, y = r() * VIEW.h * 0.5, ph = r() * 6, a = 0.3 + 0.7 * Math.abs(Math.sin(TT * 1.5 + ph)); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 1 + r() * 1.6, 0, TAU); ctx.fill(); } ctx.restore(); }); }
+function moonS(fx, fy, r, col = X.sand) { D2(() => { ctx.save(); ctx.setTransform(DPRX, 0, 0, DPRX, 0, 0); const x = VIEW.w * fx, y = VIEW.h * fy; const g = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * 4); g.addColorStop(0, 'rgba(243,235,223,.25)'); g.addColorStop(1, 'rgba(243,235,223,0)'); ctx.fillStyle = g; ctx.fillRect(x - r * 4, y - r * 4, r * 8, r * 8);
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip(); ctx.beginPath(); ctx.rect(x - r, y - r, 2 * r, 2 * r); ctx.arc(x - r * 0.4, y - r * 0.25, r * 0.9, 0, TAU); ctx.fillStyle = col; ctx.fill('evenodd'); ctx.restore(); }); }
+function sunS(fx, fy, r, col = X.honey) { D2(() => { ctx.save(); ctx.setTransform(DPRX, 0, 0, DPRX, 0, 0); const x = VIEW.w * fx, y = VIEW.h * fy; const g = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * 5); g.addColorStop(0, 'rgba(227,194,122,.45)'); g.addColorStop(1, 'rgba(227,194,122,0)'); ctx.fillStyle = g; ctx.fillRect(x - r * 5, y - r * 5, r * 10, r * 10); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = col; ctx.fill(); ctx.restore(); }); }
+function fallers(n, key, draw, speed = [30, 60]) { const r = RNG(key); D2(() => { ctx.save(); ctx.setTransform(DPRX, 0, 0, DPRX, 0, 0); for (let i = 0; i < n; i++) { const x0 = r.f() * VIEW.w, sp = r.r(speed[0], speed[1]), ph = r.f() * 1000; const y = mod(TT * sp + ph, VIEW.h + 40) - 20, x = x0 + Math.sin(TT + i) * 18; draw(x, y, i, TT); } ctx.restore(); }); }
+
+// ---- v2 scenes, part 1: idle + questions 1-4 ----
+const SCN = {};
+const ME = { shirt: X.terra, pants: X.cocoa };                         // the quiz-taker's outfit, the same in every scene
+SCN.idle = () => {
+  skyFill(X.esp, X.cocoa); ground(X.walnut, shade(X.walnut, -0.08));
+  for (const [x, y, h, c] of [[-200, -160, 90, X.bronze], [160, -200, 60, X.gold], [-160, 150, 50, X.rose], [190, 120, 110, X.sage]]) box(x, y, 0, 60, 60, h, c);
+  person(0, 0, 0, { ...ME, pose: Math.sin(TT * 0.7) > 0.6 ? 'wave' : 'stand' });
 };
 
-// Q1 staying in: a room corner, rain on the window, a lamp, a mug with steam
+// Q1 going out: night city, lit windows flicking, the person walking out the door
+SCN.nightout = () => {
+  skyFill(X.night, X.dusk); stars2(60, 'n1'); moonS(0.82, 0.1, 22);
+  groundFlat(shade(X.night, 0.08)); ground(shade(X.dusk, 0.05), shade(X.dusk, -0.05), 240, 40);
+  const T = [[-330, -330, 120, 260, X.plum], [-190, -340, 110, 200, X.dusk], [-340, -190, 110, 180, X.walnut], [-60, -340, 100, 150, X.plum], [-340, -60, 100, 130, X.teal], [120, -330, 110, 230, X.walnut], [-330, 120, 110, 210, X.dusk], [260, -300, 120, 170, X.teal], [-300, 260, 120, 160, X.plum]];
+  T.forEach(([x, y, w, h, c], i) => {
+    const hh = h * GROWF(0.05 + i * 0.05); if (hh < 3) return;
+    box(x, y, 0, w, w, hh, c);
+    add(x + w / 2 + y + w / 2 + 0.5, () => {
+      for (let r = 16; r < hh - 14; r += 26) for (let q = 12; q < w - 12; q += 22) {
+        const lit = Math.sin(r * 7 + q * 13 + i * 5 + Math.floor(TT * 1.2 + i * 0.7)) > 0.05;
+        poly3([[x + q, y + w + 0.5, r], [x + q + 10, y + w + 0.5, r], [x + q + 10, y + w + 0.5, r + 13], [x + q, y + w + 0.5, r + 13]], lit ? X.honey : shade(c, -0.35));
+        const lit2 = Math.sin(r * 3 + q * 11 + i + Math.floor(TT * 0.9 + i)) > 0.2;
+        poly3([[x + w + 0.5, y + q, r], [x + w + 0.5, y + q + 10, r], [x + w + 0.5, y + q + 10, r + 13], [x + w + 0.5, y + q, r + 13]], lit2 ? X.gold : shade(c, -0.45));
+      }
+    });
+  });
+  for (const [x, y] of [[-40, 120], [140, -60]]) { cyl(x, y, 0, 3, 110, X.esp); cyl(x, y, 110, 9, 10, X.honey, { edge: false }); disc(x, y, 0.3, 'rgba(227,194,122,.18)'); }
+  const q = mod(TT * 0.12, 1);
+  person(-80 + q * 200, 60 - q * 40, 0, { ...ME, pose: 'walk', face: 'x' });
+};
+
+// Q1 staying in: a warm room, rain on the window, a floor lamp, a mug steaming, the person curled on the sofa
 SCN.cozy = () => {
-  const z = plinth();
-  isoPanelY(-170, -180, z, 340, 230 * GROW(0.05), 12, { r: 6 });          // back wall
-  isoPanelX(-180, -168, z, 330, 230 * GROW(0.1), 12, { r: 6 });           // left wall
-  const wf = faceOf([-90, -168, z + 200], [1, 0, 0], [0, 0, -1]);
-  if (GROW(0.25) > 0.5) {
-    faceRR(wf, 0, 0, 150, 110, 6, { stroke: PAL.edge });
-    faceLine(wf, [[75, 0], [75, 110]], PAL.edge); faceLine(wf, [[0, 55], [150, 55]], PAL.edge);
-    for (let i = 0; i < 14; i++) { const u = (i * 37) % 146 + 2, v = ((TT * 140 + i * 53) % 120) - 10; if (v > 0 && v < 100) faceLine(wf, [[u, v], [u - 3, Math.min(108, v + 12)]], PAL.inner); }
-  }
-  const sz = z + DROP(0.35);                                                // the sofa
-  isoBox(-60, -40, sz, 200, 90, 34, { r: 12 }); isoBox(-60, -70, sz, 200, 34, 86, { r: 12 });
-  isoBox(-74, -70, sz, 22, 120, 56, { r: 8 }); isoBox(140, -70, sz, 22, 120, 56, { r: 8 });
-  cubeBot(40, 10, sz + 34, 64, { key: 'cozy', look: 0.5 });
-  const lz = z + DROP(0.5);                                                 // the lamp
-  isoCyl(-130, 120, lz, 26, 8); isoCyl(-130, 120, lz + 8, 4, 150); isoCyl(-130, 120, lz + 150, 40, 46, { fill: PAL.edge });
-  const tz = z + DROP(0.65);                                                // a side table and the mug
-  isoCyl(110, 120, tz, 44, 60); isoMug(110, 120, tz + 60, 20, 34, { steam: true });
+  skyFill(X.cocoa, X.walnut); walls(shade(X.bronze, -0.25), shade(X.bronze, -0.4), 900, -220);
+  ground(shade(X.walnut, 0.1), X.walnut, 800, 50);
+  add(-2.9e6, () => { const y = -220 + 0.5, x0 = -60, z0 = 120, w = 180, h = 150;
+    poly3([[x0, y, z0], [x0 + w, y, z0], [x0 + w, y, z0 + h], [x0, y, z0 + h]], X.night);
+    for (let i = 0; i < 18; i++) { const u = (i * 37) % (w - 8) + 4, v = h - ((TT * 160 + i * 53) % (h + 20)); if (v > 4 && v < h - 4) poly3([[x0 + u, y + 0.2, z0 + v], [x0 + u + 1.5, y + 0.2, z0 + v], [x0 + u - 1, y + 0.2, z0 + v - 14], [x0 + u - 2.5, y + 0.2, z0 + v - 14]], 'rgba(243,235,223,.5)'); }
+    for (const b of [[x0 - 8, z0 - 8, w + 16, 8], [x0 - 8, z0 + h, w + 16, 8], [x0 + w / 2 - 3, z0, 6, h], [x0, z0 + h / 2 - 3, w, 6]]) poly3([[b[0], y + 0.3, b[1]], [b[0] + b[2], y + 0.3, b[1]], [b[0] + b[2], y + 0.3, b[1] + b[3]], [b[0], y + 0.3, b[1] + b[3]]], X.cream); });
+  box(-150, -60, 0, 260, 130, 6, X.rose, { k: -500 });                       // rug
+  const sz = DROPF(0.1);
+  box(-120, -150, sz, 210, 60, 70, X.sage); box(-120, -110, sz, 210, 70, 34, X.sage); box(-140, -150, sz, 24, 130, 52, shade(X.sage, -0.1)); box(90, -150, sz, 24, 130, 52, shade(X.sage, -0.1));
+  box(-60, -100, sz + 34, 40, 30, 22, X.honey);                              // cushion
+  person(10, -80, sz + 30, { ...ME, pose: 'sit' });
+  const lz = DROPF(0.3); cyl(-190, 60, lz, 22, 6, X.esp); cyl(-190, 60, lz, 3, 150, X.esp); cyl(-190, 60, lz + 140, 34, 40, X.honey, { t: X.sand });
+  add(1e8, () => { const p = iso(-190, 60, lz + 140); const g = ctx.createRadialGradient(p[0], p[1], 10, p[0], p[1], 260); g.addColorStop(0, 'rgba(243,200,120,.35)'); g.addColorStop(1, 'rgba(243,200,120,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - 260, p[1] - 260, 520, 520); });
+  const tz = DROPF(0.45); cyl(140, 40, tz, 36, 50, X.walnut); cyl(140, 40, tz + 50, 14, 24, X.cream);
+  add(1e8 + 1, () => { for (let i = 0; i < 3; i++) { ctx.beginPath(); for (let k = 0; k <= 14; k++) { const q = k / 14, p = iso(140 - 6 + i * 6 + Math.sin(q * 5 + TT * 3 + i) * 5 * q, 40, tz + 80 + q * 60); k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.strokeStyle = 'rgba(243,235,223,.45)'; ctx.lineWidth = 2; ctx.stroke(); } });
+  cyl(190, -170, 0, 26, 40, X.terra); cyl(190, -170, 40, 30, 50, X.olive, { t: X.sage });       // plant
 };
 
-// Q2 the food and the streets: market stalls, a string of lanterns, the cube strolling past
+// ---- v2 scenes, part 2: questions 2-6 ----
+const steamF = (x, y, z, n = 3, hgt = 60, k = 1e8) => add(k, () => { for (let i = 0; i < n; i++) { ctx.beginPath(); for (let s = 0; s <= 14; s++) { const q = s / 14, p = iso(x - 6 + i * 6 + Math.sin(q * 5 + TT * 3 + i) * 5 * q, y, z + q * hgt); s ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.strokeStyle = 'rgba(243,235,223,.45)'; ctx.lineWidth = 2; ctx.stroke(); } });
+const glowAt = (x, y, z, r, rgba) => add(1e8 - 1, () => { const p = iso(x, y, z), R = r * ISO.u; const g = ctx.createRadialGradient(p[0], p[1], R * 0.05, p[0], p[1], R); g.addColorStop(0, rgba); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - R, p[1] - R, 2 * R, 2 * R); });
+function lantern(x, y, z, c = X.honey) { cyl(x, y, z, 9, 22, c, { t: X.sand }); glowAt(x, y, z + 10, 70, 'rgba(243,190,110,.30)'); }
+function tree(x, y, s = 1, leaf = X.sage) { cyl(x, y, 0, 7 * s, 60 * s, X.walnut); box(x - 30 * s, y - 30 * s, 50 * s, 60 * s, 60 * s, 50 * s, leaf); box(x - 20 * s, y - 20 * s, 100 * s, 40 * s, 40 * s, 30 * s, shade(leaf, 0.1)); }
+
+// Q2 the food and the streets: a market street, stalls with awnings, lanterns strung overhead
 SCN.streets = () => {
-  const z = plinth(380, 360);
-  const stall = (x, y, d) => { const zz = z + DROP(d); isoBox(x, y, zz, 110, 70, 50, { r: 6 }); isoCyl(x + 8, y + 8, zz + 50, 4, 70); isoCyl(x + 102, y + 8, zz + 50, 4, 70);
-    isoSlab([x - 6, y - 6, zz + 120], [1, 0, 0], [0, 1, 0], [0, 0, 1], 122, 60, 10, { r: 4 }); const tf = flat(zz + 130, x - 6, y - 6); for (let k = 1; k < 6; k++) faceLine(tf, [[k * 20, 0], [k * 20, 60]], PAL.inner);
-    for (let k = 0; k < 4; k++) isoCyl(x + 20 + k * 24, y + 40, zz + 50, 9, 10 + (k % 2) * 6); };
-  stall(-180, -170, 0.2); stall(-30, -170, 0.32);
-  const P = [[-190, 160, z + 170], [-60, 100, z + 140], [60, 40, z + 160], [180, -20, z + 140]];
-  if (GROW(0.45) > 0.3) {
-    isoCyl(-190, 160, z, 4, 170); isoCyl(180, -20, z, 4, 140);
-    const S = isoCable(P, { w: 3 });
-    for (let k = 1; k < 7; k++) { const p = S[Math.floor(k * S.length / 7)], sw = Math.sin(TT * 2 + k) * 4; line3([p, [p[0] + sw, p[1], p[2] - 18]], PAL.edge); isoCyl(p[0] + sw, p[1], p[2] - 40, 9, 22, { fill: k === 3 ? PAL.edge : PAL.face }); }
-  }
-  const walk = mod(TT * 0.18, 1), bx = -150 + walk * 300;
-  cubeBot(bx, 60, z + DROP(0.6), 60, { key: 'walk', look: 0.8, hop: hops(0.55, 0.6) });
+  skyFill(X.dusk, X.terra); ground(X.cream, shade(X.cream, -0.08), 900, 50);
+  box(-900, -20, 0, 1800, 40, 2, X.bronze, { k: -9e5, edge: false });
+  const stall = (x, y, c, d) => { const z = DROPF(d); box(x, y, z, 110, 70, 50, X.walnut); for (let k = 0; k < 4; k++) cyl(x + 18 + k * 25, y + 50, z + 50, 10, 10 + (k % 2) * 6, [X.terra, X.honey, X.sage, X.rose][k]);
+    cyl(x + 6, y + 6, z + 50, 3, 70, X.esp); cyl(x + 104, y + 6, z + 50, 3, 70, X.esp);
+    for (let k = 0; k < 6; k++) box(x - 6 + k * 20.3, y - 6, z + 118, 20.3, 82, 8, k % 2 ? c : X.sand, { edge: false }); };
+  stall(-240, -200, X.terra, 0.1); stall(-90, -230, X.teal, 0.2); stall(70, -250, X.rose, 0.3); stall(-300, -60, X.sage, 0.15);
+  for (let k = 0; k < 9; k++) { const x = -320 + k * 70, y = -110 - k * 10, sw = Math.sin(TT * 2 + k) * 3; lantern(x + sw, y, 150 + Math.sin(k) * 10, k % 3 ? X.honey : X.rose); }
+  const q = mod(TT * 0.1, 1);
+  person(-160 + q * 300, 40, 0, { ...ME, pose: 'walk', face: 'x' });
+  person(120, -60, 0, { shirt: X.teal, pants: X.esp, hair: X.walnut, pose: 'stand' });
 };
 
-// Q2 who I'll become there: a packed suitcase, a signpost, a paper plane looping overhead
+// Q2 who I'll become there: a runway at golden hour, a plane taking off, the person with a suitcase
 SCN.horizon = () => {
-  const z = plinth();
-  const sz = z + DROP(0.2);
-  isoBox(-150, -60, sz, 140, 60, 100, { r: 10 }); const sf = frontY(-150, 0, sz, 140, 100);
-  faceRR(sf, 20, 20, 100, 60, 8, { stroke: PAL.inner }); faceLine(sf, [[70, 20], [70, 80]], PAL.inner);
-  isoSlab([-100, -36, sz + 100], [1, 0, 0], [0, 0, 1], [0, 1, 0], 40, 18, 10, { r: 6 });
-  cubeBot(-80, -30, sz + 100, 54, { key: 'trav', look: 1, hop: hops(2.4, 1.2) });
-  const pz = z + DROP(0.35);
-  isoCyl(110, 60, pz, 5, 200);
-  [[150, 0.0, 'NEW'], [110, -0.0, 'ME']].forEach(([zz, , txt], i) => {
-    const g = GROW(0.5 + i * 0.12); if (g < 0.05) return;
-    const s = isoPanelY(110 - (i ? 90 : 0), 56, pz + zz, 90 * g, 34, 6, { r: 4 }); isoText(slabFace(s), txt, 18, 24, 20, { color: PAL.edge });
-  });
-  const q = mod(TT * 0.22, 1), px = 120 + q * 760, py = 300 - Math.sin(q * Math.PI) * 140;
-  ctx.save(); ctx.setLineDash([6, 10]); ctx.beginPath(); for (let k = 0; k <= 40; k++) { const qq = k / 40 * q, xx = 120 + qq * 760, yy = 300 - Math.sin(qq * Math.PI) * 140; k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } hair(PAL.inner); ctx.stroke(); ctx.restore();
-  const a = Math.atan2(-Math.cos(q * Math.PI) * 140 * Math.PI, 760);
-  ctx.save(); ctx.translate(px, py); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(-16, -12); ctx.lineTo(-8, 0); ctx.lineTo(-16, 12); ctx.closePath(); ctx.fillStyle = PAL.accent; ctx.fill(); ctx.restore();
+  skyFill(X.rose, X.honey); sunS(0.78, 0.16, 34, X.sand);
+  groundFlat(X.cream); box(-900, -60, 0, 1800, 120, 2, X.walnut, { k: -9e5, edge: false });
+  add(-8e5, () => { for (let k = -900; k < 900; k += 80) poly3([[k, -6, 2.2], [k + 40, -6, 2.2], [k + 40, 6, 2.2], [k, 6, 2.2]], X.sand); });
+  const q = mod(TT * 0.18, 1), px = -300 + q * 900, pz = q > 0.3 ? (q - 0.3) * 600 : 0;
+  add(px + 1e5, () => { const p = iso(px, -30, pz + 20), a = -0.25 - (q > 0.3 ? 0.2 : 0); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(a); const s = ISO.u;
+    ctx.fillStyle = X.sand; ctx.beginPath(); ctx.ellipse(0, 0, 60 * s, 11 * s, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = X.cream; ctx.beginPath(); ctx.moveTo(-10 * s, 0); ctx.lineTo(-30 * s, 40 * s); ctx.lineTo(10 * s, 0); ctx.fill(); ctx.beginPath(); ctx.moveTo(-40 * s, 0); ctx.lineTo(-58 * s, -24 * s); ctx.lineTo(-46 * s, 0); ctx.fill();
+    ctx.fillStyle = X.teal; for (let i = 0; i < 6; i++) ctx.fillRect((-20 + i * 9) * s, -3 * s, 4 * s, 3 * s); ctx.restore(); });
+  box(40, 80, DROPF(0.2), 50, 26, 60, X.terra); box(55, 88, DROPF(0.2) + 60, 20, 10, 10, X.esp);
+  person(0, 90, 0, { ...ME, pose: 'wave' });
+  box(-200, 160, 0, 30, 30, 120, X.walnut); box(-215, 150, 110, 60, 12, 30, X.honey); box(-215, 150, 70, 60, 12, 30, X.sage);
 };
 
-// Q3 the numbers that don't add up: a board of figures, one row flagged
+// Q3 the numbers that don't add up: a desk, a big chart on the wall, one red bar
 SCN.numbers = () => {
-  const z = plinth();
-  const bz = z + DROP(0.15);
-  isoCyl(-120, 40, bz, 5, 70); isoCyl(100, 40, bz, 5, 70);
-  const b = isoPanelY(-150, 30, bz + 60, 290, 190, 10, { r: 8 }); const f = slabFace(b);
-  const rows = ['REVENUE  12,400', 'COSTS     9,850', 'MARGIN    3,550', 'ADS       4,900', 'PROFIT   -1,350'];
-  rows.forEach((s, i) => { const n = Math.floor((TT - 0.4 - i * 0.25) * 22); if (n > 0) isoText(f, s, 18, 34 + i * 32, 19, { color: i === 4 ? PAL.accent : PAL.edge, count: n }); });
-  if (TT > 2) { faceRR(f, 10, 140, 270, 28, 6, { stroke: PAL.accent }); }
-  cubeBot(150, 120, z + DROP(0.5), 66, { key: 'num', look: -1, faceX: false, hop: TT > 2 ? [2.05] : [] });
+  skyFill(X.esp, X.cocoa); walls(shade(X.cream, -0.25), shade(X.cream, -0.4), 900, -200); ground(X.walnut, shade(X.walnut, -0.08), 800, 50);
+  add(-2.9e6, () => { const y = -199.5; poly3([[-120, y, 90], [160, y, 90], [160, y, 300], [-120, y, 300]], X.sand);
+    [70, 110, 90, 140, 60, 30].forEach((h, i) => { const hh = h * GROWF(0.2 + i * 0.12); poly3([[-90 + i * 42, y + 0.3, 110], [-62 + i * 42, y + 0.3, 110], [-62 + i * 42, y + 0.3, 110 + hh], [-90 + i * 42, y + 0.3, 110 + hh]], i === 5 ? X.terra : i % 2 ? X.teal : X.gold); });
+    if (TT > 1.6) { const p = iso(150, y, 160); ctx.fillStyle = X.terra; ctx.font = `700 ${26 * ISO.u}px sans-serif`; ctx.fillText('!', p[0], p[1]); } });
+  const dz = DROPF(0.1); box(-60, -120, dz, 180, 80, 70, X.bronze); box(-20, -110, dz + 70, 60, 40, 4, X.esp); cyl(80, -90, dz + 70, 10, 16, X.cream);
+  person(30, 0, 0, { ...ME, pose: 'point', face: 'x' });
+  cyl(-180, 120, 0, 24, 36, X.terra); box(-200, 100, 36, 40, 40, 44, X.olive);
 };
 
-// Q3 encourage first: two cubes, a heart beating between them
+// Q3 encourage first: two friends on a bench, hearts floating up between them
 SCN.heart = () => {
-  const z = plinth();
-  cubeBot(-80, 40, z + DROP(0.2), 70, { key: 'h1', look: 0.9, faceX: true });
-  cubeBot(70, -60, z + DROP(0.35), 70, { key: 'h2', look: -0.9 });
-  const g = GROW(0.8), k = (3.6 + Math.sin(TT * 5) * 0.25 * (Math.sin(TT * 5) > 0 ? 1 : 0.2)) * g;
-  if (g > 0.02) heart2(VW / 2, 230, k, PAL.accent);
+  skyFill(X.blush, X.rose); ground(shade(X.sage, 0.1), X.sage, 900, 60);
+  tree(-220, -200, 1.4, X.olive); tree(200, -240, 1.2, X.sage);
+  box(-90, -40, 0, 180, 50, 26, X.walnut); box(-90, -50, 26, 180, 14, 40, X.walnut);
+  person(-40, -20, 0, { ...ME, pose: 'sit' }); person(40, -20, 0, { shirt: X.teal, pants: X.esp, hair: X.walnut, pose: 'sit' });
+  add(1e8, () => { for (let k = 0; k < 4; k++) { const q = mod(TT * 0.4 + k * 0.25, 1), p = iso(Math.sin(k * 2 + TT) * 20, -20, 110 + q * 140), s = (8 + k % 2 * 3) * ISO.u * (1 - q * 0.3);
+    ctx.save(); ctx.globalAlpha = 1 - q; ctx.fillStyle = k % 2 ? X.terra : X.rose; ctx.beginPath(); for (let a = 0; a <= TAU + 0.01; a += 0.1) { const hx = 16 * Math.sin(a) ** 3, hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); a ? ctx.lineTo(p[0] + hx * s / 16, p[1] + hy * s / 16) : ctx.moveTo(p[0] + hx * s / 16, p[1] + hy * s / 16); } ctx.fill(); ctx.restore(); } });
 };
 
-// Q4 break it into steps: a calendar wall ticking off, day by day
+// Q4 break it into steps: a planning wall with sticky notes moving to "done"
 SCN.plan = () => {
-  const z = plinth();
-  const c = isoPanelY(-160, -150, z + DROP(0.1), 300, 220, 12, { r: 8 }); const f = slabFace(c);
-  faceRR(f, 0, 0, 300, 40, 8, { fill: PAL.edge, stroke: false }); isoText(f, 'PLAN', 18, 30, 22, { color: PAL.face });
-  for (let r = 0; r < 4; r++) for (let q = 0; q < 6; q++) {
-    const i = r * 6 + q, x = 12 + q * 47, y = 52 + r * 40;
-    faceRR(f, x, y, 40, 32, 5, { stroke: PAL.inner });
-    if (TT > 0.6 + i * 0.12) faceLine(f, [[x + 10, y + 17], [x + 17, y + 25], [x + 31, y + 8]], i === Math.floor((TT - 0.6) / 0.12) ? PAL.accent : PAL.edge, 2.6);
-  }
-  cubeBot(110, 110, z + DROP(0.45), 62, { key: 'plan', look: -0.8, hop: hops(1.6, 1.2) });
+  skyFill(X.cocoa, X.walnut); walls(shade(X.sand, -0.2), shade(X.sand, -0.35), 900, -200); ground(X.cream, shade(X.cream, -0.07), 800, 50);
+  add(-2.9e6, () => { const y = -199.5, cols = [X.honey, X.blush, X.sea, X.sage];
+    for (let c = 0; c < 3; c++) poly3([[-150 + c * 110, y, 90], [-50 + c * 110, y, 90], [-50 + c * 110, y, 300], [-150 + c * 110, y, 300]], shade(X.sand, -0.06));
+    for (let i = 0; i < 9; i++) { const done = TT > 0.6 + i * 0.35, col = done ? 2 : (i % 2), row = i % 4; const x = -140 + col * 110 + (i % 2) * 40, z = 260 - row * 42 - (done ? Math.floor(i / 4) * 0 : 0);
+      poly3([[x, y + 0.4, z - 34], [x + 34, y + 0.4, z - 34], [x + 34, y + 0.4, z], [x, y + 0.4, z]], cols[i % 4]); } });
+  box(-120, -100, 0, 160, 60, 60, X.walnut); for (let k = 0; k < 3; k++) box(-100 + k * 30, -90, 60, 24, 34, 4, [X.honey, X.blush, X.sea][k]);
+  person(60, -40, 0, { ...ME, pose: 'point', face: 'y' });
+  cyl(170, 140, 0, 20, 30, X.terra); box(150, 120, 30, 40, 40, 50, X.sage);
 };
 
-// Q4 best under pressure: a clock racing, papers piling up, the cube bouncing
+// Q4 best under pressure: a racing clock, papers flying, coffee cups piling up
 SCN.pressure = () => {
-  const z = plinth();
-  const c = isoPanelY(-150, -150, z + DROP(0.1), 200, 200, 14, { r: 100, seg: 12 }); const f = slabFace(c);
-  for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; faceLine(f, [[100 + Math.cos(a) * 80, 100 + Math.sin(a) * 80], [100 + Math.cos(a) * 90, 100 + Math.sin(a) * 90]], PAL.edge); }
-  const am = TT * 6, ah = TT * 0.5;
-  faceLine(f, [[100, 100], [100 + Math.sin(am) * 72, 100 - Math.cos(am) * 72]], PAL.accent, 3); faceLine(f, [[100, 100], [100 + Math.sin(ah) * 46, 100 - Math.cos(ah) * 46]], PAL.edge, 4);
-  const n = Math.min(9, Math.floor(TT * 3));
-  for (let k = 0; k < n; k++) isoBox(60 - (k % 2) * 4, 40 + (k % 3) * 3, z + k * 9, 110, 80, 8, { r: 3 });
-  cubeBot(-60, 110, z + DROP(0.3), 60, { key: 'press', hop: hops(0.45, 0.4), look: Math.sin(TT * 9) });
+  skyFill(X.terra, X.cocoa); walls(shade(X.terra, -0.35), shade(X.terra, -0.5), 900, -200); ground(X.walnut, shade(X.walnut, -0.1), 800, 50);
+  add(-2.9e6, () => { const c = iso(-100, -200, 230), R = 64 * ISO.u; ctx.save(); ctx.translate(c[0], c[1]); ctx.transform(1, -0.5, 0, 1, 0, 0);
+    ctx.fillStyle = X.sand; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill(); ctx.strokeStyle = X.esp; ctx.lineWidth = 3;
+    const am = TT * 7, ah = TT * 0.6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(am) * R * 0.8, -Math.cos(am) * R * 0.8); ctx.stroke(); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(ah) * R * 0.5, -Math.cos(ah) * R * 0.5); ctx.stroke(); ctx.restore(); });
+  box(-80, -120, 0, 200, 80, 70, X.bronze);
+  const n = Math.min(8, Math.floor(TT * 3)); for (let k = 0; k < n; k++) box(-60 + (k % 2) * 3, -110, 70 + k * 6, 60, 44, 5, k % 2 ? X.sand : X.cream, { edge: false });
+  for (let k = 0; k < 4; k++) cyl(60 + k * 16, -90 + (k % 2) * 14, 70, 7, 16, X.cream);
+  person(20, 10, 0, { ...ME, pose: 'jump' });
+  add(1e8, () => { for (let k = 0; k < 6; k++) { const q = mod(TT * 0.5 + k / 6, 1), p = iso(-40 + k * 30, -60, 90 + q * 200); ctx.save(); ctx.translate(p[0] + Math.sin(TT * 3 + k) * 20, p[1]); ctx.rotate(TT * 2 + k); ctx.globalAlpha = 1 - q; ctx.fillStyle = X.sand; ctx.fillRect(-9 * ISO.u, -6 * ISO.u, 18 * ISO.u, 12 * ISO.u); ctx.restore(); } });
 };
 
-// ---- scenes, part 2: questions 5-8 ----
-
-// Q5 meet lots of people: a grid of cubes, a wave of hellos running through them
+// Q5 meet lots of people: a party, string lights, a crowd mingling
 SCN.crowd = () => {
-  const z = plinth(380, 380);
-  isoGrid(5, 5, (i, j) => {
-    const x = -150 + i * 75, y = -150 + j * 75, d = 0.1 + (i + j) * 0.05;
-    if (TT < d) return;
-    const me = i === 2 && j === 4;
-    cubeBot(x, y, z + DROP(d, 160), me ? 50 : 40, { key: 'c' + i + j, hop: hops(2.2, 0.8 + (i + j) * 0.09), look: me ? 0 : Math.sin(i * 3 + j) });
-  });
+  skyFill(X.plum, X.dusk); ground(shade(X.plum, -0.2), shade(X.plum, -0.32), 900, 50); stars2(30, 'cr');
+  const outfits = [[X.teal, X.esp], [X.rose, X.cocoa], [X.honey, X.walnut], [X.sage, X.esp], [X.sand, X.cocoa], [X.blush, X.esp]];
+  const R = RNG('crowd');
+  for (let i = 0; i < 16; i++) { const x = R.r(-260, 260), y = R.r(-260, 220), o = outfits[i % 6]; if (Math.hypot(x, y) < 60) continue; person(x, y, 0, { shirt: o[0], pants: o[1], hair: i % 3 ? X.hair : X.walnut, pose: i % 4 === 0 ? 'wave' : 'stand', face: i % 2 ? 'x' : 'y' }); }
+  person(0, 0, 0, { ...ME, pose: 'wave' });
+  for (let k = 0; k < 12; k++) { const a = k / 12; lantern(-300 + a * 600, -300 + a * 200, 180 + Math.sin(a * Math.PI) * -30, [X.honey, X.rose, X.sea][k % 3]); }
 };
 
-// Q5 one person, a proper talk: two cubes at a small table with two cups
+// Q5 one person, a proper talk: a café table for two, warm light
 SCN.pair = () => {
-  const z = plinth();
-  const tz = z + DROP(0.15);
-  isoCyl(0, 0, tz, 8, 70); isoCyl(0, 0, tz + 70, 70, 10);
-  cubeBot(-20, -120, z + DROP(0.3), 66, { key: 'p1', look: 0.6, faceX: false });
-  isoMug(-26, -12, tz + 80, 16, 26, { steam: true }); isoMug(26, 22, tz + 80, 16, 26, { steam: true });
-  cubeBot(120, 20, z + DROP(0.45), 66, { key: 'p2', look: -0.6, faceX: false });
-  const g = GROW(1.1); if (g > 0.05) { ctx.save(); ctx.globalAlpha = Math.min(1, g); for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(445 + k * 22, 170 + Math.sin(TT * 4 + k) * 3, 5, 0, TAU); ctx.fillStyle = k === 1 ? PAL.accent : PAL.edge; ctx.fill(); } ctx.restore(); }
+  skyFill(X.cocoa, X.terra); walls(shade(X.terra, -0.3), shade(X.terra, -0.45), 900, -220); ground(X.cream, shade(X.cream, -0.08), 800, 40);
+  lantern(0, -20, 220); add(-2.8e6, () => { const p = iso(0, -20, 240); ctx.strokeStyle = X.esp; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] - 400); ctx.stroke(); });
+  cyl(0, -20, 0, 8, 70, X.esp); cyl(0, -20, 70, 56, 6, X.walnut);
+  cyl(-18, -32, 76, 9, 14, X.cream); cyl(20, -8, 76, 9, 14, X.cream); steamF(-18, -32, 92, 2, 40); steamF(20, -8, 92, 2, 40, 1e8 + 1);
+  person(-80, -40, 0, { ...ME, pose: 'sit', face: 'x' }); box(-104, -56, 0, 30, 32, 22, X.honey);
+  person(60, 40, 0, { shirt: X.teal, pants: X.esp, hair: X.walnut, pose: 'sit', face: 'y' });
+  cyl(200, -160, 0, 22, 30, X.terra); box(180, -180, 30, 40, 40, 60, X.olive);
 };
 
-// Q6 the masterful classic: a gilded frame on an easel, a portrait inside (also used for "classic" style)
+// Q6 the masterful classic: a gallery wall with a gilded portrait, the person admiring it (also used for "classic" style)
 SCN.frame = () => {
-  const z = plinth();
-  const ez = z + DROP(0.1);
-  line3([[-30, -60, ez], [-10, -40, ez + 280]], PAL.edge); line3([[60, -120, ez], [-10, -40, ez + 280]], PAL.edge); line3([[-60, 40, ez], [-10, -40, ez + 280]], PAL.edge);
-  const p = isoPanelY(-110, -50, ez + 60, 200, 230 * GROW(0.3), 14, { r: 4 }); const f = slabFace(p);
-  if (GROW(0.3) > 0.9) {
-    faceRR(f, 12, 12, 176, 206, 3, { stroke: PAL.edge }); faceRR(f, 22, 22, 156, 186, 2, { stroke: PAL.inner });
-    faceEll(f, 100, 92, 30, 36, { stroke: PAL.edge }); facePath(f, [[46, 200], [60, 150], [100, 134], [140, 150], [154, 200]], false); hair(PAL.edge); ctx.stroke();
-    faceEll(f, 100, 30, 8, 4, { fill: PAL.accent });
-  }
-  cubeBot(130, 120, z + DROP(0.5), 60, { key: 'fr', look: -1 });
+  skyFill(X.esp, X.cocoa); walls(shade(X.rose, -0.45), shade(X.rose, -0.55), 900, -200); ground(X.cream, shade(X.cream, -0.1), 800, 60);
+  add(-2.9e6, () => { const y = -199.5; poly3([[-110, y, 100], [110, y, 100], [110, y, 330], [-110, y, 330]], X.gold); poly3([[-92, y + 0.3, 118], [92, y + 0.3, 118], [92, y + 0.3, 312], [-92, y + 0.3, 312]], X.walnut);
+    const c = iso(0, y + 0.5, 240), s = ISO.u; ctx.save(); ctx.translate(c[0], c[1]); ctx.transform(1, -0.5, 0, 1, 0, 0); ctx.fillStyle = X.skin; ctx.beginPath(); ctx.ellipse(0, -20 * s, 26 * s, 32 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = X.teal; ctx.beginPath(); ctx.ellipse(0, 60 * s, 60 * s, 38 * s, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = X.hair; ctx.beginPath(); ctx.ellipse(0, -42 * s, 28 * s, 14 * s, 0, Math.PI, 0); ctx.fill(); ctx.restore();
+    for (const x of [-200, 200]) poly3([[x - 40, y, 140], [x + 40, y, 140], [x + 40, y, 250], [x - 40, y, 250]], x < 0 ? X.sage : X.honey); });
+  box(-60, -150, 0, 120, 20, 40, X.esp); for (const x of [-60, 60]) cyl(x, -100, 0, 3, 80, X.gold);
+  person(0, 30, 0, { ...ME, pose: 'stand' });
 };
 
-// Q6 the strange piece nobody can explain: a sculpture of tumbling blocks
+// Q6 the strange piece nobody can explain: a floating, slowly turning sculpture
 SCN.blob = () => {
-  const z = plinth();
-  const pz = z + DROP(0.1);
-  isoBox(-60, -60, pz, 120, 120, 50, { r: 6 });
-  const top = pz + 50, n = 4;
-  for (let k = 0; k < n; k++) {
-    const a = TT * (0.5 + k * 0.17) + k, s = 70 - k * 12, zz = top + 10 + k * 62 + Math.sin(TT * 1.3 + k) * 6;
-    if (TT < 0.3 + k * 0.15) continue;
-    const ax = [Math.cos(a), Math.sin(a), 0], ay = [-Math.sin(a) * Math.cos(a * 0.7), Math.cos(a) * Math.cos(a * 0.7), Math.sin(a * 0.7)];
-    const nz = vcross(ax, ay), o = vsub([0, 0, zz], vadd(vadd(vsc(ax, s / 2), vsc(ay, s / 2)), vsc(nz, s / 2)));
-    isoSlab(o, ax, ay, nz, s, s, s, { r: k % 2 ? s / 2 : 6, fill: k === 2 ? PAL.edge : PAL.face });
-  }
-  cubeBot(140, 100, z + DROP(0.5), 58, { key: 'bl', look: -0.5 + Math.sin(TT) * 0.5 });
+  skyFill(X.plum, X.teal); ground(shade(X.sand, -0.15), shade(X.sand, -0.25), 900, 70);
+  box(-60, -120, 0, 120, 120, 50, X.cream);
+  add(1e6, () => { const c = iso(0, -60, 170 + Math.sin(TT * 1.5) * 10), s = ISO.u;
+    for (let k = 0; k < 5; k++) { const a = TT * (0.6 + k * 0.2) + k * 1.3, r = (30 + k * 6) * s; ctx.save(); ctx.translate(c[0] + Math.cos(a) * 30 * s, c[1] + Math.sin(a * 1.3) * 26 * s); ctx.rotate(a); ctx.fillStyle = [X.terra, X.honey, X.sea, X.rose, X.sage][k]; ctx.globalAlpha = 0.9;
+      if (k % 2) { ctx.fillRect(-r / 2, -r / 2, r, r); } else { ctx.beginPath(); ctx.arc(0, 0, r / 2, 0, TAU); ctx.fill(); } ctx.restore(); } });
+  person(90, 60, 0, { ...ME, pose: 'stand', face: 'y' });
+  person(-110, 90, 0, { shirt: X.honey, pants: X.esp, hair: X.walnut, pose: 'point', face: 'x' });
 };
 
-// Q7 how they think: a network of ideas, a pulse running along the links
+// ---- v2 scenes, part 3: questions 7-12 ----
+
+// Q7 how they think: a constellation of ideas linked over the person's head, a spark running through it
 SCN.network = () => {
-  const z = plinth();
-  const N = [[-130, -120, 40], [-20, -150, 110], [100, -100, 60], [-120, 10, 120], [10, -20, 180], [130, 30, 100], [-40, 120, 70], [90, 130, 140]];
+  skyFill(X.night, X.teal); ground(shade(X.teal, -0.4), shade(X.teal, -0.5), 900, 60); stars2(40, 'net', X.sea);
+  const N = [[-160, -140, 150], [-40, -200, 200], [100, -160, 170], [-150, 0, 210], [0, -60, 230], [140, -20, 190], [-60, 100, 170], [90, 110, 205]];
   const L = [[0, 1], [1, 2], [0, 3], [1, 4], [2, 5], [3, 4], [4, 5], [3, 6], [4, 7], [5, 7], [6, 7]];
-  N.forEach(([x, y, h], i) => { const g = GROW(0.1 + i * 0.08); if (g > 0.02) isoCyl(x, y, z, 6, h * g); });
-  if (TT > 0.9) L.forEach(([a, b]) => { const A = N[a], B2 = N[b]; line3([[A[0], A[1], z + A[2]], [B2[0], B2[1], z + B2[2]]], PAL.inner); });
-  N.forEach(([x, y, h], i) => { if (GROW(0.1 + i * 0.08) > 0.9) { const p = iso(x, y, z + h); ctx.beginPath(); ctx.arc(p[0], p[1], 12, 0, TAU); ctx.fillStyle = PAL.face; ctx.fill(); hair(PAL.edge); ctx.stroke(); } });
-  if (TT > 1.2) { const e = L[Math.floor(TT * 1.5) % L.length], q = mod(TT * 1.5, 1), A = N[e[0]], B2 = N[e[1]];
-    const p = iso(lerp(A[0], B2[0], q), lerp(A[1], B2[1], q), z + lerp(A[2], B2[2], q)); ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, TAU); ctx.fillStyle = PAL.accent; ctx.fill(); }
-  cubeBot(150, -150, z + DROP(0.4), 54, { key: 'net', look: -0.8 });
+  add(1e7, () => { ctx.lineWidth = 2;
+    L.forEach(([a, b]) => { const A = iso(...N[a]), B2 = iso(...N[b]); ctx.strokeStyle = 'rgba(227,194,122,.45)'; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B2[0], B2[1]); ctx.stroke(); });
+    N.forEach((n, i) => { const p = iso(...n), r = (6 + Math.sin(TT * 2 + i) * 1.5) * ISO.u * GROWF(0.1 + i * 0.07); ctx.fillStyle = i % 3 ? X.honey : X.sea; ctx.beginPath(); ctx.arc(p[0], p[1], r * 1.6, 0, TAU); ctx.fill(); });
+    const e = L[mod(Math.floor(TT * 1.4), L.length)], q = mod(TT * 1.4, 1), A = N[e[0]], B2 = N[e[1]], p = iso(lerp(A[0], B2[0], q), lerp(A[1], B2[1], q), lerp(A[2], B2[2], q));
+    ctx.fillStyle = X.sand; ctx.beginPath(); ctx.arc(p[0], p[1], 6 * ISO.u, 0, TAU); ctx.fill(); });
+  person(0, 0, 0, { ...ME, pose: 'point', face: 'x' });
+  box(-240, 120, 0, 80, 60, 70, X.walnut); for (let k = 0; k < 3; k++) box(-235, 125 + k * 2, 70 + k * 12, 70, 50, 10, [X.terra, X.sea, X.honey][k]);
 };
 
-// Q7 how they made me feel: two cubes, warm rings spreading across the floor between them
+// Q7 how they made me feel: a hug, warm rings spreading across the floor
 SCN.ripple = () => {
-  const z = plinth();
-  const fp = flat(z, 0, 0);
-  for (let k = 0; k < 4; k++) { const r = mod(TT * 50 + k * 45, 180); if (r > 6) { facePath(fp, ellipsePts(0, 0, r, r, 0, 40), true); ctx.save(); ctx.globalAlpha = 1 - r / 180; hair(k % 2 ? PAL.inner : PAL.edge); ctx.stroke(); ctx.restore(); } }
-  cubeBot(-50, -50, z + DROP(0.2), 70, { key: 'r1', look: 0.7, faceX: true });
-  cubeBot(110, 30, z + DROP(0.35), 56, { key: 'r2', look: -0.6, hop: hops(2.6, 1.2) });
-  heart2(VW / 2 + 10, 250 - mod(TT * 30, 60), 1.4, PAL.accent);
+  skyFill(X.blush, X.terra); groundFlat(shade(X.rose, -0.15));
+  add(-1e6 + 1, () => { for (let k = 0; k < 6; k++) { const r = mod(TT * 60 + k * 70, 420); ctx.beginPath(); for (let i = 0; i <= 48; i++) { const a = i / 48 * TAU, p = iso(Math.cos(a) * r, Math.sin(a) * r, 0.5); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.strokeStyle = `rgba(243,235,223,${0.5 * (1 - r / 420)})`; ctx.lineWidth = 3; ctx.stroke(); } });
+  person(-14, -6, 0, { ...ME, pose: 'wave', face: 'x' }); person(20, 14, 0, { shirt: X.sea, pants: X.esp, hair: X.walnut, pose: 'wave', face: 'y' });
+  for (const [x, y, c] of [[-200, -160, X.honey], [180, -200, X.sage], [-160, 180, X.sand]]) { cyl(x, y, 0, 22, 30, X.terra); box(x - 20, y - 20, 30, 40, 40, 50, c); }
 };
 
-// Q8 organised: a phone lying flat, its apps rising into a neat grid
+// Q8 organised: a tidy desk, a phone with apps rising into a neat grid, a shelf in perfect order
 SCN.grid = () => {
-  const z = plinth();
-  const pz = z + DROP(0.1);
-  const ph = isoBox(-80, -150, pz, 160, 300, 14, { r: 26 });
-  const f = flat(pz + 14, -80, -150);
-  faceRR(f, 12, 16, 136, 268, 18, { stroke: PAL.inner });
-  for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) {
-    const d = 0.3 + (r + c) * 0.06, h = 12 * GROW(d, { k: 200, damp: 0.5 }); if (h < 0.5) continue;
-    isoBox(-80 + 24 + c * 40, -150 + 30 + r * 46, pz + 14, 30, 30, h, { r: 8, fill: r === 0 && c === 1 ? PAL.edge : PAL.face });
-  }
-  cubeBot(140, 60, z + DROP(0.5), 60, { key: 'org', look: -0.9 });
+  skyFill(X.sand, X.cream); walls(shade(X.sage, -0.1), shade(X.sage, -0.25), 900, -200); ground(shade(X.cream, -0.05), shade(X.cream, -0.12), 800, 40);
+  add(-2.9e6, () => { const y = -199.5; for (let r = 0; r < 3; r++) { poly3([[-160, y, 120 + r * 70], [160, y, 120 + r * 70], [160, y, 126 + r * 70], [-160, y, 126 + r * 70]], X.walnut); for (let b = 0; b < 8; b++) poly3([[-150 + b * 38, y + 0.3, 126 + r * 70], [-122 + b * 38, y + 0.3, 126 + r * 70], [-122 + b * 38, y + 0.3, 176 + r * 70], [-150 + b * 38, y + 0.3, 176 + r * 70]], [X.terra, X.honey, X.sea, X.rose][(b + r) % 4]); } });
+  box(-110, -120, 0, 220, 90, 70, X.bronze); box(-40, -105, 70, 80, 140, 6, X.esp, { k: 200 });
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) { const h = 8 * GROWF(0.3 + (r + c) * 0.08); if (h > 0.5) box(-32 + c * 26, -95 + r * 30, 76, 18, 18, h, [X.honey, X.sea, X.rose, X.sage][(r + c) % 4], { k: 300 + r + c, edge: false }); }
+  person(20, 60, 0, { ...ME, pose: 'stand' });
 };
 
-// Q8 creative chaos: app tiles scattered and tumbling, but the cube knows where everything is
+// Q8 creative chaos: tiles and things tumbling around the person, who looks completely at home
 SCN.chaos = () => {
-  const z = plinth();
-  const pz = z + DROP(0.1);
-  isoBox(-80, -150, pz, 160, 300, 14, { r: 26 });
-  const rr = RNG('chaos');
-  for (let k = 0; k < 14; k++) {
-    const x = rr.r(-150, 120), y = rr.r(-160, 120), a = rr.r(0, TAU) + Math.sin(TT * 0.8 + k) * 0.3, zz = pz + 14 + rr.r(0, 50) + Math.sin(TT * 1.5 + k) * 8;
-    if (TT < 0.25 + k * 0.05) continue;
-    const ax = [Math.cos(a), Math.sin(a), 0], ay = [-Math.sin(a), Math.cos(a), 0];
-    isoSlab([x, y, zz], ax, ay, [0, 0, 1], 30, 30, 10, { r: 8, fill: k === 5 ? PAL.edge : PAL.face });
-  }
-  cubeBot(140, 70, z + DROP(0.5), 60, { key: 'cha', look: Math.sin(TT * 2), hop: hops(1.8, 1) });
+  skyFill(X.honey, X.terra); ground(shade(X.honey, -0.2), shade(X.honey, -0.3), 900, 70);
+  add(1e7, () => { const R = RNG('ch'); for (let k = 0; k < 22; k++) { const x = R.r(-300, 300), y = R.r(-300, 200), z = R.r(60, 300) + Math.sin(TT * 1.4 + k) * 12, p = iso(x, y, z), s = R.r(10, 20) * ISO.u;
+    ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(TT * R.r(-1, 1) + k); ctx.fillStyle = [X.teal, X.rose, X.sand, X.plum, X.sage][k % 5]; ctx.beginPath(); if (k % 3 === 0) ctx.arc(0, 0, s / 2, 0, TAU); else ctx.rect(-s / 2, -s / 2, s, s); ctx.fill(); ctx.restore(); } });
+  box(-200, -160, 0, 70, 50, 30, X.walnut); box(140, -120, 0, 50, 70, 20, X.plum); box(-150, 140, 0, 60, 40, 46, X.sage);
+  person(0, 0, 0, { ...ME, pose: 'jump' });
 };
 
-// ---- scenes, part 3: questions 9-12 ----
-
-// Q9 sea breeze and fresh lemon: half sand, half sea with waves, lemon halves on the shore
+// Q9 sea breeze and fresh lemon: a beach, waves rolling, lemons on a towel
 SCN.sea = () => {
-  const z = plinth(380, 360);
-  const wz = z + DROP(0.1, 80);
-  isoBox(-190, -180, wz, 190, 360, 6, { r: 10 });                 // the water slab
-  const wf = flat(wz + 6, -190, -180);
-  for (let k = 0; k < 6; k++) { const P = []; for (let s = 0; s <= 24; s++) { const v = s * 15; P.push([20 + k * 28 + Math.sin(v * 0.05 + TT * 2 + k) * 8, v]); } faceLine(wf, P, k % 2 ? PAL.inner : PAL.edge); }
-  [[60, -60, 0.4], [110, 20, 0.55], [50, 90, 0.7]].forEach(([x, y, d], i) => {
-    const lz = z + DROP(d); isoCyl(x, y, lz, 34, 12, { fill: i === 1 ? PAL.edge : PAL.face });
-    const tf = flat(lz + 12, x, y); facePath(tf, ellipsePts(0, 0, 26, 26, 0, 24), true); hair(PAL.inner); ctx.stroke();
-    for (let s = 0; s < 8; s++) { const a = s / 8 * TAU; faceLine(tf, [[0, 0], [Math.cos(a) * 26, Math.sin(a) * 26]], PAL.inner); }
-  });
-  cubeBot(140, 130, z + DROP(0.8), 50, { key: 'sea', look: -0.8 });
-  sky(8, 'sea', 60, 220);
+  skyFill(X.sea, X.cream); sunS(0.8, 0.12, 26, X.sand);
+  groundFlat(X.cream);
+  add(-1.5e6, () => { poly3([[-1200, -1200, 0.2], [1200, -1200, 0.2], [1200, -120, 0.2], [-1200, -120, 0.2]], X.teal);
+    for (let k = 0; k < 7; k++) { ctx.beginPath(); for (let x = -900; x <= 900; x += 30) { const y = -140 - k * 60 + Math.sin(x * 0.02 + TT * 1.8 + k) * 10, p = iso(x, y, 0.4); x > -900 ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.strokeStyle = `rgba(243,235,223,${0.55 - k * 0.06})`; ctx.lineWidth = 2.5; ctx.stroke(); } });
+  box(-120, -40, 0, 150, 80, 2, X.rose, { k: -1e5 }); for (let k = 0; k < 3; k++) cyl(-80 + k * 40, -10 + (k % 2) * 16, 2, 16, 8, X.honey, { t: X.sand });
+  cyl(120, -60, 0, 4, 160, X.walnut); disc(120, -60, 0.5, 'rgba(0,0,0,.1)');
+  add(1e6, () => { const top = iso(120, -60, 160); ctx.fillStyle = X.terra; ctx.beginPath(); ctx.moveTo(top[0], top[1] - 6 * ISO.u); ctx.ellipse(top[0], top[1] + 22 * ISO.u, 90 * ISO.u, 28 * ISO.u, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); });
+  person(40, 60, 0, { ...ME, pose: 'wave' });
 };
 
-// Q9 clean linen and soft florals: folded towels, a vase with stems
+// Q9 clean linen and soft florals: a sunny laundry line, sheets waving, a vase of flowers
 SCN.linen = () => {
-  const z = plinth();
-  const tz = z + DROP(0.15);
-  for (let k = 0; k < 4; k++) isoBox(-140 + (k % 2) * 6, -110 + (k % 2) * 4, tz + k * 26, 150, 110, 24 * GROW(0.2 + k * 0.1), { r: 12 });
-  const vz = z + DROP(0.5);
-  isoCyl(90, -20, vz, 30, 70); isoCyl(90, -20, vz + 70, 18, 20);
-  for (let k = 0; k < 4; k++) { const sw = Math.sin(TT * 1.2 + k) * 6, top = [90 + (k - 1.5) * 20 + sw, -20 - (k - 1.5) * 10, vz + 170 + (k % 2) * 30];
-    line3([[90, -20, vz + 90], top], PAL.edge); const p = isoP(top);
-    for (let s = 0; s < 5; s++) { const a = s / 5 * TAU + k; ctx.beginPath(); ctx.ellipse(p[0] + Math.cos(a) * 8, p[1] + Math.sin(a) * 8, 7, 4, a, 0, TAU); ctx.fillStyle = k === 2 ? PAL.accent : PAL.face; ctx.fill(); hair(PAL.edge); ctx.stroke(); } }
-  cubeBot(70, 120, z + DROP(0.7), 56, { key: 'lin', look: -0.4 });
+  skyFill(X.sea, X.sand); ground(shade(X.sage, 0.2), shade(X.sage, 0.1), 900, 60);
+  cyl(-200, -120, 0, 4, 170, X.walnut); cyl(200, -160, 0, 4, 170, X.walnut);
+  add(1e5, () => { const A = iso(-200, -120, 168), B2 = iso(200, -160, 168); ctx.strokeStyle = X.esp; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.quadraticCurveTo((A[0] + B2[0]) / 2, (A[1] + B2[1]) / 2 + 20 * ISO.u, B2[0], B2[1]); ctx.stroke();
+    for (let k = 0; k < 4; k++) { const q = 0.15 + k * 0.22, x = lerp(A[0], B2[0], q), y = lerp(A[1], B2[1], q) + Math.sin(q * Math.PI) * 18 * ISO.u, w = 54 * ISO.u, h = 70 * ISO.u, wv = Math.sin(TT * 2.5 + k) * 8 * ISO.u;
+      ctx.fillStyle = [X.sand, X.blush, X.cream, X.sea][k]; ctx.beginPath(); ctx.moveTo(x - w / 2, y - w * 0.12); ctx.lineTo(x + w / 2, y + w * 0.12); ctx.quadraticCurveTo(x + w / 2 + wv, y + h / 2, x + w / 2 + wv * 0.5, y + h + w * 0.12); ctx.lineTo(x - w / 2 + wv * 0.5, y + h - w * 0.12); ctx.quadraticCurveTo(x - w / 2 + wv, y + h / 2, x - w / 2, y - w * 0.12); ctx.fill(); } });
+  box(60, 40, 0, 60, 60, 50, X.walnut); cyl(90, 70, 50, 14, 36, X.cream);
+  add(9e5, () => { for (let k = 0; k < 5; k++) { const p = iso(90 + (k - 2) * 8, 70, 110 + (k % 2) * 14 + Math.sin(TT * 2 + k) * 2); ctx.fillStyle = [X.rose, X.honey, X.blush, X.sand, X.rose][k]; ctx.beginPath(); ctx.arc(p[0], p[1], 6 * ISO.u, 0, TAU); ctx.fill(); } });
+  person(-40, 40, 0, { ...ME, pose: 'stand' });
 };
 
-// Q9 night jasmine and deep rose: plants under the moon, petals drifting down
+// Q9 night jasmine and deep rose: a moonlit garden, white flowers glowing, petals drifting
 SCN.jasmine = () => {
-  sky(18, 'jas', 40, 260); moon2(830, 120, 34);
-  const z = plinth();
-  isoPlant(-120, -100, z + DROP(0.1), 1.3, { ph: 0 }); isoPlant(-10, -140, z + DROP(0.25), 1.1, { ph: 1 }); isoPlant(110, -60, z + DROP(0.4), 1.2, { ph: 2 });
-  const rr = RNG('pet');
-  for (let k = 0; k < 10; k++) { const x0 = rr.r(150, 850), sp = rr.r(30, 55), y = mod(TT * sp + rr.r(0, 600), 600) + 60, x = x0 + Math.sin(TT + k) * 20;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(TT + k); ctx.beginPath(); ctx.ellipse(0, 0, 7, 4, 0, 0, TAU); ctx.fillStyle = PAL.face; ctx.fill(); hair(PAL.edge); ctx.stroke(); ctx.restore(); }
-  cubeBot(60, 120, z + DROP(0.6), 56, { key: 'jas', look: -0.3 });
+  skyFill(X.night, X.plum); stars2(50, 'jas'); moonS(0.8, 0.1, 20);
+  ground(shade(X.olive, -0.35), shade(X.olive, -0.45), 900, 60);
+  for (const [x, y, s] of [[-200, -160, 1.2], [-60, -240, 1], [140, -180, 1.3], [-240, 40, 0.9], [220, 40, 1]]) { box(x - 40 * s, y - 40 * s, 0, 80 * s, 80 * s, 50 * s, X.olive); box(x - 30 * s, y - 30 * s, 50 * s, 60 * s, 60 * s, 30 * s, shade(X.olive, 0.1));
+    add(x + y + 5, () => { for (let k = 0; k < 7; k++) { const p = iso(x + Math.cos(k * 1.7) * 30 * s, y + Math.sin(k * 2.3) * 30 * s, (60 + (k % 3) * 12) * s), g = 0.6 + 0.4 * Math.sin(TT * 2 + k + x); ctx.fillStyle = k % 3 ? `rgba(243,235,223,${g})` : X.rose; ctx.beginPath(); ctx.arc(p[0], p[1], 4 * ISO.u, 0, TAU); ctx.fill(); } }); }
+  fallers(14, 'pet', (x, y, i, t) => { ctx.save(); ctx.translate(x, y); ctx.rotate(t + i); ctx.fillStyle = i % 2 ? X.sand : X.rose; ctx.beginPath(); ctx.ellipse(0, 0, 5, 3, 0, 0, TAU); ctx.fill(); ctx.restore(); }, [20, 40]);
+  person(0, 30, 0, { ...ME, pose: 'stand' });
 };
 
-// Q9 vanilla, cinnamon, leather: a steaming cup, cinnamon sticks, a leather-bound book
+// Q9 vanilla, cinnamon, leather: a warm kitchen corner, a steaming cup, cinnamon and a leather armchair
 SCN.vanilla = () => {
-  const z = plinth();
-  const bz = z + DROP(0.1);
-  isoBox(-150, -130, bz, 170, 120, 26, { r: 8 }); isoBox(-150, -130, bz + 26, 170, 120, 6, { r: 8, fill: PAL.edge });
-  const cz = z + DROP(0.3);
-  for (let k = 0; k < 3; k++) rod(-120 + k * 6, 40 + k * 20, cz + k * 2, 9, 150, 'x');
-  const mz = z + DROP(0.5);
-  isoMug(110, -30, mz, 36, 60, { steam: false }); steam3(110, -30, mz + 60, 3, 110);
-  cubeBot(110, 120, z + DROP(0.7), 56, { key: 'van', look: -0.7 });
+  skyFill(X.cocoa, X.terra); walls(shade(X.honey, -0.35), shade(X.honey, -0.5), 900, -200); ground(X.walnut, shade(X.walnut, -0.1), 800, 50);
+  box(-170, -180, 0, 140, 90, 50, X.terra); box(-180, -190, 0, 30, 110, 80, X.terra); box(-30, -190, 0, 30, 110, 80, X.terra); box(-170, -190, 50, 140, 26, 70, shade(X.terra, -0.1));
+  box(40, -160, 0, 150, 70, 80, X.bronze); cyl(90, -130, 80, 16, 26, X.cream); steamF(90, -130, 110, 3, 70);
+  for (let k = 0; k < 3; k++) box(130 + k * 4, -150 + k * 10, 80 + k * 6, 46, 8, 6, X.terra, { edge: false });
+  person(-100, -60, 0, { ...ME, pose: 'stand' });
+  glowAt(90, -130, 120, 160, 'rgba(243,190,110,.25)');
 };
 
-// Q9 incense in an old souk: arches, a hanging lantern, smoke curling up from a burner
+// Q9 incense in an old souk: arches, hanging lanterns, smoke curling up
 SCN.souk = () => {
-  const z = plinth();
-  const a = isoPanelY(-170, -180, z, 340, 230 * GROW(0.05), 12, { r: 6 }); const f = slabFace(a);
-  if (GROW(0.05) > 0.9) for (let k = 0; k < 3; k++) { const x = 20 + k * 106; facePath(f, [[x, 230], [x, 80], ...arcPts(x + 44, 80, 44, Math.PI, TAU, 14), [x + 88, 230]], false); hair(PAL.edge); ctx.stroke();
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) faceEll(f, x + 22 + c * 22, 110 + r * 26, 6, 6, { stroke: PAL.inner }); }
-  const lz = z + 240, sw = Math.sin(TT * 1.4) * 8;
-  line3([[0, -40, lz + 60], [sw, -40, lz]], PAL.edge);
-  isoCyl(sw, -40, lz - 50, 22, 50); faceEll(frontY(sw - 22, -18, lz - 50, 44, 50), 22, 25, 8, 12, { fill: PAL.accent });
-  const bz = z + DROP(0.35);
-  isoCyl(40, 80, bz, 40, 30); isoCyl(40, 80, bz + 30, 30, 14);
-  for (let i = 0; i < 3; i++) { const P = []; for (let k = 0; k <= 22; k++) { const q = k / 22; P.push([40 + Math.sin(q * 6 + TT * 1.6 + i * 2) * 18 * q + i * 6, 80 + Math.cos(q * 5 + TT + i) * 10 * q, bz + 50 + q * 220]); } line3(P, i === 1 ? PAL.edge : PAL.inner); }
-  cubeBot(-110, 110, z + DROP(0.6), 56, { key: 'souk', look: 0.6 });
+  skyFill(X.esp, X.terra); walls(shade(X.terra, -0.25), shade(X.terra, -0.4), 900, -200); ground(X.cream, shade(X.honey, -0.1), 800, 40);
+  add(-2.9e6, () => { const y = -199.5; for (let k = 0; k < 4; k++) { const x = -260 + k * 140; const P = [[x, y, 0], [x + 90, y, 0], [x + 90, y, 180]]; for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI; P.push([x + 45 + Math.cos(a) * 45, y, 180 + Math.sin(a) * 50]); } P.push([x, y, 180]); poly3(P, shade(X.esp, 0.1)); } });
+  for (let k = 0; k < 4; k++) { const x = -170 + k * 110, sw = Math.sin(TT * 1.3 + k) * 4; lantern(x + sw, -100, 200 + (k % 2) * 20, [X.honey, X.rose, X.sea, X.honey][k]); }
+  cyl(60, 40, 0, 30, 30, X.bronze); cyl(60, 40, 30, 20, 12, X.gold);
+  add(1e8, () => { for (let i = 0; i < 4; i++) { ctx.beginPath(); for (let k = 0; k <= 26; k++) { const q = k / 26, p = iso(60 + Math.sin(q * 6 + TT * 1.4 + i * 2) * 22 * q + i * 5, 40 + Math.cos(q * 5 + TT + i) * 12 * q, 50 + q * 260); k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.strokeStyle = `rgba(243,235,223,${0.35 - i * 0.05})`; ctx.lineWidth = 3; ctx.stroke(); } });
+  box(-200, 60, 0, 80, 60, 40, X.plum); box(-200, 60, 40, 80, 60, 10, X.honey, { edge: false });
+  person(-40, 80, 0, { ...ME, pose: 'stand', face: 'x' });
 };
 
-// Q10 summer: a beach umbrella, a towel, the sun turning overhead
+// Q10 summer: beach umbrella, towel, ice cream, blazing sun
 SCN.summer = () => {
-  const sx = 190, sy = 150; ctx.beginPath(); ctx.arc(sx, sy, 40, 0, TAU); ctx.fillStyle = PAL.accent; ctx.fill();
-  for (let k = 0; k < 12; k++) { const a = k / 12 * TAU + TT * 0.3; polyPath([[sx + Math.cos(a) * 54, sy + Math.sin(a) * 54], [sx + Math.cos(a) * 72, sy + Math.sin(a) * 72]], false); hair(PAL.edge); ctx.stroke(); }
-  const z = plinth();
-  isoBox(-150, -40, z + DROP(0.2, 60), 190, 110, 4, { r: 6 }); const tf = flat(z + 4, -150, -40); for (let k = 1; k < 5; k++) faceLine(tf, [[k * 38, 6], [k * 38, 104]], PAL.inner);
-  const uz = z + DROP(0.35), top = [40, -100, uz + 230];
-  line3([[40, -100, uz], top], PAL.edge);
-  const R2 = 130, P = []; for (let k = 0; k <= 16; k++) { const a = k / 16 * TAU; P.push(isoP([40 + Math.cos(a) * R2, -100 + Math.sin(a) * R2, uz + 170])); }
-  polyPath(P, true); ctx.fillStyle = PAL.face; ctx.fill(); hair(PAL.edge); ctx.stroke();
-  for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; polyPath([isoP(top), isoP([40 + Math.cos(a) * R2, -100 + Math.sin(a) * R2, uz + 170])], false); hair(PAL.edge); ctx.stroke(); }
-  cubeBot(-60, 20, z + 4 + DROP(0.6), 56, { key: 'sum', look: 0.4 });
+  skyFill(X.honey, X.cream); sunS(0.2, 0.12, 40, X.sand);
+  groundFlat(shade(X.cream, 0.05)); ground(X.cream, shade(X.cream, -0.06), 700, 80);
+  box(-140, -20, 0, 160, 80, 2, X.teal, { k: -1e5 }); box(-140, -20, 0.2, 160, 16, 2.2, X.sand, { k: -1e5 + 1, edge: false });
+  cyl(60, -60, 0, 4, 170, X.walnut);
+  add(1e6, () => { const top = iso(60, -60, 170), s = ISO.u; ctx.fillStyle = X.terra; ctx.beginPath(); ctx.moveTo(top[0], top[1] - 8 * s); ctx.ellipse(top[0], top[1] + 24 * s, 100 * s, 30 * s, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = X.sand; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(top[0], top[1] - 8 * s); ctx.lineTo(top[0] - 70 * s + k * 50 * s, top[1] + 22 * s); ctx.lineTo(top[0] - 50 * s + k * 50 * s, top[1] + 24 * s); ctx.fill(); } });
+  person(-60, 20, 0, { ...ME, pose: 'wave', shirt: X.sea });
+  cyl(160, 80, 0, 20, 36, X.rose); cyl(160, 80, 36, 24, 6, X.honey);
 };
 
-// Q10 spring: a branch blossoming, petals budding open one after another
+// Q10 spring: a blossom tree in full bloom, petals falling, flowers popping up
 SCN.spring = () => {
-  const z = plinth();
-  const tz = z + DROP(0.1);
-  isoCyl(-40, -60, tz, 16, 170);
-  const B3 = [[-40, -60, tz + 170], [-120, -90, tz + 250], [40, -30, tz + 260], [-30, -120, tz + 300]];
-  B3.slice(1).forEach((b) => line3([B3[0], b], PAL.edge));
-  const rr = RNG('bud');
-  for (let k = 0; k < 16; k++) { const b = B3[1 + (k % 3)], t = rr.r(0.2, 1), p = [lerp(B3[0][0], b[0], t) + rr.n(20), lerp(B3[0][1], b[1], t) + rr.n(20), lerp(B3[0][2], b[2], t) + rr.n(16)];
-    const g = GROW(0.4 + k * 0.08); if (g < 0.05) continue; const q = isoP(p);
-    for (let s = 0; s < 5; s++) { const a = s / 5 * TAU + k; ctx.beginPath(); ctx.ellipse(q[0] + Math.cos(a) * 7 * g, q[1] + Math.sin(a) * 7 * g, 6 * g, 3.5 * g, a, 0, TAU); ctx.fillStyle = k === 7 ? PAL.accent : PAL.face; ctx.fill(); hair(PAL.edge); ctx.stroke(); } }
-  isoPlant(120, 60, z + DROP(0.5), 0.9, { ph: 1 });
-  cubeBot(60, 140, z + DROP(0.7), 52, { key: 'spr', look: -0.5, hop: hops(2.4, 1.6) });
+  skyFill(X.sea, X.blush); ground(shade(X.sage, 0.15), shade(X.sage, 0.05), 900, 60);
+  cyl(-90, -120, 0, 12, 120, X.walnut);
+  for (const [x, y, z, s] of [[-90, -120, 120, 70], [-140, -90, 100, 50], [-40, -150, 110, 50], [-90, -120, 170, 46]]) { const g = GROWF(0.1); box(x - s * g, y - s * g, z, 2 * s * g, 2 * s * g, s * 0.9 * g, X.blush); }
+  for (let k = 0; k < 10; k++) { const x = -40 + (k % 5) * 50, y = 60 + Math.floor(k / 5) * 50, g = GROWF(0.4 + k * 0.1); if (g < 0.05) continue; cyl(x, y, 0, 2, 26 * g, X.olive); cyl(x, y, 26 * g, 8 * g, 6, [X.rose, X.honey, X.sand, X.blush][k % 4]); }
+  fallers(16, 'spr', (x, y, i, t) => { ctx.save(); ctx.translate(x, y); ctx.rotate(t + i); ctx.fillStyle = i % 2 ? X.blush : X.sand; ctx.beginPath(); ctx.ellipse(0, 0, 5, 3, 0, 0, TAU); ctx.fill(); ctx.restore(); }, [25, 45]);
+  person(60, -20, 0, { ...ME, pose: 'wave' });
 };
 
-// Q10 autumn: a tree letting its leaves go, a pile growing at its foot
+// Q10 autumn: an orange tree letting go, leaves swirling down, a pile at its foot
 SCN.autumn = () => {
-  const z = plinth();
-  const tz = z + DROP(0.1);
-  isoCyl(-40, -60, tz, 16, 160);
-  [[-110, -120, 150, 120, 80], [-30, -130, 175, 100, 90], [-100, -50, 165, 90, 70], [-60, -100, 235, 90, 70]].forEach(([x, y, h, w, hh], i) => { const g = GROW(0.2 + i * 0.1); if (g > 0.3) isoBox(x, y, tz + h - (1 - Math.min(1, g)) * 30, w, w * 0.9, hh, { r: 26, fill: i === 3 ? PAL.edge : PAL.face }); });
-  const n = Math.min(10, Math.floor(TT * 2)); for (let k = 0; k < n; k++) isoBox(40 + (k % 4) * 14, 30 + Math.floor(k / 4) * 12, z + Math.floor(k / 5) * 6, 16, 10, 5, { r: 3 });
-  const rr = RNG('leaf');
-  for (let k = 0; k < 9; k++) { const x0 = rr.r(250, 700), sp = rr.r(40, 70), y = mod(TT * sp + rr.r(0, 500), 450) + 150, x = x0 + Math.sin(TT * 1.5 + k) * 30;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(TT * 1.4 + k); ctx.beginPath(); ctx.moveTo(0, -9); ctx.quadraticCurveTo(8, 0, 0, 9); ctx.quadraticCurveTo(-8, 0, 0, -9); ctx.fillStyle = k % 3 ? PAL.face : PAL.edge; ctx.fill(); hair(PAL.edge); ctx.stroke(); ctx.restore(); }
-  cubeBot(110, 120, z + DROP(0.5), 54, { key: 'aut', look: -0.7 });
+  skyFill(X.terra, X.honey); ground(shade(X.bronze, 0.1), X.bronze, 900, 60);
+  tree(-120, -120, 1.5, X.terra); tree(160, -200, 1.1, X.honey);
+  for (let k = 0; k < 8; k++) box(-60 + (k % 4) * 16, 0 + Math.floor(k / 4) * 14, 0, 18, 12, 6 + (k % 3) * 3, [X.terra, X.honey, X.rose][k % 3], { edge: false });
+  fallers(22, 'aut', (x, y, i, t) => { ctx.save(); ctx.translate(x, y); ctx.rotate(t * 1.4 + i); ctx.fillStyle = [X.terra, X.honey, X.rose, X.bronze][i % 4]; ctx.beginPath(); ctx.moveTo(0, -8); ctx.quadraticCurveTo(7, 0, 0, 8); ctx.quadraticCurveTo(-7, 0, 0, -8); ctx.fill(); ctx.restore(); }, [35, 65]);
+  person(60, 40, 0, { ...ME, pose: 'stand', shirt: X.olive });
 };
 
-// Q10 winter: snow falling and settling, the cube wearing a little cap of it
+// Q10 winter: snow falling over a cabin, the person bundled up, snow settling
 SCN.winter = () => {
-  const z = plinth();
-  const s = Math.min(1, TT / 4), sz = z + 8 * s;
-  if (s > 0.05) isoBox(-170, -170, z, 340, 340, 8 * s, { r: 20 });
-  isoBox(-150, -150, sz + DROP(0.15), 110, 90, 70, { r: 8 }); isoSlab([-160, -160, sz + DROP(0.15) + 70], [1, 0, 0], [0, 1, 0], [0, 0, 1], 130, 110, 14 * (0.3 + s), { r: 10 });
-  const bot = cubeBot(60, 60, sz + DROP(0.4), 64, { key: 'win', look: -0.3 });
-  if (s > 0.3) isoBox(60 - 28, 60 - 28, bot.top - 4, 56, 56, 10 * s, { r: 14 });
-  const rr = RNG('snow');
-  for (let k = 0; k < 40; k++) { const x = mod(rr.r(0, VW) + Math.sin(TT + k) * 20, VW), y = mod(TT * rr.r(25, 55) + rr.r(0, VH), VH); ctx.beginPath(); ctx.arc(x, y, rr.r(2, 4), 0, TAU); ctx.fillStyle = k === 0 ? PAL.accent : PAL.edge; ctx.fill(); }
+  skyFill(X.night, shade(X.sea, -0.2)); const s = Math.min(1, TT / 3);
+  ground(shade(X.sand, -0.05 * (1 - s)), shade(X.sand, -0.12), 900, 60);
+  box(-220, -220, 0, 160, 120, 100, X.walnut); add(-220 + 80 - 220 + 60 + 1, () => { poly3([[-230, -230, 100], [-50, -230, 100], [-50, -160, 150], [-230, -160, 150]], X.sand); poly3([[-50, -230, 100], [-50, -90, 100], [-50, -160, 150]], shade(X.sand, -0.1)); });
+  add(-220 + 160 - 220 + 120 + 2, () => { poly3([[-140, -100 + 0.4, 20], [-100, -100 + 0.4, 20], [-100, -100 + 0.4, 60], [-140, -100 + 0.4, 60]], X.honey); });
+  tree(180, -160, 1.1, shade(X.olive, -0.2));
+  person(20, 20, 0, { ...ME, pose: 'stand', shirt: X.rose, pants: X.esp });
+  fallers(70, 'snow', (x, y, i) => { ctx.fillStyle = X.sand; ctx.beginPath(); ctx.arc(x, y, 1.5 + (i % 3), 0, TAU); ctx.fill(); }, [25, 55]);
 };
 
-// Q11 only when close: a small ring of scent hugging the cube
+// Q11 only when close: a soft glow hugging the person, a perfume bottle in hand
 SCN.aura = () => {
-  const z = plinth();
-  const fp = flat(z, 0, 0), r = 70 + Math.sin(TT * 2.4) * 6;
-  facePath(fp, ellipsePts(0, 0, r, r, 0, 36), true); hair(PAL.edge); ctx.stroke();
-  facePath(fp, ellipsePts(0, 0, r * 0.75, r * 0.75, 0, 36), true); hair(PAL.inner); ctx.stroke();
-  const bz = z + DROP(0.2); isoCyl(-120, -100, bz, 22, 60); isoCyl(-120, -100, bz + 60, 10, 14, { fill: PAL.edge });
-  cubeBot(0, 0, z + DROP(0.35), 70, { key: 'aura', look: 0.2 });
+  skyFill(X.cocoa, X.plum); ground(shade(X.plum, -0.15), shade(X.plum, -0.25), 900, 60);
+  glowAt(0, 0, 50, 90 + Math.sin(TT * 2) * 8, 'rgba(227,194,122,.45)');
+  disc(0, 0, 0.5, 'rgba(227,194,122,.25)');
+  person(0, 0, 0, { ...ME, pose: 'stand' });
+  cyl(26, 10, 0, 12, 34, X.gold); cyl(26, 10, 34, 5, 8, X.esp);
 };
 
-// Q11 when I walk past: the cube gliding by, a trail of scent rings left behind
+// Q11 when I walk past: the person strolling, a ribbon of scent trailing behind
 SCN.trail = () => {
-  const z = plinth(380, 360);
-  const q = mod(TT * 0.22, 1), x = -160 + q * 320, y = 40;
-  const fp = flat(z, 0, 0);
-  for (let k = 1; k < 9; k++) { const xx = x - k * 34; if (xx < -175) break; facePath(fp, ellipsePts(xx, y, 26 - k * 2, 26 - k * 2, 0, 24), true); ctx.save(); ctx.globalAlpha = 1 - k / 9; hair(PAL.edge); ctx.stroke(); ctx.restore(); }
-  isoCyl(-120, -120, z + DROP(0.2), 18, 110); isoCyl(60, -140, z + DROP(0.3), 18, 140);
-  cubeBot(x, y, z, 60, { key: 'trail', look: 1, hop: hops(0.5, 0.2) });
+  skyFill(X.teal, X.sea); ground(X.cream, shade(X.cream, -0.08), 900, 50);
+  const q = mod(TT * 0.12, 1), x = -220 + q * 440;
+  add(1e7, () => { ctx.lineCap = 'round'; for (let k = 0; k < 30; k++) { const xx = x - k * 10, p = iso(xx, 30 - Math.sin(k * 0.3 + TT * 2) * 10, 60 + Math.sin(k * 0.4 + TT * 3) * 8); ctx.fillStyle = `rgba(${k % 2 ? '227,194,122' : '226,174,159'},${0.6 * (1 - k / 30)})`; ctx.beginPath(); ctx.arc(p[0], p[1], (6 - k * 0.15) * ISO.u, 0, TAU); ctx.fill(); } });
+  person(x, 30, 0, { ...ME, pose: 'walk', face: 'x' });
+  person(80, -120, 0, { shirt: X.rose, pants: X.esp, hair: X.walnut, pose: 'stand', face: 'y' });
+  tree(-200, -200, 1, X.sage);
 };
 
-// Q11 fill the room: rings sweeping out past the walls before the cube walks in
+// Q11 fill the room: rings of scent sweeping out across the whole floor and up the walls
 SCN.rings = () => {
-  const z = plinth();
-  isoPanelY(-170, -180, z, 340, 160 * GROW(0.05), 10, { r: 6 }); isoPanelX(-180, -168, z, 330, 160 * GROW(0.1), 10, { r: 6 });
-  const fp = flat(z + 2, 0, 0);
-  for (let k = 0; k < 5; k++) { const r = mod(TT * 120 + k * 60, 300); if (r > 10) { facePath(fp, ellipsePts(0, 0, r, r, 0, 48), true); ctx.save(); ctx.globalAlpha = 1 - r / 300; hair(k === 0 ? PAL.accent : PAL.edge, HAIR * 1.4); ctx.stroke(); ctx.restore(); } }
-  cubeBot(0, 0, z + DROP(0.3), 72, { key: 'ring', look: 0, hop: hops(2, 0.8) });
+  skyFill(X.honey, X.terra); walls(shade(X.honey, -0.3), shade(X.honey, -0.45), 900, -220); ground(X.cream, shade(X.cream, -0.08), 800, 50);
+  add(-9e5, () => { for (let k = 0; k < 6; k++) { const r = mod(TT * 140 + k * 90, 540); ctx.beginPath(); for (let i = 0; i <= 64; i++) { const a = i / 64 * TAU, p = iso(Math.cos(a) * r, Math.sin(a) * r, 0.6); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.strokeStyle = `rgba(181,101,62,${0.6 * (1 - r / 540)})`; ctx.lineWidth = 4; ctx.stroke(); } });
+  person(0, 0, 0, { ...ME, pose: 'wave' });
+  box(-200, -200, 0, 100, 50, 60, X.sage); box(120, -200, 0, 60, 60, 120, X.walnut);
 };
 
-// Q12 clean and minimal: one clean slab, one cube, a lot of space
+// Q12 clean and minimal: a pale room, one chair, one plant, light through a window
 SCN.minimal = () => {
-  const z = plinth();
-  isoBox(-60, -60, z + DROP(0.15), 120, 120, 26, { r: 14 });
-  cubeBot(0, 0, z + 26 + DROP(0.35), 64, { key: 'min' });
-  const fp = flat(z + 26, -60, -60); faceEll(fp, 100, 100, 5, 5, { fill: PAL.accent });
+  skyFill(X.sand, X.cream); walls(shade(X.sand, -0.08), shade(X.sand, -0.16), 900, -220); groundFlat(shade(X.sand, -0.04));
+  add(-2.9e6, () => { const y = -219.5; poly3([[-40, y, 140], [60, y, 140], [60, y, 280], [-40, y, 280]], X.sea); });
+  box(-120, -60, 0, 50, 50, 40, X.walnut); box(-120, -60, 40, 12, 50, 50, X.walnut);
+  cyl(140, -120, 0, 18, 36, X.cream); box(126, -134, 36, 28, 28, 50, X.sage);
+  person(20, 20, 0, { ...ME, pose: 'stand', shirt: X.sand, pants: X.walnut });
 };
 
-// Q12 bold statement pieces: a podium, the cube on top, spotlights sweeping
+// Q12 bold statement pieces: a spotlit stage, the person posing, confetti
 SCN.burst = () => {
-  const z = plinth();
-  const pz = z + DROP(0.1);
-  isoBox(-70, -70, pz, 140, 140, 60, { r: 10 }); isoBox(-50, -50, pz + 60, 100, 100, 40, { r: 10, fill: PAL.edge });
-  const top = iso(0, 0, pz + 140);
-  for (let k = 0; k < 2; k++) { const a = -Math.PI / 2 + Math.sin(TT * 1.2 + k * 2) * 0.5, sx = k ? 900 : 100, sy = 80; polyPath([[sx, sy], [top[0] + Math.cos(a) * 60 - 40, top[1] + 30], [top[0] + Math.cos(a) * 60 + 40, top[1] + 30]], true); hair(PAL.inner); ctx.stroke(); }
-  cubeBot(0, 0, pz + 100 + DROP(0.4), 66, { key: 'bold', hop: hops(1.4, 0.9) });
-  for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + TT, r = 120 + Math.sin(TT * 4 + k) * 10; star2(top[0] + Math.cos(a) * r, top[1] - 40 + Math.sin(a) * r * 0.5, 6, 0.8); }
+  skyFill(X.esp, X.plum); ground(shade(X.plum, -0.2), shade(X.plum, -0.32), 900, 60);
+  box(-90, -90, 0, 180, 180, 30, X.gold);
+  add(1e7 - 5, () => { for (const [fx, ph] of [[0.15, 0], [0.85, 2]]) { const top = [VIEW.w * fx * DPRX, 0], p = iso(Math.sin(TT * 1.1 + ph) * 40, Math.cos(TT + ph) * 30, 30); ctx.save(); ctx.setTransform(DPRX, 0, 0, DPRX, 0, 0); const g = ctx.createLinearGradient(VIEW.w * fx, 0, p[0], p[1]); g.addColorStop(0, 'rgba(243,235,223,.35)'); g.addColorStop(1, 'rgba(243,235,223,.05)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(VIEW.w * fx - 8, -10); ctx.lineTo(VIEW.w * fx + 8, -10); ctx.lineTo(p[0] + 70, p[1]); ctx.lineTo(p[0] - 70, p[1]); ctx.fill(); ctx.restore(); } });
+  person(0, 0, 30, { ...ME, pose: 'jump', shirt: X.rose });
+  fallers(40, 'conf', (x, y, i, t) => { ctx.save(); ctx.translate(x, y); ctx.rotate(t * 3 + i); ctx.fillStyle = [X.honey, X.rose, X.sea, X.sand, X.sage][i % 5]; ctx.fillRect(-4, -2, 8, 4); ctx.restore(); }, [60, 110]);
 };
 
-// Q12 relaxed: a bean bag, headphones on, a plant leaning in
+// Q12 relaxed: a bean bag, headphones, a plant, music notes drifting
 SCN.relaxed = () => {
-  const z = plinth();
-  const bz = z + DROP(0.15);
-  isoCyl(-20, -10, bz, 100, 40); isoCyl(-20, -10, bz + 40, 80, 24);
-  const bot = cubeBot(-20, -10, bz + 64, 62, { key: 'rel', look: 0.4 });
-  const p0 = iso(-20 - 34, -10 + 34, bot.top - 20), p1 = iso(-20 + 34, -10 - 34, bot.top - 20), pt = iso(-20, -10, bot.top + 16);
-  ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.quadraticCurveTo(pt[0], pt[1] - 30, p1[0], p1[1]); hair(PAL.edge, HAIR * 1.6); ctx.stroke();
-  ctx.beginPath(); ctx.arc(p0[0], p0[1], 9, 0, TAU); ctx.fillStyle = PAL.edge; ctx.fill(); ctx.beginPath(); ctx.arc(p1[0], p1[1], 9, 0, TAU); ctx.fill();
-  isoPlant(130, -80, z + DROP(0.4), 1.1, { bend: 0.1 });
-  for (let k = 0; k < 3; k++) { const y = 200 - mod(TT * 26 + k * 30, 90), x = 560 + k * 26 + Math.sin(TT * 2 + k) * 8; ctx.save(); ctx.globalAlpha = 1 - (200 - y) / 90; ctx.font = '600 22px ' + SANS; ctx.fillStyle = k === 1 ? PAL.accent : PAL.edge; ctx.fillText('♪', x, y); ctx.restore(); }
+  skyFill(X.sea, X.sage); walls(shade(X.sage, -0.25), shade(X.sage, -0.4), 900, -220); ground(shade(X.cream, -0.05), shade(X.cream, -0.12), 800, 50);
+  box(-160, -80, 0, 240, 150, 4, X.honey, { k: -1e5 });
+  cyl(-30, -10, 0, 60, 26, X.terra); cyl(-30, -10, 26, 48, 14, X.blush);
+  person(-30, -10, 20, { ...ME, pose: 'sit', shirt: X.sea });
+  add(1e8, () => { for (let k = 0; k < 4; k++) { const q = mod(TT * 0.35 + k / 4, 1), p = iso(-10 + k * 14, -10, 130 + q * 140); ctx.save(); ctx.globalAlpha = 1 - q; ctx.fillStyle = [X.honey, X.rose, X.sand, X.terra][k]; ctx.font = `700 ${22 * ISO.u}px sans-serif`; ctx.fillText('♪', p[0] + Math.sin(TT * 2 + k) * 10, p[1]); ctx.restore(); } });
+  cyl(160, -140, 0, 22, 34, X.cream); box(140, -160, 34, 40, 40, 60, X.olive);
 };
 
-// ---- runtime: one fixed canvas; the diorama is drawn into the #stage box of the question view ----
+// ---- runtime v2: the scene fills the whole screen behind the quiz ----
 const cv = document.createElement('canvas'); cv.id = 'scene'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
 const c2 = cv.getContext('2d');
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let SW = 0, SH = 0, DPR = 1, cur = null, prev = null, on = false, running = false;
-function size() { DPR = Math.min(2, devicePixelRatio || 1); SW = innerWidth; SH = innerHeight; cv.width = SW * DPR; cv.height = SH * DPR; }
+const VIEW = { w: 0, h: 0 }; let DPRX = 1, cur = null, prev = null, on = false, running = false;
+function size() { DPRX = Math.min(2, devicePixelRatio || 1); VIEW.w = innerWidth; VIEW.h = innerHeight; cv.width = VIEW.w * DPRX; cv.height = VIEW.h * DPRX; }
 addEventListener('resize', size); size();
-function drawLayer(L, now, alpha, rect) {
-  const s = Math.min(rect.width / VW, rect.height / VH);
-  c2.setTransform(DPR * s, 0, 0, DPR * s, DPR * (rect.left + (rect.width - VW * s) / 2), DPR * (rect.top + (rect.height - VH * s) / 2));
-  ctx = c2; TT = REDUCE ? 6 : (now - L.t0) / 1000; F = Math.floor(TT * 24); B = Math.floor(F / 2); DEFER = null;
-  setIso({ ox: VW / 2, oy: 510, u: 1 });
-  c2.save(); c2.beginPath(); c2.rect(0, 0, VW, VH); c2.clip(); c2.globalAlpha = alpha;
-  try { (SCN[L.key] || SCN.idle)(); } catch (e) { console.warn('scene', L.key, e); }
-  c2.restore(); c2.globalAlpha = 1;
+function camera() {   // where the scene's centre sits on screen, and how big a world unit is
+  const wide = VIEW.w > 900;
+  return wide ? { ox: VIEW.w * 0.3, oy: VIEW.h * 0.56, u: clamp(VIEW.h / 760, 0.8, 1.5) } : { ox: VIEW.w * 0.5, oy: VIEW.h * 0.2, u: clamp(VIEW.w / 640, 0.5, 1) };
+}
+function drawLayer(L, now, alpha) {
+  ctx = c2; TT = REDUCE ? 6 : (now - L.t0) / 1000; F = Math.floor(TT * 24); B = Math.floor(F / 2);
+  const cam = camera();
+  c2.setTransform(DPRX, 0, 0, DPRX, 0, 0); setIso({ ox: cam.ox, oy: cam.oy, u: cam.u });
+  c2.save(); c2.globalAlpha = alpha; DL = [];
+  try { (SCN[L.key] || SCN.idle)(); flush(); } catch (e) { DL = []; console.warn('scene', L.key, e); }
+  c2.restore();
 }
 function frame(now) {
   if (!on || document.hidden) { running = false; return; }
-  c2.setTransform(1, 0, 0, 1, 0, 0); c2.fillStyle = PAL.paper; c2.fillRect(0, 0, cv.width, cv.height);
-  const st = document.getElementById('stage');
-  if (st && cur) {
-    const r = st.getBoundingClientRect();
-    if (prev) { const k = (now - prev.out) / 220; if (k < 1) drawLayer(prev, now, 1 - k, r); else prev = null; }
-    drawLayer(cur, now, Math.min(1, (now - cur.t0) / 140), r);
+  c2.setTransform(1, 0, 0, 1, 0, 0); c2.fillStyle = X.ink; c2.fillRect(0, 0, cv.width, cv.height);
+  if (cur) {
+    if (prev) { const k = (now - prev.out) / 260; if (k < 1) drawLayer(prev, now, 1); else prev = null; }
+    drawLayer(cur, now, prev ? Math.min(1, (now - cur.t0) / 260) : 1);
   }
   requestAnimationFrame(frame);
 }
@@ -1677,10 +1685,10 @@ function giftPick(){
 
 function question(){
   const t = T[lang], q = Q[step];
-  el(`<div id="stage" aria-hidden="true"></div><div class="qtop"><span>${t.q} ${lang === "ar" ? String(step + 1).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]) : step + 1} ${t.of} ${lang === "ar" ? "١٢" : Q.length}</span><button class="back" type="button" id="back">${lang === "ar" ? "→" : "←"} ${t.back}</button></div>
+  el(`<div id="stage" aria-hidden="true"></div><div class="qpanel"><div class="qtop"><span>${t.q} ${lang === "ar" ? String(step + 1).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]) : step + 1} ${t.of} ${lang === "ar" ? "١٢" : Q.length}</span><button class="back" type="button" id="back">${lang === "ar" ? "→" : "←"} ${t.back}</button></div>
   <div class="bar" aria-hidden="true"><span style="width:${(step / Q.length) * 100}%"></span></div>
   <h2>${esc(q[lang])}</h2>
-  <div class="choices q">${q.a.map((a, i) => `<button class="card${answers[step] === i ? " picked" : ""}" type="button" data-i="${i}">${esc(a[lang])}</button>`).join("")}</div>`);
+  <div class="choices q">${q.a.map((a, i) => `<button class="card${answers[step] === i ? " picked" : ""}" type="button" data-i="${i}">${esc(a[lang])}</button>`).join("")}</div></div>`);
   SCENE.show(true); SCENE.set(answers[step] !== undefined ? SC[step][answers[step]] : "idle");
   let busy = false; const here = step;
   document.querySelectorAll("[data-i]").forEach(b => {
