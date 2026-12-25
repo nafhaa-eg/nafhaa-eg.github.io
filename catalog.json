@@ -6,7 +6,7 @@
    "name_en": "Fresh",
    "name_ar": "فريش",
    "desc_en": "Bright, clean and full of air: citrus, herbs and sea breeze. For people who move fast, open doors and light up a room without trying.",
-   "desc_ar": "ريحة منورة ونضيفة ومليانة هوا: حمضيات وأعشاب ونسمة بحر. لناس سريعة، بتفتح أبواب وبتنوّر المكان من غير مجهود.",
+   "desc_ar": "ريحة نضيفة ومنعشة: ليمون وأعشاب وهوا البحر. للناس النشيطة اللي بتنوّر أي مكان من غير مجهود.",
    "subs": "Citrus · Aromatic · Aquatic",
    "subs_ar": "حمضيات · أعشاب · بحري",
    "letters": {
@@ -23,9 +23,9 @@
   {
    "id": "FLORAL",
    "name_en": "Floral",
-   "name_ar": "زهري",
+   "name_ar": "ورد",
    "desc_en": "Petals, powder and skin-close softness, from airy iris to dark night flowers. For feelers and dreamers who notice beauty others walk past.",
-   "desc_ar": "ورد وبودرة ونعومة قريبة من الجلد، من السوسن الخفيف لورد الليل الغامق. للناس اللي بتحس وبتحلم وبتشوف الجمال اللي غيرها بيعدّي عليه.",
+   "desc_ar": "ورد وريحة بودرة ناعمة قريبة من الجلد، من السوسن الخفيف للورد الغامق. للناس الحساسة اللي بتشوف الجمال في التفاصيل.",
    "subs": "Powdery · White floral · Dark floral",
    "subs_ar": "بودري · ورد أبيض · ورد غامق",
    "letters": {
@@ -43,7 +43,7 @@
    "name_en": "Amber & Spice",
    "name_ar": "عنبر وتوابل",
    "desc_en": "Glowing amber, warm spice and soft leather. For generous, social people whose warmth is the first thing you remember.",
-   "desc_ar": "عنبر دافي وتوابل وجلد ناعم. للناس الكريمة والاجتماعية اللي دفاهم أول حاجة بتفتكرها عنهم.",
+   "desc_ar": "عنبر دافي وتوابل وجلد. للناس الكريمة والاجتماعية اللي دفاها أول حاجة بتفتكرها عنهم.",
    "subs": "Amber · Spicy · Leather",
    "subs_ar": "عنبر · توابل · جلد",
    "letters": {
@@ -62,7 +62,7 @@
    "name_en": "Woody",
    "name_ar": "خشبي",
    "desc_en": "Cedar, vetiver and sandalwood: calm, grounded and quietly confident. For people others lean on.",
-   "desc_ar": "أرز وفيتيفر وصندل: هادية وثابتة وواثقة من غير دوشة. للناس اللي الكل بيستند عليهم.",
+   "desc_ar": "أرز وفيتيفر وصندل: ريحة هادية وثابتة وواثقة. للناس اللي الكل بيعتمد عليهم.",
    "subs": "Cedar & vetiver · Sandalwood",
    "subs_ar": "أرز وفيتيفر · صندل",
    "letters": {
@@ -82,7 +82,7 @@
    "name_en": "Gourmand",
    "name_ar": "حلو ودافي",
    "desc_en": "Vanilla, tobacco and cocoa: comforting, playful and impossible to forget. For people who make every moment feel like a treat.",
-   "desc_ar": "فانيليا وتبغ وكاكاو: ريحة مريحة ومرحة ومستحيل تتنسي. للناس اللي بتخلي أي لحظة تحس إنها مكافأة.",
+   "desc_ar": "فانيليا وتبغ وكاكاو: ريحة دافية ومش بتتنسي. للناس اللي بتحب تدلع نفسها.",
    "subs": "Vanilla · Tobacco · Cocoa & coffee",
    "subs_ar": "فانيليا · تبغ · كاكاو وقهوة",
    "letters": {
@@ -101,7 +101,7 @@
    "name_en": "Oud & Incense",
    "name_ar": "عود وبخور",
    "desc_en": "Smoke, resin and oud: deep, rare and a little mysterious. For independent minds who'd rather be remembered than liked.",
-   "desc_ar": "دخان وراتنج وعود: ريحة عميقة ونادرة وغامضة شوية. للعقول المستقلة اللي تحب تتفتكر أكتر ما تتحب.",
+   "desc_ar": "دخان وعود وبخور: ريحة عميقة وغامضة ونادرة. للناس المستقلة اللي ليها ستايل خاص بيها.",
    "subs": "Incense · Oud · Resin",
    "subs_ar": "بخور · عود · راتنج",
    "letters": {
