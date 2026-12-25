@@ -41,6 +41,9 @@ p{line-height:1.6;color:#D9CFC2;margin:0}
 .card:focus-visible,.btn:focus-visible,.lang:focus-visible,.back:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .card small{color:var(--muted);font-size:14px}
 .card.big{padding:22px}
+.typegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}@media(min-width:560px){.typegrid{grid-template-columns:repeat(4,1fr)}}
+.typegrid .card{min-height:0;padding:14px;align-items:center;text-align:center;gap:2px}.typegrid .card b{font-family:"Tenor Sans",sans-serif;font-weight:400;font-size:20px;letter-spacing:2px;color:var(--gold2)}.typegrid .card small{font-size:13px}
+.gifthint{font-size:14px;color:var(--muted);margin-top:18px}
 .card.big strong{font-family:"Tenor Sans","IBM Plex Sans Arabic",sans-serif;font-weight:400;font-size:20px;color:var(--gold2)}
 .bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0 26px}
 .bar span{display:block;height:100%;background:var(--gold);transition:width .3s}
@@ -249,7 +252,8 @@ const T = {
     tipsH: "To smell good all day", tips: ["Spray on pulse points: neck, behind the ears, inner wrists.", "Don't rub your wrists together; let it dry.", "Moisturised skin holds scent longer.", "Keep your bottles away from heat and sunlight."],
     order: "Order my bundle · 3 × 10 ml · 299 EGP", orderHint: "Your three are ready. The button takes you straight to checkout with them already picked:", copy: "Copy", copied: "Copied",
     restart: "Retake the test", disclaimer: "Inspired by the 16 four-letter personality types. A guide to your taste, not a psychological test.",
-    youChose: "You chose", pointsTo: "that points to scents that are", andIt: "is", soIt: "and it's", foot: "Nafhaa · Find your whiff · Made in Cairo", langBtn: "العربية", loading: "Loading…" },
+    youChose: "You chose", pointsTo: "that points to scents that are", andIt: "is", soIt: "and it's", foot: "Nafhaa · Find your whiff · Made in Cairo", langBtn: "العربية", loading: "Loading…",
+    giftTitle: "Know their type? Gift it", giftSub: "Pick their 4 letters · we build their bundle", giftH: "Who's the gift for?", giftNameLbl: "Their name", giftNamePh: "Their first name (optional)", giftPick: "Pick their personality type", giftHint: "Not sure? Send them this page and let them take the 2-minute test.", giftFor: "A gift for", giftYou: "their scent personality", giftTrio: "Their bundle", giftTrioLead: "Built around their scent family: one for each part of the day.", giftShare: "Screenshot this and send it with the gift", giftOrder: "Order it as a gift · 3 × 10 ml · 299 EGP", giftFamWhy: "It matches their", giftStyle: "In short" },
   ar: { eyebrow: "اكتشف نفسك", title: "أيّ عطر يشبهك؟", nameLbl: "اسمك إيه؟", namePh: "اسمك (اختياري)",
     lead: "لكل شخصية ريحة… اعرف ريحتك. جاوب على ١٢ سؤال بسيط في دقيقتين، وهنقولك شخصيتك إيه ونختارلك ٣ ريحات تناسبك: واحدة للصبح، وواحدة للمسا، وواحدة لليل.",
     chooseTitle: "ابدأ الاختبار", chooseSub: "١٢ سؤال – شخصيتك – ٣ ريحات ليك",
@@ -259,10 +263,11 @@ const T = {
     tipsH: "علشان ريحتك تفضل حلوة طول اليوم", tips: ["رُش على أماكن النبض: الرقبة، ورا الودن، وجوه الرسغ.", "متفركش إيدك في بعض بعد الرش، سيبها تنشف لوحدها.", "الريحة بتثبت أكتر على الجلد المرطب.", "خلي الإزايز بعيد عن الشمس والحر."],
     order: "اطلب البوكس – ٣ × ١٠ مل – ٢٩٩ جنيه", orderHint: "التلاتة هيكونوا متختارين في الصفحة الجاية.", copy: "انسخ", copied: "اتنسخ",
     restart: "عيد الاختبار", disclaimer: "مبني على الـ١٦ نوع شخصية المعروفين. ده دليل للذوق، مش اختبار نفسي.",
-    youChose: "اخترت", pointsTo: "يعني بتحب الريحة تكون", andIt: "", soIt: "و", foot: "نفحة – لكل شخصية ريحة", langBtn: "English", loading: "ثانية واحدة…" }
+    youChose: "اخترت", pointsTo: "يعني بتحب الريحة تكون", andIt: "", soIt: "و", foot: "نفحة – لكل شخصية ريحة", langBtn: "English", loading: "ثانية واحدة…",
+    giftTitle: "هدية لحد عارف شخصيته؟", giftSub: "اختار نوع شخصيته وإحنا نختارله البوكس", giftH: "الهدية لمين؟", giftNameLbl: "اسمه", giftNamePh: "اسم اللي هتهاديه (اختياري)", giftPick: "اختار نوع شخصيته", giftHint: "مش متأكد؟ ابعتله الصفحة دي وخليه يعمل الاختبار في دقيقتين.", giftFor: "هدية لـ", giftYou: "شخصيته", giftTrio: "البوكس المقترح", giftTrioLead: "٣ ريحات من النوع اللي يناسب الشخصية دي، واحدة لكل وقت في اليوم.", giftShare: "خد سكرين شوت وابعتها مع الهدية", giftOrder: "اطلبه هدية – ٣ × ١٠ مل – ٢٩٩ جنيه", giftFamWhy: "علشان شخصيته", giftStyle: "باختصار" }
 };
 
-let lang = "en", step = -1, answers = [], cname = "";
+let lang = "en", step = -1, answers = [], cname = "", gift = false, gname = "";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const nm = sc => lang === "ar" ? (sc.name_ar || sc.name_en) : sc.name_en;
 const notes = sc => lang === "ar" ? (sc.notes_ar || sc.notes_en || "") : (sc.notes_en || "");
@@ -283,10 +288,30 @@ function start(){
   <label class="namefield"><span>${t.nameLbl}</span><input id="cname" type="text" maxlength="24" autocomplete="given-name" placeholder="${t.namePh}" value="${esc(cname)}"></label>
   <div class="choices">
     <button class="card big" type="button" data-go="quiz"><strong>${t.chooseTitle}</strong><small>${t.chooseSub}</small></button>
+    <button class="card big" type="button" data-go="gift"><strong>${t.giftTitle}</strong><small>${t.giftSub}</small></button>
     <a class="card big" href="${LINKS.bundle}"><strong>${t.buildTitle}</strong><small>${t.buildSub}</small></a>
   </div>`);
   document.getElementById("cname").oninput = e => { cname = e.target.value.trim(); };
-  document.querySelector('[data-go="quiz"]').onclick = () => { step = 0; answers = []; render(); };
+  document.querySelector('[data-go="quiz"]').onclick = () => { gift = false; step = 0; answers = []; render(); };
+  document.querySelector('[data-go="gift"]').onclick = () => { step = -2; render(); };
+}
+
+// Gift path: the buyer already knows the other person's four letters, so skip the questions.
+function giftPick(){
+  const t = T[lang];
+  el(`<div class="qtop"><span></span><button class="back" type="button" id="back">${lang === "ar" ? "→" : "←"} ${t.back}</button></div>
+  <h2>${t.giftH}</h2>
+  <label class="namefield"><span>${t.giftNameLbl}</span><input id="gname" type="text" maxlength="24" placeholder="${t.giftNamePh}" value="${esc(gname)}"></label>
+  <p class="eyebrow" style="margin-top:26px">${t.giftPick}</p>
+  <div class="typegrid">${Object.keys(TYPES).map(c => `<button class="card" type="button" data-type="${c}"><b>${c}</b><small>${esc(TYPES[c][lang])}</small></button>`).join("")}</div>
+  <p class="gifthint">${t.giftHint}</p>`);
+  document.getElementById("gname").oninput = e => { gname = e.target.value.trim(); };
+  document.getElementById("back").onclick = () => { step = -1; render(); };
+  document.querySelectorAll("[data-type]").forEach(b => b.onclick = () => {
+    const code = b.dataset.type; answers = [];
+    Q.forEach((q, i) => { if (!q.dim) return; const L = q.dim.split("").find(x => code.includes(x)); const ai = q.a.findIndex(a => a.v === L); if (ai >= 0) answers[i] = ai; });
+    gift = true; step = Q.length; render();
+  });
 }
 
 function question(){
@@ -340,6 +365,7 @@ function reason(sc, slot, r){
   const said = qs.slice(0, 2).map(qi => `“${esc(Q[qi].a[answers[qi]][lang])}”`).join(lang === "ar" ? " و" : " and ");
   const qual = top.map(a => ATTR_TXT[a][lang]).join(lang === "ar" ? " و" : " and ");
   const t = T[lang], fit = SLOTS[slot]["fit_" + lang];
+  if (gift) return lang === "ar" ? `${esc(nm(sc))} ريحة ${qual || famName(famOf(sc.family))}، ${fit}.` : `${esc(nm(sc))} is ${qual || famName(famOf(sc.family)).toLowerCase()}, and it ${fit}.`;
   if (!top.length) return lang === "ar" ? `${esc(nm(sc))} ${fit.replace(/^و/, "")}.` : `${esc(nm(sc))} ${fit}.`;
   return lang === "ar"
     ? `من إجاباتك باين إنك بتحب الريحة تكون ${qual}، و${esc(nm(sc))} كده بالظبط، ${fit}.`
@@ -367,40 +393,43 @@ function result(){
       <div class="when">${esc(so["when_" + lang])}</div></div></div>`; };
   const trioName = slots.map(s => r.picks[s].name_en).join(" + ");
   const packCode = `NAFHAA-${r.code}-${slots.map(s => r.picks[s].id).join("-")}`;   // paste into the order note; the packing tool reads it
-  el(`<p class="eyebrow">${cname ? esc(cname) + (lang === "ar" ? "، دي " : ", this is ") + (lang === "ar" ? t.you : t.you.toLowerCase()) : t.you}</p><h1 class="result-type">${esc(ty[lang])}</h1>
+  const eyebrow = gift ? (lang === "ar" ? `${t.giftFor}${gname ? esc(gname) : "حد غالي"} · ${t.giftYou}` : `${t.giftFor} ${gname ? esc(gname) : "someone special"} · ${t.giftYou}`)
+    : (cname ? esc(cname) + (lang === "ar" ? "، دي " : ", this is ") + (lang === "ar" ? t.you : t.you.toLowerCase()) : t.you);
+  el(`<p class="eyebrow">${eyebrow}</p><h1 class="result-type">${esc(ty[lang])}</h1>
   <div class="code" dir="ltr">${r.code.split("").map(L => `<span><b>${L}</b>${esc(DIMS[L][lang])}</span>`).join("")}</div>
   <p class="rare">${rarity(ty, r.code)}</p>
   <p class="lead">${esc(ty["praise_" + lang] || ty["d_" + lang])}</p>
   <div class="chips">${(ty["strengths_" + lang] || []).map(x => `<span>${esc(x)}</span>`).join("")}</div>
-  <p class="style"><b>${t.styleLbl}:</b> ${esc(ty["d_" + lang])}</p>
-  <div class="tips"><h3>${t.whyType}</h3><ul>${typeWhy}</ul></div>
+  <p class="style"><b>${gift ? t.giftStyle : t.styleLbl}:</b> ${esc(ty["d_" + lang])}</p>
+  ${gift ? "" : `<div class="tips"><h3>${t.whyType}</h3><ul>${typeWhy}</ul></div>`}
   ${r.fam ? `<div class="family">
     <p class="eyebrow">${t.yourFamily}</p>
     <h2>${esc(famName(r.fam.f))}</h2>
     <p class="subs">${esc(lang === "ar" ? r.fam.f.subs_ar : r.fam.f.subs)}</p>
     <p>${esc(lang === "ar" ? r.fam.f.desc_ar : r.fam.f.desc_en)}</p>
-    ${r.fam.letters.length ? `<p class="whyp"><b>${t.famWhy}:</b> ${r.fam.letters.map(L => `${L} · ${esc(DIMS[L][lang])}`).join(lang === "ar" ? "، " : ", ")}.</p>` : ""}
+    ${r.fam.letters.length ? `<p class="whyp"><b>${gift ? t.giftFamWhy : t.famWhy}:</b> ${r.fam.letters.map(L => `${L} · ${esc(DIMS[L][lang])}`).join(lang === "ar" ? "، " : ", ")}.</p>` : ""}
     <h3>${t.inFamily}</h3>
     <ul class="plist">${r.famList.map(sc => `<li><b>${esc(nm(sc))}</b><span>${esc(subName(sc))} · ${esc(insp(sc))}</span></li>`).join("")}</ul>
   </div>` : ""}
-  <h2 style="margin-top:30px">${t.yourTrio}</h2><p class="lead" style="margin-top:6px">${t.trioLead}</p><p class="share">${t.share}</p>
+  <h2 style="margin-top:30px">${gift ? t.giftTrio : t.yourTrio}</h2><p class="lead" style="margin-top:6px">${gift ? t.giftTrioLead : t.trioLead}</p><p class="share">${gift ? t.giftShare : t.share}</p>
   <div class="trio">${slots.map(card).join("")}</div>
   <div class="tips"><h3>${t.tipsH}</h3><ul>${t.tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
   <div class="order">
-    <a class="btn primary" href="${LINKS.bundle}&trio=${slots.map(s => r.picks[s].id).join("-")}${cname ? "&n=" + encodeURIComponent(cname) : ""}">${t.order}</a>
+    <a class="btn primary" href="${LINKS.bundle}&trio=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.order}</a>
     <button class="back" type="button" id="again" style="justify-self:center">${t.restart}</button>
     <p class="note">${t.disclaimer}</p>
   </div>`);
-  document.getElementById("again").onclick = () => { step = -1; answers = []; render(); };
+  document.getElementById("again").onclick = () => { step = -1; answers = []; gift = false; render(); };
 }
 
-function render(){ if (step < 0) start(); else if (step < Q.length) question(); else result(); }
+function render(){ if (step === -2) giftPick(); else if (step < 0) start(); else if (step < Q.length) question(); else result(); }
 document.getElementById("lang").onclick = () => setLang(lang === "en" ? "ar" : "en");
 // Ad links: ...#quiz (or #quiz-ar) jumps straight to question 1; ?lang=ar forces Arabic.
 const qs = new URLSearchParams(location.search), h = location.hash;
 if (h === "#quiz" || h === "#quiz-ar") step = 0;
+if (h === "#gift" || h === "#gift-ar") step = -2;
 CATALOG = clean(FALLBACK.scents);
-setLang(qs.get("lang") === "ar" || h === "#quiz-ar" || (!qs.get("lang") && /^ar/.test(navigator.language || "")) ? "ar" : "en");
+setLang(qs.get("lang") === "ar" || h === "#quiz-ar" || h === "#gift-ar" || (!qs.get("lang") && /^ar/.test(navigator.language || "")) ? "ar" : "en");
 loadCatalog().then(() => { if (step >= Q.length) render(); });
 }
 </script>
