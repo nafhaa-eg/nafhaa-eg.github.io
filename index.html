@@ -1698,7 +1698,7 @@ function question(){
   let busy = false; const here = step;
   document.querySelectorAll("[data-i]").forEach(b => {
     const sc = SC[here][+b.dataset.i];
-    b.onpointerenter = () => SCENE.set(sc); b.onfocus = () => SCENE.set(sc);
+    b.onpointerenter = () => SCENE.set(sc); b.onmouseover = () => SCENE.set(sc); b.onpointermove = () => SCENE.set(sc); b.onfocus = () => SCENE.set(sc);
     b.onpointerleave = e => { if (e.pointerType === "mouse" && !busy) SCENE.set(answers[here] !== undefined ? SC[here][answers[here]] : "idle"); };
     b.onclick = () => { if (busy) return; busy = true; SCENE.set(sc); b.classList.add("picked"); answers[here] = +b.dataset.i;
       setTimeout(() => { if (step === here) { step++; render(); } }, matchMedia("(hover: hover)").matches ? 280 : 650); };
