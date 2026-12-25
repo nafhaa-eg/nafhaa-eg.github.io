@@ -25,7 +25,7 @@
     const s = svg('nf-drift-svg'); s.setAttribute('aria-hidden', 'true'); sec.insertBefore(s, sec.firstChild);
     host.parentNode.insertBefore(wrap, host.nextSibling);
     const a = NafhaaDrift(s, { dark: dark() }); live.push(a);
-    const fit = () => { if (innerWidth <= 700) { s.setAttribute('viewBox', '90 30 700 400'); s.setAttribute('preserveAspectRatio', 'xMidYMid slice'); } else { s.setAttribute('viewBox', '0 0 1200 460'); s.setAttribute('preserveAspectRatio', 'xMidYMid slice'); } };
+    const fit = () => { if (innerWidth <= 700) { s.setAttribute('viewBox', '100 70 760 420'); s.setAttribute('preserveAspectRatio', 'xMidYMid slice'); } else { s.setAttribute('viewBox', '0 0 1200 460'); s.setAttribute('preserveAspectRatio', 'xMidYMid slice'); } };
     fit(); addEventListener('resize', fit);
   }
   function waves() {

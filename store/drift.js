@@ -62,7 +62,7 @@
     ].map((r) => ({ ...r, sh: P(shadows, C.shade, .3), a: P(front, C[r.col], .5), b: P(front, C[r.col], .42) }));
     const vial = { sh: P(shadows, C.shade, .3), glass: P(front, C.glass, .95), liq: P(front, C.liquid, .85), lab: P(front, C.label, .95), cap: P(front, C.cap, 1), hi: P(front, '#FFFFFF', .28) };
     const petals = Array.from({ length: 6 }, (_, i) => ({ i, sh: P(shadows, C.shade, .3), a: P(front, C[['rose', 'gold', 'sage', 'rose', 'gold', 'rose'][i]], .55), b: P(front, C[['rose', 'gold', 'sage', 'rose', 'gold', 'rose'][i]], .45),
-      cx: 520 + rnd(i) * 520, cy: 120 + rnd(i + 9) * 220, rx: 70 + rnd(i + 3) * 90, ry: 30 + rnd(i + 5) * 50, len: 44 + rnd(i + 7) * 30, f: 1 + (i % 2), p: rnd(i + 11) * TAU }));
+      cx: 470 + rnd(i) * 190, cy: 110 + rnd(i + 9) * 250, rx: 40 + rnd(i + 3) * 55, ry: 26 + rnd(i + 5) * 40, len: 44 + rnd(i + 7) * 30, f: 1 + (i % 2), p: rnd(i + 11) * TAU }));
     const SH = [7, 11];   // shadow offset
     function paint() {
       gs[0].setAttribute('stop-color', C.bg1); gs[1].setAttribute('stop-color', C.bg2); gs[2].setAttribute('stop-color', C.edge);
