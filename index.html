@@ -270,7 +270,7 @@ function flower(x, y, s, id, c = P.rose) {
 }
 function cup(x, y, s, id, c = P.paper) {
   cut([{ p: shape.poly([[-26, -40], [26, -40], [20, 0], [-20, 0]]), c, tone: .12 }, { p: shape.arc(13, -1.4, 1.4, 28, -22), c, line: 7 }], { x, y, s, id, edge: 4 });
-  if (s > .5) for (let i = 0; i < 3; i++) { const k = (ST + i * 4) % 12 / 12; cut([{ p: shape.line([[0, 0], [8, -14], [-6, -30], [4, -44]]), c: 'rgba(251,246,236,.8)', line: 4 }], { x: x - 14 + i * 14, y: y - 52 * s - k * 30, s: s * (1 - k * .3), id: id + i + 1, edge: 0, shadow: 0 }); }
+  if (s > .5) for (let i = 0; i < 3; i++) { const k = ((ST + i * 4) % 12) / 12; wisp(x - 12 + i * 12, y - 46 * s - k * 26, 60 * s, (ST + i * 6) / 24, id + i + 1); }
 }
 function vial(x, y, s, id, c = P.honey) {
   cut([{ p: shape.rect(36, 90, 10, 0, -45), c, tone: .15 }, { p: shape.rect(30, 34, 4, 0, -108), c: P.gold, tone: .25 }, { p: shape.rect(30, 26, 2, 0, -50), c: P.paper }], { x, y, s, id, edge: 5 });
@@ -554,6 +554,188 @@ SCN.result = () => {
   ids.forEach((id, i) => { const sc = SCENT[id] || ['', P.honey]; vial(-240 + i * 240, 160, 1.8 * pop(.3 + i * .25), 20 + i, sc[1]); label(sc[0], -240 + i * 240, 222 + (i % 2) * 44, { s: pop(.5 + i * .25), size: 19, rot: (i - 1) * .04, bg: P.paper, id: 30 + i }); });
   marker(code || '', 0, -235, after(1.4) ? (TT - 1.4) * 1.5 : 0, { s: pop(1.2), size: 52, id: 90 });
   if (after(.8)) scatter(60, 12, (x, y, i) => { const yy = (y + (ST - 10) * (3 + i % 3) * 2) % VH; g.save(); g.translate(x + Math.sin(ST * .2 + i) * 8, yy); g.rotate(ST * .12 + i); g.fillStyle = [P.gold, P.paper, P.sea, P.rose, P.terra][i % 5]; g.fillRect(-6, -3, 12, 6); g.restore(); });
+};
+
+// ---- round 2: stronger answer scenes (override the first set) ----
+// smooth steam / smoke curl, drawn as a soft paper ribbon
+function wisp(x, y, h, k, id, c = 'rgba(251,246,236,.55)', w = 5) {
+  const sway = Math.sin(k * TAU) * 8;
+  cut([{ p: (q) => { q.beginPath(); q.moveTo(0, 0); q.bezierCurveTo(14 + sway, -h * .3, -14 - sway, -h * .6, 6 + sway, -h); }, c, line: w }], { x, y, s: 1, id, edge: 0, shadow: 0 });
+}
+function windowPane(x, y, w, h, sky, id, s = 1) {
+  cut([{ p: shape.rect(w + 22, h + 22, 6), c: P.paper, tone: .05 }, { p: shape.rect(w, h, 3), c: sky }, { p: shape.rect(6, h, 1), c: P.paper }, { p: shape.rect(w, 6, 1), c: P.paper }], { x, y, s, id, edge: 4 });
+}
+function bush(x, y, r, c, id, s = 1) {
+  cut([{ p: shape.blob(r, id, 0, 0), c, tone: .18 }, { p: shape.blob(r * .7, id + 3, -r * .55, r * .2), c: shade2(c), tone: .18 }, { p: shape.blob(r * .65, id + 7, r * .6, r * .25), c: shade2(c), tone: .18 }], { x, y, s, id, edge: 4 });
+}
+function shade2(c) { return { [P.olive]: '#59663F', [P.sage]: '#8A976B', [P.teal]: '#2F5654', [P.rose]: '#A9665C' }[c] || c; }
+function treeR(x, y, s, id, crown = P.sage, extra) {
+  cut([{ p: shape.poly([[-12, 0], [12, 0], [8, -150], [-8, -150]]), c: P.walnut, tone: .25 }, { p: shape.blob(95, id, 0, -200), c: crown, tone: .18 }, { p: shape.blob(70, id + 5, -60, -160), c: shade2(crown), tone: .18 }, { p: shape.blob(64, id + 9, 66, -170), c: shade2(crown), tone: .18 }].concat(extra || []), { x, y, s, id, edge: 5 });
+}
+function lampGlow(x, y, r, a = .3) {
+  stage(); const gr = g.createRadialGradient(x, y, 4, x, y, r); gr.addColorStop(0, `rgba(240,200,110,${a})`); gr.addColorStop(1, 'rgba(240,200,110,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+}
+
+// Q3 logic — a person at the board, pointing at the top bar
+SCN.numbers = () => {
+  bg(P.paper); stage(); g.strokeStyle = 'rgba(62,109,106,.16)'; g.lineWidth = 1.5; for (let i = -14; i <= 14; i++) { g.beginPath(); g.moveTo(i * 40, -500); g.lineTo(i * 40, 500); g.stroke(); g.beginPath(); g.moveTo(-700, i * 40); g.lineTo(700, i * 40); g.stroke(); }
+  tornAt(225, P.sand, 4);
+  cut([{ p: shape.rect(520, 330, 8, 0, -165), c: P.cream, tone: .05 }], { x: -20, y: 200, s: pop(0), id: 1, rot: -.01 });
+  [70, 120, 95, 170, 230].forEach((h, i) => cut([{ p: shape.rect(60, h, 4, 0, -h / 2), c: i === 4 ? P.gold : P.sea, tone: .2 }], { x: -210 + i * 85, y: 175, s: pop(.1 + i * .08), id: 2 + i }));
+  if (after(.7)) yarn([[-210, 95], [-125, 45], [-40, 70], [45, -5], [130, -65]], (TT - .7) * 1.4, P.red, false);
+  person(300, 275, 1.2 * pop(.4), { shirt: P.sea, pants: P.ink, pose: 'point', flip: true, id: 44 });
+  marker(L('2 + 2 = 4', '٢ + ٢ = ٤'), -20, -235, after(1) ? (TT - 1) * 2.5 : 0, { s: pop(.9), id: 90, size: 44 });
+};
+// Q4 a plan — someone ticking off a big calendar with a pencil
+SCN.plan = () => {
+  bg(P.sage); tornAt(215, P.olive, 3);
+  cut([{ p: shape.rect(440, 380, 10), c: P.paper, tone: .05 }, { p: shape.rect(440, 62, 10, 0, -159), c: P.terra, tone: .2 }, { p: shape.circ(9, -150, -190), c: P.ink }, { p: shape.circ(9, 150, -190), c: P.ink }], { x: -80, y: -20, s: pop(0), id: 1 });
+  for (let r = 0; r < 4; r++) for (let q = 0; q < 6; q++) { const x = -80 - 175 + q * 70, y = -80 + r * 62, n = r * 6 + q, on = TT * 12 > 6 + n * 1.5;
+    cut([{ p: shape.rect(50, 42, 4), c: on ? P.gold : P.cream }], { x, y, s: pop(.1), id: 10 + n, edge: 2, shadow: .4 });
+    if (on) cut([{ p: shape.line([[-12, 0], [-3, 9], [14, -10]]), c: P.ink, line: 5 }], { x, y, s: 1, id: 40 + n, edge: 0, shadow: 0 }); }
+  person(270, 285, 1.25 * pop(.3), { ...ME, pose: 'point', flip: true });
+  cut([{ p: shape.rect(10, 90, 3), c: P.gold }, { p: shape.poly([[-5, 45], [5, 45], [0, 60]]), c: P.ink }], { x: 205, y: 120 + (ST % 6 < 3 ? 0 : 4), s: pop(.5), rot: .5, id: 80, edge: 3 });
+  label(L('To-do', 'خطة'), 260, -250, { s: pop(.6), rot: .05, id: 70 });
+};
+// Q6 / Q12 classic — a gallery wall, someone admiring a framed print
+SCN.frame = () => {
+  bg(P.cream); tornAt(205, P.sand, 2, false, 5);
+  stage(); g.fillStyle = 'rgba(122,90,64,.18)'; g.fillRect(-900, 160, 1800, 10);
+  cut([{ p: shape.rect(320, 240, 4), c: P.gold, tone: .25 }, { p: shape.rect(270, 190, 2), c: P.sea }, { p: shape.poly([[-135, 95], [-45, -20], [15, 40], [75, -10], [135, 60], [135, 95]]), c: P.teal, tone: .3 }, { p: shape.circ(22, 75, -50), c: P.paper }], { x: -60, y: -60, s: pop(0), id: 2 });
+  cut([{ p: shape.rect(130, 170, 4), c: P.walnut, tone: .25 }, { p: shape.rect(96, 136, 2), c: P.blush }, { p: shape.circ(30, 0, -10), c: P.rose }], { x: -330, y: -40, s: pop(.15), rot: -.02, id: 3 });
+  cut([{ p: shape.rect(110, 110, 4), c: P.walnut, tone: .25 }, { p: shape.rect(80, 80, 2), c: P.sand }, { p: shape.rect(30, 50, 2, 0, 5), c: P.terra }], { x: 220, y: -90, s: pop(.25), rot: .02, id: 4 });
+  person(130, 290, 1.25 * pop(.4), { shirt: P.plum, pants: P.ink, hair: P.walnut, pose: 'stand', id: 46 });
+  label(L('Timeless', 'كلاسيك'), -60, -260, { s: pop(.7), rot: .03, id: 70 });
+};
+// Q8 organised — someone placing the last card into a neat grid
+SCN.grid = () => {
+  bg(P.sea); tornAt(230, P.teal, 3); const cols = [P.paper, P.cream, P.sand];
+  for (let r = 0; r < 4; r++) for (let q = 0; q < 6; q++) { if (r === 3 && q === 5 && TT < 2) continue; cut([{ p: shape.rect(96, 86, 6), c: (r + q) % 5 === 2 ? P.gold : cols[(r + q) % 3], tone: .06 }], { x: -340 + q * 106, y: -160 + r * 96, s: pop((r * 6 + q) * .025), id: 10 + r * 6 + q, edge: 3 }); }
+  if (TT < 2) { const f = clamp((TT - .9) / 1.1), x = lerp(300, 190, ease(f)), y = lerp(80, 128, ease(f)); cut([{ p: shape.rect(96, 86, 6), c: P.cream, tone: .06 }], { x, y, s: pop(.8), rot: (1 - f) * .2, id: 99, edge: 3 }); }
+  person(290, 300, 1.2 * pop(.6), { ...ME, pose: 'point', flip: true });
+  label(L('Everything in place', 'كل حاجة في مكانها'), -60, -262, { s: pop(1), rot: .03, id: 70 });
+};
+function ease(x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+
+// Q9 sea breeze & lemon — beach, sailboat, someone with a lemonade
+SCN.sea = () => {
+  bg('#BFDAD4'); cut([{ p: shape.circ(70), c: P.gold, tone: .1 }], { x: 300, y: -220, s: pop(0), id: 1 });
+  const b = ST % 6 < 3 ? 0 : 5;
+  tornAt(-60 + b, P.teal, 10, false, 12);
+  cut([{ p: shape.poly([[-70, 0], [70, 0], [50, 26], [-50, 26]]), c: P.terra, tone: .2 }, { p: shape.poly([[-4, -2], [-4, -130], [60, -8]]), c: P.paper, tone: .06 }, { p: shape.poly([[-10, -2], [-10, -110], [-60, -8]]), c: P.blush }], { x: -230 + Math.min(1, TT / 8) * 120, y: -40 + b, s: .8 * pop(.2), id: 2 });
+  tornAt(30 - b, '#5E8E89', 11, false, 14); tornAt(120, P.sand, 12, false, 10);
+  [[-330, -230], [-190, -260]].forEach(([x, y], i) => cut([{ p: (q) => { q.beginPath(); q.moveTo(-18, 0); q.quadraticCurveTo(-9, -12 - (ST % 4 < 2 ? 4 : 0), 0, 0); q.quadraticCurveTo(9, -12 - (ST % 4 < 2 ? 4 : 0), 18, 0); }, c: P.ink, line: 3 }], { x: x + Math.min(1, TT / 8) * 60, y, s: pop(.4 + i * .1), id: 20 + i, edge: 0, shadow: 0 }));
+  cut([{ p: shape.rect(180, 70, 4), c: P.terra, tone: .15 }, { p: shape.rect(180, 14, 2, 0, -14), c: P.paper }], { x: -60, y: 250, s: pop(.3), rot: -.04, id: 3, edge: 3 });
+  [[-110, 240], [-60, 232], [-10, 244]].forEach(([x, y], i) => cut([{ p: (q) => { q.beginPath(); q.ellipse(0, 0, 24, 17, 0, 0, TAU); }, c: P.gold, tone: .15 }, { p: shape.leaf(22, 8), c: P.olive }], { x, y, s: pop(.5 + i * .08), rot: i * .6, id: 30 + i }));
+  person(180, 300, 1.2 * pop(.45), { shirt: P.paper, pants: P.sea, pose: 'wave', flip: true, id: 46 });
+  label(L('Fresh', 'منعش'), -250, -150, { s: pop(.9), rot: -.05, bg: P.paper, id: 70 });
+};
+// Q9 clean linen — someone pegging sheets on a sunny line, laundry basket
+SCN.linen = () => {
+  bg('#D6E6E0'); cut([{ p: shape.circ(60), c: P.gold, tone: .1 }], { x: -340, y: -230, s: pop(0), id: 1 });
+  tornAt(190, P.sage, 3); bush(-380, 210, 70, P.olive, 5, pop(.1)); bush(390, 215, 60, P.olive, 8, pop(.15));
+  yarn([[-470, -170], [-160, -120], [160, -120], [470, -170]], 1, P.walnut, false);
+  [[-330, P.paper], [-150, P.blush], [30, P.cream], [210, P.sea]].forEach(([x, c], i) => { const wv = (Math.floor(ST / 3) + i) % 2 ? 7 : -7; cut([{ p: shape.poly([[-74, 0], [74, 0], [80 + wv, 180], [-70 + wv, 188]]), c, tone: .06 }, { p: shape.rect(10, 22, 2, -50, 0), c: P.walnut }, { p: shape.rect(10, 22, 2, 50, 0), c: P.walnut }], { x, y: -138 + (i % 2) * 8, s: pop(i * .1), rot: (i % 2 ? .02 : -.02), id: 10 + i, edge: 3 }); });
+  cut([{ p: shape.poly([[-70, -60], [70, -60], [55, 0], [-55, 0]]), c: P.kraft, tone: .25 }, { p: shape.blob(46, 3, 0, -66), c: P.paper }], { x: 220, y: 275, s: pop(.4), id: 30 });
+  person(350, 290, 1.25 * pop(.5), { ...ME, shirt: P.rose, pose: 'wave', flip: true });
+  label(L('Clean & soft', 'نضيف وناعم'), 230, -250, { s: pop(.9), rot: .04, id: 70 });
+};
+// Q9 night jasmine — a garden arch under the moon, someone stopping to smell
+SCN.jasmine = () => {
+  bg(P.night); sky(70, 5); cut([{ p: shape.moon(55), c: P.paper, tone: .12 }], { x: 330, y: -230, s: pop(0), id: 1 });
+  tornAt(150, '#3D4A2F', 3);
+  cut([{ p: (q) => { q.beginPath(); q.moveTo(-150, 0); q.lineTo(-150, -230); q.arc(0, -230, 150, Math.PI, 0); q.lineTo(150, 0); q.lineTo(124, 0); q.lineTo(124, -230); q.arc(0, -230, 124, 0, Math.PI, true); q.lineTo(-124, 0); q.closePath(); }, c: P.walnut, tone: .3 }], { x: -120, y: 230, s: pop(.1), id: 2, edge: 4 });
+  for (let i = 0; i < 12; i++) { const a = Math.PI + i / 11 * Math.PI, x = -120 + Math.cos(a) * 137, y = 0 + Math.sin(a) * 137; bush(x, y, 26, P.olive, 40 + i, pop(.2 + i * .03)); flower(x + 6, y - 6, .5 * pop(.4 + i * .03), 60 + i * 8, i % 3 ? P.paper : P.rose); }
+  bush(-380, 240, 80, P.olive, 7, pop(.15)); bush(330, 240, 90, P.olive, 9, pop(.2));
+  for (let i = 0; i < 7; i++) flower(-420 + i * 150 + (i % 2) * 30, 205 + (i % 3) * 10, .8 * pop(.3 + i * .05), 120 + i * 8, i % 3 ? P.paper : P.rose);
+  person(-60, 290, 1.2 * pop(.5), { shirt: P.blush, pants: P.ink, hair: P.walnut, pose: 'point', id: 46 });
+  label(L('Night bloom', 'ورد الليل'), 260, -110, { s: pop(.9), rot: .05, id: 70 });
+};
+// Q9 vanilla & leather — a reading corner: armchair, lamp, cup, cinnamon
+SCN.vanilla = () => {
+  bg(P.cocoa); windowPane(260, -150, 170, 190, '#2E3550', 3, pop(.05)); sky(0, 1);
+  tornAt(170, P.walnut, 4); lampGlow(-310, -150, 230, .28);
+  cut([{ p: shape.rect(420, 50, 20), c: P.terra, tone: .2 }], { x: -60, y: 285, s: pop(0), id: 1, edge: 3 });
+  cut([{ p: shape.rect(260, 210, 34, 0, -105), c: '#9A4F30', tone: .28 }, { p: shape.rect(320, 90, 26, 0, -45), c: P.terra, tone: .28 }, { p: shape.rect(20, 40, 4, -130, 10), c: P.ink }, { p: shape.rect(20, 40, 4, 130, 10), c: P.ink }], { x: -120, y: 250, s: pop(.1), id: 2 });
+  person(-130, 215, 1.15 * pop(.3), { shirt: P.sand, pants: P.ink, pose: 'sit' });
+  cut([{ p: shape.rect(60, 44, 3), c: P.paper, tone: .05 }, { p: shape.rect(4, 44, 1), c: P.terra }], { x: -95, y: 100, s: pop(.45), rot: -.2, id: 9, edge: 3 });
+  cut([{ p: shape.rect(6, 330, 3, 0, -165), c: P.ink }, { p: shape.poly([[-60, -330], [60, -330], [80, -250], [-80, -250]]), c: P.gold, tone: .15 }], { x: -320, y: 250, s: pop(.2), id: 4 });
+  cut([{ p: shape.rect(120, 70, 6, 0, -35), c: P.walnut, tone: .25 }], { x: 140, y: 250, s: pop(.25), id: 5 });
+  cup(130, 180, 1.1 * pop(.4), 20, P.cream);
+  [0, 1, 2].forEach((i) => cut([{ p: shape.rect(90, 14, 7), c: '#8A5A3A', tone: .3 }], { x: 180, y: 172 - i * 14, s: pop(.5 + i * .05), rot: -.15 + i * .1, id: 30 + i, edge: 3 }));
+  label(L('Warm & sweet', 'دافي ومسكّر'), 250, 30, { s: pop(.8), rot: -.04, id: 70 });
+};
+// Q9 souk incense — arches with lit doorways, a spice stall, curling smoke, a shopper
+SCN.souk = () => {
+  bg(P.terra); const arch = (q) => { q.beginPath(); q.moveTo(-85, 0); q.lineTo(-85, -210); q.arc(0, -210, 85, Math.PI, 0); q.lineTo(85, 0); q.closePath(); };
+  const door = (q) => { q.beginPath(); q.moveTo(-55, 0); q.lineTo(-55, -190); q.arc(0, -190, 55, Math.PI, 0); q.lineTo(55, 0); q.closePath(); };
+  [-330, -110, 110, 330].forEach((x, i) => cut([{ p: arch, c: P.cocoa, tone: .25 }, { p: door, c: i % 2 ? '#E7B86A' : '#C98F4A' }], { x, y: 170, s: pop(i * .06), id: 10 + i, edge: 4 }));
+  tornAt(170, P.walnut, 5);
+  [-220, 0, 220].forEach((x, i) => { const sw = Math.floor(ST / 3) % 2 ? 4 : -4; cut([{ p: shape.line([[0, -400], [0, -50]]), c: P.ink, line: 3 }, { p: shape.poly([[-24, -50], [24, -50], [34, 8], [0, 36], [-34, 8]]), c: P.gold, tone: .2 }], { x: x + sw, y: -170 + (i % 2) * 30, s: pop(.3 + i * .08), id: 20 + i, edge: 3 }); lampGlow(x + sw, -150 + (i % 2) * 30, 80, .22); });
+  cut([{ p: shape.rect(360, 26, 4, 0, -13), c: P.walnut, tone: .25 }, { p: shape.rect(340, 70, 4, 0, 35), c: P.cocoa, tone: .2 }], { x: 60, y: 240, s: pop(.4), id: 40 });
+  [[-60, P.red], [10, P.gold], [80, '#8A5A3A'], [150, P.olive]].forEach(([x, c], i) => cut([{ p: shape.poly([[-30, 0], [30, 0], [0, -46]]), c, tone: .25 }, { p: shape.rect(70, 16, 6, 0, 6), c: P.paper }], { x, y: 222, s: pop(.5 + i * .06), id: 50 + i, edge: 3 }));
+  cut([{ p: shape.rect(50, 30, 6), c: P.gold, tone: .25 }], { x: -120, y: 215, s: pop(.6), id: 60 });
+  for (let i = 0; i < 3; i++) wisp(-125 + i * 6, 190 - ((ST + i * 4) % 12) * 6, 120, (ST + i * 5) / 24, 61 + i);
+  person(-280, 300, 1.2 * pop(.6), { shirt: P.sea, pants: P.ink, pose: 'point' });
+  label(L('Old souk', 'السوق القديم'), 0, -275, { s: pop(.9), rot: .04, bg: P.paper, id: 70 });
+};
+// Q10 spring — a blossom tree, someone with a watering can, petals falling
+SCN.spring = () => {
+  bg('#DDE8C8'); cut([{ p: shape.circ(55), c: P.gold, tone: .1 }], { x: 320, y: -240, s: pop(0), id: 1 });
+  tornAt(170, P.sage, 3);
+  const blossoms = []; for (let i = 0; i < 9; i++) blossoms.push({ p: shape.circ(10, -110 + hash(i) * 220, -290 + hash(i + 4) * 170), c: i % 3 ? P.blush : P.paper });
+  treeR(-230, 230, 1.15 * pop(.05), 7, P.sage, blossoms);
+  for (let i = 0; i < 8; i++) flower(-60 + i * 70, 220 + (i % 2) * 22, (.75 + (i % 2) * .25) * pop(.3 + i * .06), 10 + i * 8, [P.rose, P.gold, P.blush, P.paper][i % 4]);
+  person(240, 290, 1.2 * pop(.4), { shirt: P.sea, pants: P.cocoa, pose: 'point', flip: true, id: 46 });
+  cut([{ p: shape.rect(60, 46, 10), c: P.teal, tone: .2 }, { p: shape.poly([[28, -8], [70, -36], [74, -28], [30, 6]]), c: P.teal }], { x: 170, y: 160, s: pop(.6), rot: .25, id: 50, edge: 3 });
+  for (let i = 0; i < 4; i++) { const k = ((ST + i * 3) % 12) / 12; cut([{ p: shape.circ(3) }].map((q) => ({ ...q, c: '#9CC4E6' })), { x: 115 - k * 30 + i * 6, y: 180 + k * 40, s: 1, id: 55 + i, edge: 0, shadow: 0 }); }
+  for (let i = 0; i < 8; i++) { const k = ((ST + i * 5) % 36) / 36; cut([{ p: shape.leaf(20, 11), c: i % 2 ? P.blush : P.paper }], { x: -330 + i * 70 + k * 80, y: -260 + k * 420, s: 1, rot: k * 6 + i, id: 60 + i, edge: 2 }); }
+  label(L('Spring', 'ربيع'), 40, -230, { s: pop(.8), rot: .04, id: 70 });
+};
+// Q11 trail — walking past a café, a gold ribbon of scent behind, people turning
+SCN.trail = () => {
+  bg(P.sea); [-330, -110, 110, 330].forEach((x, i) => building(x, 120, 200, 260 + (i % 2) * 60, [P.cream, P.blush, P.sand, P.paper][i], 20 + i, pop(i * .05)));
+  tornAt(140, P.cream, 2);
+  const x = -260 + Math.min(1, TT / 7) * 420;
+  stage(); g.save(); g.strokeStyle = 'rgba(228,178,58,.75)'; g.lineWidth = 14; g.lineCap = 'round'; g.setLineDash([2, 22]); g.beginPath(); g.moveTo(x - 30, 160);
+  for (let k = 1; k <= 8; k++) g.lineTo(x - 30 - k * 45, 160 + Math.sin(k * .9 + ST * .25) * 18 - k * 4); g.stroke(); g.restore();
+  person(x, 285, 1.2 * pop(0), { ...ME, pose: 'walk' });
+  person(-380, 280, 1.1 * pop(.3), { shirt: P.blush, pants: P.ink, hair: P.walnut, flip: TT > 2.5, id: 46 });
+  person(330, 280, 1.1 * pop(.4), { shirt: P.plum, pants: P.cocoa, flip: true, pose: TT > 3.5 ? 'wave' : 'stand', id: 47 });
+  label(L('They turn around', 'كله يلتفت'), 0, -255, { s: pop(.8), rot: .04, id: 70 });
+};
+// Q11 fill the room — a living room, rings sweeping out, guests looking up
+SCN.rings = () => {
+  bg(P.honey); windowPane(-300, -170, 150, 170, '#BFDAD4', 3, pop(0)); windowPane(300, -170, 150, 170, '#BFDAD4', 4, pop(.05));
+  tornAt(190, P.terra, 3);
+  stage(); for (let i = 0; i < 6; i++) { const r = ((ST * 8 + i * 75) % 520) + 30; g.strokeStyle = `rgba(181,101,62,${.55 * (1 - r / 550)})`; g.lineWidth = 8; g.beginPath(); g.ellipse(0, 80, r * 1.2, r * .8, 0, 0, TAU); g.stroke(); }
+  cut([{ p: shape.rect(220, 80, 22, 0, -40), c: P.sage, tone: .2 }, { p: shape.rect(250, 50, 18, 0, -10), c: P.olive, tone: .2 }], { x: -280, y: 280, s: pop(.15), id: 5 });
+  person(-300, 240, 1 * pop(.3), { shirt: P.blush, pants: P.ink, pose: 'sit', id: 46 });
+  person(0, 280, 1.25 * pop(0), { shirt: P.terra, pants: P.ink, pose: 'wave' });
+  person(300, 285, 1.05 * pop(.4), { shirt: P.sea, pants: P.cocoa, pose: TT > 2 ? 'point' : 'stand', flip: true, id: 47 });
+  label(L('Fill the room', 'تملا المكان'), 0, -265, { s: pop(.6), rot: -.04, bg: P.paper, id: 70 });
+};
+// Q12 minimal — a calm room: one window, one chair, one plant, one person
+SCN.minimal = () => {
+  bg(P.paper); stage(); const gr = g.createLinearGradient(-200, -300, 200, 300); gr.addColorStop(0, 'rgba(228,178,58,.14)'); gr.addColorStop(1, 'rgba(228,178,58,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(-60, -230); g.lineTo(140, -230); g.lineTo(380, 260); g.lineTo(-60, 260); g.fill();
+  windowPane(40, -150, 180, 200, '#D6E6E0', 3, pop(0));
+  tornAt(210, P.cream, 2, false, 4);
+  cut([{ p: shape.rect(90, 12, 3, 0, -60), c: P.ink }, { p: shape.rect(10, 60, 2, -38, -30), c: P.ink }, { p: shape.rect(10, 60, 2, 38, -30), c: P.ink }, { p: shape.rect(10, 80, 2, 38, -100), c: P.ink }], { x: -250, y: 270, s: 1.3 * pop(.15), id: 1 });
+  plant(290, 270, 1.3 * pop(.25), 2);
+  person(40, 285, 1.25 * pop(.35), { shirt: P.sand, pants: P.ink, hair: P.hair, pose: 'stand', id: 46 });
+  label(L('Less is more', 'البساطة'), -250, -240, { s: pop(.7), rot: 0, bg: P.ink, fg: P.paper, id: 70 });
+};
+// Q12 relaxed — a hammock between two trees, headphones, notes floating
+SCN.relaxed = () => {
+  bg('#CFE0C8'); cut([{ p: shape.circ(60), c: P.gold, tone: .1 }], { x: 0, y: -250, s: pop(0), id: 1 });
+  tornAt(190, P.sage, 3);
+  treeR(-330, 250, 1.05 * pop(.05), 3, P.olive); treeR(330, 250, 1.05 * pop(.1), 11, P.olive);
+  const sw = Math.sin(Math.floor(ST / 3) * .9) * 6;
+  cut([{ p: (q) => { q.beginPath(); q.moveTo(-320, -60); q.quadraticCurveTo(0, 150 + sw, 320, -60); q.quadraticCurveTo(0, 110 + sw, -320, -60); }, c: P.terra, tone: .2 }], { x: 0, y: 0, s: pop(.25), id: 4, edge: 4 });
+  person(-10, 85 + sw, 1.1 * pop(.4), { shirt: P.sea, pants: P.cocoa, pose: 'sit', id: 46 });
+  cut([{ p: shape.arc(22, Math.PI * 1.1, Math.PI * 1.9, 0, 0), c: P.ink, line: 5 }, { p: shape.rect(10, 16, 3, -21, 2), c: P.red }, { p: shape.rect(10, 16, 3, 21, 2), c: P.red }], { x: -10, y: -60 + sw, s: pop(.5), id: 5, edge: 3 });
+  for (let i = 0; i < 4; i++) { const k = ((ST + i * 5) % 20) / 20; label('♪', 40 + i * 40 + Math.sin(k * 6) * 10, -90 - k * 170, { s: 1.2 - k * .5, bg: P.paper, size: 28, id: 80 + i }); }
+  label(L('Easy-going', 'على راحتي'), -250, -200, { s: pop(.7), rot: .05, id: 70 });
 };
 
 // ---- runtime: one full-screen paper canvas behind the quiz, redrawn on twos ----
