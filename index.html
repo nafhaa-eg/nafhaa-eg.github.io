@@ -41,6 +41,8 @@ p{line-height:1.6;color:#D9CFC2;margin:0}
 .card:focus-visible,.btn:focus-visible,.lang:focus-visible,.back:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .card small{color:var(--muted);font-size:14px}
 .card.big{padding:22px}
+.card.mini{min-height:0;padding:13px 18px;gap:2px;font-size:15px!important}.card.mini strong{font-weight:500;font-size:16px;color:var(--gold2)}.card.mini small{font-size:13px}
+.stick{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--ink) 35%);z-index:5;display:flex;justify-content:center}.stick a{max-width:520px;width:100%}.has-stick .wrap{padding-bottom:96px}
 .typegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}@media(min-width:560px){.typegrid{grid-template-columns:repeat(4,1fr)}}
 .typegrid .card{min-height:0;padding:14px;align-items:center;text-align:center;gap:2px}.typegrid .card b{font-family:"Tenor Sans",sans-serif;font-weight:400;font-size:20px;letter-spacing:2px;color:var(--gold2)}.typegrid .card small{font-size:13px}
 .gifthint{font-size:14px;color:var(--muted);margin-top:18px}
@@ -243,8 +245,8 @@ const ICONS = {
 
 
 const T = {
-  en: { eyebrow: "Discover yourself", title: "What do you smell like?", nameLbl: "What should we call you?", namePh: "Your first name (optional)",
-    lead: "A two-minute personality test. Twelve choices reveal your four-letter type and your taste, and we build your bundle: one scent for the morning, one for the evening, one for the night.",
+  en: { eyebrow: "Discover yourself", title: "What do you smell like?", nameLbl: "", namePh: "Your first name (optional)",
+    lead: "12 quick taps. Get your personality type and 3 scents picked for you: morning, evening and night.",
     chooseTitle: "Build my bundle", chooseSub: "12 questions · your personality type · your 3 scents",
     buildTitle: "I know what I like", buildSub: "Pick your own 3 · 3 × 10 ml · 299 EGP",
     q: "Question", of: "of", back: "Back", you: "Your scent personality", whyType: "Why this is you", yourTrio: "Your bundle",
@@ -253,9 +255,9 @@ const T = {
     order: "Order my bundle · 3 × 10 ml · 299 EGP", orderHint: "Your three are ready. The button takes you straight to checkout with them already picked:", copy: "Copy", copied: "Copied",
     restart: "Retake the test", disclaimer: "Inspired by the 16 four-letter personality types. A guide to your taste, not a psychological test.",
     youChose: "You chose", pointsTo: "that points to scents that are", andIt: "is", soIt: "and it's", foot: "Nafhaa · Find your whiff · Made in Cairo", langBtn: "العربية", loading: "Loading…",
-    giftTitle: "Know their type? Gift it", giftSub: "Pick their 4 letters · we build their bundle", giftH: "Who's the gift for?", giftNameLbl: "Their name", giftNamePh: "Their first name (optional)", giftPick: "Pick their personality type", giftHint: "Not sure? Send them this page and let them take the 2-minute test.", giftFor: "A gift for", giftYou: "their scent personality", giftTrio: "Their bundle", giftTrioLead: "Built around their scent family: one for each part of the day.", giftShare: "Screenshot this and send it with the gift", giftOrder: "Order it as a gift · 3 × 10 ml · 299 EGP", giftFamWhy: "It matches their", giftStyle: "In short" },
-  ar: { eyebrow: "اكتشف نفسك", title: "أيّ عطر يشبهك؟", nameLbl: "اسمك إيه؟", namePh: "اسمك (اختياري)",
-    lead: "لكل شخصية ريحة… اعرف ريحتك. جاوب على ١٢ سؤال بسيط في دقيقتين، وهنقولك شخصيتك إيه ونختارلك ٣ ريحات تناسبك: واحدة للصبح، وواحدة للمسا، وواحدة لليل.",
+    giftTitle: "Know their type? Gift it", giftSub: "Pick their 4 letters · we build their bundle", giftH: "Who's the gift for?", giftNameLbl: "Their name", giftNamePh: "Their first name (optional)", giftPick: "Pick their personality type", giftHint: "Not sure? Send them this page and let them take the 2-minute test.", giftFor: "A gift for", giftYou: "their scent personality", giftTrio: "Their bundle", giftTrioLead: "Built around their scent family: one for each part of the day.", giftShare: "Screenshot this and send it with the gift", giftOrder: "Order it as a gift · 3 × 10 ml · 299 EGP", giftFamWhy: "It matches their", giftStyle: "In short", giftFam: "Their scent family", stick: "Order my bundle · 299 EGP" },
+  ar: { eyebrow: "اكتشف نفسك", title: "أيّ عطر يشبهك؟", nameLbl: "", namePh: "اسمك (اختياري)",
+    lead: "لكل شخصية ريحة… اعرف ريحتك. ١٢ سؤال سريع، وفي الآخر هنختارلك ٣ ريحات على مقاسك: للصبح وللمسا ولليل.",
     chooseTitle: "ابدأ الاختبار", chooseSub: "١٢ سؤال – شخصيتك – ٣ ريحات ليك",
     buildTitle: "هختار بنفسي", buildSub: "اختار ٣ ريحات – ٣ × ١٠ مل – ٢٩٩ جنيه",
     q: "سؤال", of: "من", back: "رجوع", you: "شخصيتك", whyType: "ليه دي شخصيتك", yourTrio: "البوكس بتاعك",
@@ -264,7 +266,7 @@ const T = {
     order: "اطلب البوكس – ٣ × ١٠ مل – ٢٩٩ جنيه", orderHint: "التلاتة هيكونوا متختارين في الصفحة الجاية.", copy: "انسخ", copied: "اتنسخ",
     restart: "عيد الاختبار", disclaimer: "مبني على الـ١٦ نوع شخصية المعروفين. ده دليل للذوق، مش اختبار نفسي.",
     youChose: "اخترت", pointsTo: "يعني بتحب الريحة تكون", andIt: "", soIt: "و", foot: "نفحة – لكل شخصية ريحة", langBtn: "English", loading: "ثانية واحدة…",
-    giftTitle: "هدية لحد عارف شخصيته؟", giftSub: "اختار نوع شخصيته وإحنا نختارله البوكس", giftH: "الهدية لمين؟", giftNameLbl: "اسمه", giftNamePh: "اسم اللي هتهاديه (اختياري)", giftPick: "اختار نوع شخصيته", giftHint: "مش متأكد؟ ابعتله الصفحة دي وخليه يعمل الاختبار في دقيقتين.", giftFor: "هدية لـ", giftYou: "شخصيته", giftTrio: "البوكس المقترح", giftTrioLead: "٣ ريحات من النوع اللي يناسب الشخصية دي، واحدة لكل وقت في اليوم.", giftShare: "خد سكرين شوت وابعتها مع الهدية", giftOrder: "اطلبه هدية – ٣ × ١٠ مل – ٢٩٩ جنيه", giftFamWhy: "علشان شخصيته", giftStyle: "باختصار" }
+    giftTitle: "عايز تهادي حد؟", giftSub: "لو عارف نوع شخصيته (زي INFP) اختاره، وإحنا نختار البوكس", giftH: "الهدية لمين؟", giftNameLbl: "اسم الشخص", giftNamePh: "اختياري", giftPick: "اختار نوع الشخصية", giftHint: "مش متأكد؟ ابعتلهم الصفحة دي وخليهم يعملوا الاختبار في دقيقتين.", giftFor: "هدية لـ", giftYou: "شخصيته", giftTrio: "البوكس المقترح", giftTrioLead: "٣ ريحات من النوع اللي يناسب الشخصية دي، واحدة لكل وقت في اليوم.", giftShare: "خد سكرين شوت وابعتها مع الهدية", giftOrder: "اطلبه هدية – ٣ × ١٠ مل – ٢٩٩ جنيه", giftFamWhy: "علشان الشخصية دي", giftStyle: "باختصار", giftFam: "نوع الريحة المناسب", stick: "اطلب البوكس · ٢٩٩ جنيه" }
 };
 
 let lang = "en", step = -1, answers = [], cname = "", gift = false, gname = "";
@@ -280,18 +282,19 @@ function setLang(l){
   lang = l; document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
   document.getElementById("lang").textContent = T[l].langBtn; document.getElementById("foot").textContent = T[l].foot; render();
 }
-function el(html){ const app = document.getElementById("app"); app.innerHTML = html; const f = app.querySelector("h1,h2"); if (f) { f.setAttribute("tabindex","-1"); f.focus({ preventScroll: true }); } window.scrollTo(0,0); }
+function el(html){ const app = document.getElementById("app"); app.innerHTML = html; document.body.classList.toggle("has-stick", !!app.querySelector("#stick")); const f = app.querySelector("h1,h2"); if (f) { f.setAttribute("tabindex","-1"); f.focus({ preventScroll: true }); } window.scrollTo(0,0); }
 
 function start(){
   const t = T[lang];
   el(`<p class="eyebrow">${t.eyebrow}</p><h1>${t.title}</h1><p class="lead">${t.lead}</p>
-  <label class="namefield"><span>${t.nameLbl}</span><input id="cname" type="text" maxlength="24" autocomplete="given-name" placeholder="${t.namePh}" value="${esc(cname)}"></label>
+  <label class="namefield">${t.nameLbl ? `<span>${t.nameLbl}</span>` : ""}<input id="cname" type="text" maxlength="24" autocomplete="given-name" placeholder="${t.namePh}" value="${esc(cname)}"></label>
   <div class="choices">
     <button class="card big" type="button" data-go="quiz"><strong>${t.chooseTitle}</strong><small>${t.chooseSub}</small></button>
-    <button class="card big" type="button" data-go="gift"><strong>${t.giftTitle}</strong><small>${t.giftSub}</small></button>
-    <a class="card big" href="${LINKS.bundle}"><strong>${t.buildTitle}</strong><small>${t.buildSub}</small></a>
+    <button class="card mini" type="button" data-go="gift"><strong>${t.giftTitle}</strong><small>${t.giftSub}</small></button>
+    <a class="card mini" href="${LINKS.bundle}"><strong>${t.buildTitle}</strong><small>${t.buildSub}</small></a>
   </div>`);
   document.getElementById("cname").oninput = e => { cname = e.target.value.trim(); };
+  document.getElementById("cname").onkeydown = e => { if (e.key === "Enter") document.querySelector('[data-go="quiz"]').click(); };
   document.querySelector('[data-go="quiz"]').onclick = () => { gift = false; step = 0; answers = []; render(); };
   document.querySelector('[data-go="gift"]').onclick = () => { step = -2; render(); };
 }
@@ -393,17 +396,20 @@ function result(){
       <div class="when">${esc(so["when_" + lang])}</div></div></div>`; };
   const trioName = slots.map(s => r.picks[s].name_en).join(" + ");
   const packCode = `NAFHAA-${r.code}-${slots.map(s => r.picks[s].id).join("-")}`;   // paste into the order note; the packing tool reads it
-  const eyebrow = gift ? (lang === "ar" ? `${t.giftFor}${gname ? esc(gname) : "حد غالي"} · ${t.giftYou}` : `${t.giftFor} ${gname ? esc(gname) : "someone special"} · ${t.giftYou}`)
+  const eyebrow = gift ? (lang === "ar" ? `${t.giftFor} ${gname ? esc(gname) : "حد غالي"}` : `${t.giftFor} ${gname ? esc(gname) : "someone special"} · ${t.giftYou}`)
     : (cname ? esc(cname) + (lang === "ar" ? "، دي " : ", this is ") + (lang === "ar" ? t.you : t.you.toLowerCase()) : t.you);
   el(`<p class="eyebrow">${eyebrow}</p><h1 class="result-type">${esc(ty[lang])}</h1>
   <div class="code" dir="ltr">${r.code.split("").map(L => `<span><b>${L}</b>${esc(DIMS[L][lang])}</span>`).join("")}</div>
   <p class="rare">${rarity(ty, r.code)}</p>
+  <h2 style="margin-top:30px">${gift ? t.giftTrio : t.yourTrio}</h2><p class="lead" style="margin-top:6px">${gift ? t.giftTrioLead : t.trioLead}</p><p class="share">${gift ? t.giftShare : t.share}</p>
+  <div class="trio">${slots.map(card).join("")}</div>
+  <div class="order"><a class="btn primary" href="${LINKS.bundle}&trio=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.order}</a></div>
   <p class="lead">${esc(ty["praise_" + lang] || ty["d_" + lang])}</p>
   <div class="chips">${(ty["strengths_" + lang] || []).map(x => `<span>${esc(x)}</span>`).join("")}</div>
   <p class="style"><b>${gift ? t.giftStyle : t.styleLbl}:</b> ${esc(ty["d_" + lang])}</p>
   ${gift ? "" : `<div class="tips"><h3>${t.whyType}</h3><ul>${typeWhy}</ul></div>`}
   ${r.fam ? `<div class="family">
-    <p class="eyebrow">${t.yourFamily}</p>
+    <p class="eyebrow">${gift ? t.giftFam : t.yourFamily}</p>
     <h2>${esc(famName(r.fam.f))}</h2>
     <p class="subs">${esc(lang === "ar" ? r.fam.f.subs_ar : r.fam.f.subs)}</p>
     <p>${esc(lang === "ar" ? r.fam.f.desc_ar : r.fam.f.desc_en)}</p>
@@ -411,14 +417,12 @@ function result(){
     <h3>${t.inFamily}</h3>
     <ul class="plist">${r.famList.map(sc => `<li><b>${esc(nm(sc))}</b><span>${esc(subName(sc))} · ${esc(insp(sc))}</span></li>`).join("")}</ul>
   </div>` : ""}
-  <h2 style="margin-top:30px">${gift ? t.giftTrio : t.yourTrio}</h2><p class="lead" style="margin-top:6px">${gift ? t.giftTrioLead : t.trioLead}</p><p class="share">${gift ? t.giftShare : t.share}</p>
-  <div class="trio">${slots.map(card).join("")}</div>
   <div class="tips"><h3>${t.tipsH}</h3><ul>${t.tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
   <div class="order">
-    <a class="btn primary" href="${LINKS.bundle}&trio=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.order}</a>
     <button class="back" type="button" id="again" style="justify-self:center">${t.restart}</button>
     <p class="note">${t.disclaimer}</p>
-  </div>`);
+  </div>
+  <div class="stick" id="stick"><a class="btn primary" href="${LINKS.bundle}&trio=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.stick}</a></div>`);
   document.getElementById("again").onclick = () => { step = -1; answers = []; gift = false; render(); };
 }
 
