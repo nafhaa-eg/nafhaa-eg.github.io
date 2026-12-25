@@ -1,4 +1,5 @@
 {
+ "_help": "Nafha scent list. Each scent belongs to one family (FRESH, FLORAL, AMBER, WOODY, GOURMAND, SMOKY) and a sub-family. Set in_stock to false to hide it. Scores 0-5: fresh/warm/sweet/floral/smoky/soft/strength describe the scent; morning/evening/night say how well it suits each time (4+ for morning or night, 3+ for evening). inspired_by is shown in quotes.",
  "families": [
   {
    "id": "FRESH",
