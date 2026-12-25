@@ -387,14 +387,11 @@ function result(){
   <div class="trio">${slots.map(card).join("")}</div>
   <div class="tips"><h3>${t.tipsH}</h3><ul>${t.tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
   <div class="order">
-    <p class="note" style="text-align:start">${t.orderHint}</p>
-    <div class="pick"><span dir="ltr">${esc(trioName)}<br><small>${t.codeLbl}: ${esc(packCode)}</small></span><button type="button" id="copy">${t.copy}</button></div>
     <a class="btn primary" href="${LINKS.bundle}&trio=${slots.map(s => r.picks[s].id).join("-")}${cname ? "&n=" + encodeURIComponent(cname) : ""}">${t.order}</a>
     <button class="back" type="button" id="again" style="justify-self:center">${t.restart}</button>
     <p class="note">${t.disclaimer}</p>
   </div>`);
   document.getElementById("again").onclick = () => { step = -1; answers = []; render(); };
-  document.getElementById("copy").onclick = async e => { try { await navigator.clipboard.writeText((cname ? cname + " · " : "") + trioName + " · " + packCode); e.target.textContent = t.copied; } catch (_) {} };
 }
 
 function render(){ if (step < 0) start(); else if (step < Q.length) question(); else result(); }
