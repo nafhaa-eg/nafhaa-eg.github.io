@@ -3,7 +3,7 @@
    drifting petal accents (titles, footer, product page) and the brand dark mode stylesheet. */
 (function () {
   if (window.__nfStore) return; window.__nfStore = 1;
-  const BASE = 'https://nafhaa-eg.github.io/store/', V = '5';
+  const BASE = 'https://nafhaa-eg.github.io/store/', V = '6.' + Math.floor(Date.now() / 36e5);   // hourly cache-bust for css + drift
   const ord = document.createElement('style'); ord.textContent = '@layer nfz;'; document.head.prepend(ord);
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'nf.css?v=' + V; document.head.appendChild(css);
   const html = document.documentElement, dark = () => html.classList.contains('dk'), ar = () => !html.classList.contains('ab-lang-en');
