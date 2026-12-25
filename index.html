@@ -213,8 +213,8 @@ function person(x, y, s, o = {}) {
   const limb = (px, py, a, w, l) => (c) => { c.beginPath(); c.save(); c.translate(px, py); c.rotate(a * f); c.roundRect(-w / 2, 0, w, l, w / 2); c.restore(); };
   const sit = pose === 'sit';
   const parts = sit ? [
-    { p: limb(-10, -58, -1.45, 15, 50), c: pa, tone: .2 }, { p: limb(10, -58, -1.35, 15, 50), c: pa, tone: .2 },
-    { p: limb(38 * f, -64, 0, 14, 46), c: pa, tone: .2 }, { p: limb(55 * f, -62, 0, 14, 46), c: pa, tone: .2 },
+    { p: limb(-11, -64, 0, 15, 50), c: pa, tone: .2 }, { p: limb(11, -64, 0, 15, 50), c: pa, tone: .2 },
+    { p: shape.rect(52, 22, 10, 0, -62), c: pa, tone: .2 },
   ] : [{ p: limb(-9, -62, ll, 15, 62), c: pa, tone: .2 }, { p: limb(9, -62, rl, 15, 62), c: pa, tone: .2 }];
   if (o.girl) parts.push({ p: shape.rect(50, 62, 22, 0, -128), c: hr });
   parts.push({ p: limb(-25, -122, la, 12, 52), c: o.girl ? sk : sh, tone: .22 }, { p: limb(25, -122, ra, 12, 52), c: o.girl ? sk : sh, tone: .22 },

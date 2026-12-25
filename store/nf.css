@@ -61,3 +61,28 @@ html.dk .bg-white{background-color:#17130F!important}
 html.dk .ab-plist-arrow{background-color:#2A2119!important;color:#E3C27A!important;border-color:rgba(201,160,80,.4)!important}
 }
 html.dk header.sticky img{filter:invert(1) sepia(.45) saturate(1.3) brightness(.96)}
+
+/* ---- the hero: first banner's words and fonts + the cut-paper animation (replaces the photo slider) ---- */
+.nf-hide{display:none!important}
+.nf-hero-wrap{margin:0 0 8px}
+.nf-hero{position:relative;overflow:hidden;min-height:clamp(440px,40vw,580px);background:radial-gradient(1100px 620px at 75% 50%,#2A2119,#17130F 72%);display:flex;align-items:center}
+.nf-hero-svg{position:absolute;top:0;right:0;width:58%;height:100%;display:block;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22%);mask-image:linear-gradient(to right,transparent 0,#000 22%)}
+.nf-hero-copy{position:relative;z-index:1;padding:48px 0 48px clamp(24px,7vw,120px);max-width:min(52%,720px);display:flex;flex-direction:column;align-items:flex-start;gap:14px;text-align:left}
+.nf-hero .nf-eye{margin:0;font-family:Inter,sans-serif;font-size:clamp(12px,1.05vw,15px);letter-spacing:.32em;text-transform:uppercase;color:#C9A050}
+.nf-hero .nf-eye span[lang]{letter-spacing:0;font-family:"IBM Plex Sans Arabic",sans-serif}
+.nf-hero h1{margin:0;font-family:"Tenor Sans",serif;font-weight:400;font-size:clamp(38px,4.6vw,72px);line-height:1.08;letter-spacing:.04em;color:#F4EDE3}
+.nf-hero .nf-nast{margin:0;font-family:"Noto Nastaliq Urdu",serif;font-weight:600;font-size:clamp(24px,2.8vw,44px);line-height:1.9;color:#C9A050}
+.nf-hero .nf-line{margin:0;font-family:Inter,sans-serif;font-size:clamp(14px,1.15vw,17px);color:#A79E92}
+.nf-hero .nf-pill{margin-top:8px;display:inline-flex;gap:12px;align-items:center;padding:16px 34px;border-radius:999px;background:#C9A050;color:#17130F;font-family:"Tenor Sans",serif;font-size:clamp(14px,1.25vw,19px);letter-spacing:.24em;text-transform:uppercase;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 200ms ease}
+@media (hover:hover) and (pointer:fine){.nf-hero .nf-pill:hover{background:#D8B466}}
+.nf-hero .nf-pill:active{transform:scale(.97)}
+.nf-hero-copy>*{animation:nfHeroIn 700ms cubic-bezier(.23,1,.32,1) both}.nf-hero-copy>:nth-child(2){animation-delay:80ms}.nf-hero-copy>:nth-child(3){animation-delay:160ms}.nf-hero-copy>:nth-child(4){animation-delay:240ms}.nf-hero-copy>:nth-child(5){animation-delay:320ms}
+@keyframes nfHeroIn{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.nf-hero-copy>*{animation:none}}
+.nf-drift-wrap{display:none!important}
+@media (max-width:760px){
+  .nf-hero{flex-direction:column;align-items:stretch;min-height:0}
+  .nf-hero-copy{max-width:none;padding:34px 22px 8px;align-items:center;text-align:center}
+  .nf-hero h1{font-size:clamp(34px,9vw,46px)}
+  .nf-hero-svg{position:relative;width:100%;height:300px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18%);mask-image:linear-gradient(to bottom,transparent 0,#000 18%)}
+}

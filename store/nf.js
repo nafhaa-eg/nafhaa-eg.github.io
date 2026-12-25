@@ -6,6 +6,7 @@
   const BASE = 'https://nafhaa-eg.github.io/store/', V = '6.' + Math.floor(Date.now() / 36e5);   // hourly cache-bust for css + drift
   const ord = document.createElement('style'); ord.textContent = '@layer nfz;'; document.head.prepend(ord);
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'nf.css?v=' + V; document.head.appendChild(css);
+  const fonts = document.createElement('link'); fonts.rel = 'stylesheet'; fonts.href = 'https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Noto+Nastaliq+Urdu:wght@500;600&family=Inter:wght@400;500&display=swap'; document.head.appendChild(fonts);
   const html = document.documentElement, dark = () => html.classList.contains('dk'), ar = () => !html.classList.contains('ab-lang-en');
   const live = [];                                   // animations to re-theme when dark mode flips
   const T = {
@@ -15,17 +16,25 @@
   const NS = 'http://www.w3.org/2000/svg', svg = (cls) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', cls); return s; };
   function ready(cb) { if (window.NafhaaDrift) return cb(); const s = document.createElement('script'); s.src = BASE + 'drift.js?v=' + V; s.onload = cb; document.head.appendChild(s); }
 
-  function drift() {
-    if (location.pathname !== '/' || document.querySelector('.nf-drift')) return;
+  function drift() {   // one hero: the first banner's words and fonts on the left, the cut-paper animation on the right
+    if (location.pathname !== '/') return;
     const slider = document.querySelector('section.ab-slider'); if (!slider) return;
     const host = slider.closest('.content_container') || slider;
-    const t = T[ar() ? 'ar' : 'en'], wrap = document.createElement('div'); wrap.className = 'content_container !py-0 nf-drift-wrap';
-    wrap.innerHTML = `<section class="nf-drift" aria-label="${t.h}"><div class="nf-drift-copy"><p class="nf-eye"></p><h2></h2><p class="nf-line"></p><a class="nf-btn" href="https://nafhaa-eg.github.io/"></a></div></section>`;
-    const sec = wrap.firstChild; sec.querySelector('.nf-eye').textContent = t.eye; sec.querySelector('h2').textContent = t.h; sec.querySelector('.nf-line').textContent = t.p; sec.querySelector('.nf-btn').textContent = t.b;
-    const s = svg('nf-drift-svg'); s.setAttribute('aria-hidden', 'true'); sec.insertBefore(s, sec.firstChild);
-    host.parentNode.insertBefore(wrap, host.nextSibling);
-    const a = NafhaaDrift(s, { dark: dark() }); live.push(a);
-    const fit = () => { if (innerWidth <= 700) { s.setAttribute('viewBox', '100 70 760 420'); s.setAttribute('preserveAspectRatio', 'xMidYMid slice'); } else { s.setAttribute('viewBox', '0 0 1200 460'); s.setAttribute('preserveAspectRatio', 'xMidYMid slice'); } };
+    host.classList.add('nf-hide');
+    if (document.querySelector('.nf-hero')) return;
+    const wrap = document.createElement('div'); wrap.className = 'nf-hero-wrap';
+    wrap.innerHTML = `<section class="nf-hero" dir="ltr" aria-label="Your personality has a scent">
+      <div class="nf-hero-copy">
+        <p class="nf-eye">Discover yourself <span>·</span> <span dir="rtl" lang="ar">اكتشف نفسك</span></p>
+        <h1>Your personality<br>has a scent.</h1>
+        <p class="nf-nast" dir="rtl" lang="ar">لكل شخصية ريحة… اعرف ريحتك</p>
+        <p class="nf-line">Take the 2-minute quiz · a morning, evening and night scent, made for you</p>
+        <a class="nf-pill" href="https://nafhaa-eg.github.io/">Find your scent <span aria-hidden="true">→</span></a>
+      </div></section>`;
+    const sec = wrap.firstChild, s = svg('nf-hero-svg'); s.setAttribute('aria-hidden', 'true'); sec.appendChild(s);
+    host.parentNode.insertBefore(wrap, host);
+    NafhaaDrift(s, { dark: true });                    // the banner is dark in both store modes, so the animation keeps its dark palette
+    const fit = () => { s.setAttribute('viewBox', innerWidth <= 760 ? '140 30 720 420' : '170 10 700 440'); s.setAttribute('preserveAspectRatio', 'xMidYMid slice'); };
     fit(); addEventListener('resize', fit);
   }
   function waves() {
