@@ -1,0 +1,54 @@
+/* Nafhaa store polish: cut-paper section, soft dividers, petal accents, dark mode in the brand palette. */
+.nf-drift-wrap{margin:22px 0 6px}
+.nf-drift{position:relative;overflow:hidden;border-radius:26px;height:clamp(380px,36vw,500px);background:#EFE5D6}
+.nf-drift svg.nf-drift-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nf-drift-copy{position:absolute;top:50%;transform:translateY(-50%);right:6%;width:min(38%,440px);display:flex;flex-direction:column;gap:12px;align-items:flex-start;color:#17130F}
+html.ab-rtl .nf-drift-copy{text-align:right;align-items:flex-start}
+html:not(.ab-rtl) .nf-drift-copy{text-align:left}
+.nf-eye{margin:0;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#7A5820}
+html.ab-rtl .nf-eye{letter-spacing:0;font-size:15px}
+.nf-drift-copy h2{margin:0;font-family:"Tenor Sans","IBM Plex Sans Arabic",serif;font-weight:400;font-size:clamp(28px,3.2vw,44px);line-height:1.15;color:inherit}
+.nf-drift-copy p.nf-line{margin:0;font-size:16px;line-height:1.6;color:#4A4239;max-width:34ch}
+.nf-btn{margin-top:8px;display:inline-flex;align-items:center;gap:10px;background:#17130F;color:#C9A050!important;text-decoration:none!important;padding:14px 26px;border-radius:999px;font-size:15px;letter-spacing:.06em;transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}
+.nf-btn:active{transform:scale(.97)}
+@media (max-width:700px){
+  .nf-drift{height:auto;display:flex;flex-direction:column;padding-top:26px}
+  .nf-drift svg.nf-drift-svg{position:relative;inset:auto;height:300px;order:2}
+  .nf-drift-copy{position:relative;top:auto;right:auto;transform:none;width:auto;padding:0 22px;order:1;align-items:center!important;text-align:center!important}
+}
+/* soft paper edges between homepage sections */
+.nf-wave{display:block;width:100%;height:34px;margin:10px 0 -6px;pointer-events:none}
+/* petal accents beside titles, in the footer and on product pages */
+.nf-petals{display:inline-block;width:92px;height:52px;vertical-align:middle;pointer-events:none}
+.nf-title-acc{position:relative}
+.nf-title-acc .nf-petals{position:absolute;top:50%;transform:translateY(-55%);right:calc(100% + 6px)}
+html.ab-rtl .nf-title-acc .nf-petals{right:auto;left:calc(100% + 6px)}
+@media (max-width:700px){.nf-title-acc .nf-petals{width:60px;height:36px}}
+.nf-foot-petals{display:block;width:150px;height:70px;margin:6px auto 0}
+.nf-pd-petals{display:block;width:120px;height:56px;margin:4px 0 -6px}
+/* payment is InstaPay only: hide the generic card / wallet logos in the footer */
+.ab-footer-payment-section{display:none!important}
+
+/* ---------- dark mode (html.dk) in the brand palette ---------- */
+html.dk{--body-bg:#17130F;--body-text:#F4EDE3;--product-name-text:#F4EDE3;--product-price-text:#F4EDE3;--product-sale-price-text:#C9A050;
+  --checkout-form-bg:#2A2119;--checkout-heading-text:#F4EDE3;--input-bg:#211A14;--input-text:#F4EDE3;--input-border:#4A3C2E;
+  --crt-btn-bg:transparent;--crt-btn-text:#F4EDE3;--crt-btn-border:#C9A050;--buy-btn-bg:#C9A050;--buy-btn-text:#17130F;--buy-btn-border:#C9A050}
+html.dk body,html.dk .ab-theme,html.dk header.ab-header,html.dk .ab-footer,html.dk main{background-color:#17130F!important}
+html.dk header.ab-header{border-bottom:1px solid rgba(201,160,80,.14)}
+html.dk .ab-footer{border-top:1px solid rgba(201,160,80,.14)}
+html.dk .ab-announce,html.dk .ab-announce *{background-color:#2A2119!important;color:#E3C27A!important}
+html.dk .ab-logo img,html.dk .ab-footer-logo img,html.dk header img[src*="1798217479133550143"]{filter:invert(1) sepia(.45) saturate(1.3) brightness(.96)}
+html.dk .ab-pd-name,html.dk h1,html.dk h2,html.dk h3{color:#F4EDE3}
+html.dk .ab-pd-description,html.dk .ab-pd-description *{color:#CDBFA9!important}
+html.dk .ab-pd-price,html.dk .ab-pd-price *,html.dk .ab-currency{color:#C9A050!important}
+html.dk .ab-plist-card,html.dk .ab-plist-card *{color:#F4EDE3}
+html.dk .ab-plist-card .ab-plist-price-sale,html.dk .ab-plist-card [class*=sale]{color:#C9A050!important}
+html.dk .ab-plist-cart-btn{background:#2A2119!important;color:#E3C27A!important;border-color:#C9A050!important}
+html.dk .ab-cart-count{color:#17130F!important;background:#C9A050!important}
+html.dk .nf-hl{background-image:linear-gradient(rgba(201,160,80,.42),rgba(201,160,80,.42))}
+html.dk input,html.dk textarea,html.dk select{background-color:#211A14;color:#F4EDE3;border-color:#4A3C2E}
+html.dk .nf-drift{background:#1E1813}
+html.dk .nf-drift-copy{color:#F4EDE3}
+html.dk .nf-eye{color:#C9A050}
+html.dk .nf-drift-copy p.nf-line{color:#CDBFA9}
+html.dk .nf-btn{background:#C9A050;color:#17130F!important}
