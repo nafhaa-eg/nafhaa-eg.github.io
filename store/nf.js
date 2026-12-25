@@ -27,7 +27,7 @@
       <div class="nf-hero-copy">
         <p class="nf-eye">Discover yourself <span>·</span> <span dir="rtl" lang="ar">اكتشف نفسك</span></p>
         <h1>Your personality<br>has a scent.</h1>
-        <p class="nf-nast" dir="rtl" lang="ar">لكل شخصية ريحة… اعرف ريحتك</p>
+        <p class="nf-nast" dir="rtl" lang="ar">لكل شخصية ريحة… اعرف الريحة اللي شبهك</p>
         <p class="nf-line">Take the 2-minute quiz · a morning, evening and night scent, made for you</p>
         <a class="nf-pill" href="https://nafhaa-eg.github.io/">Find your scent <span aria-hidden="true">→</span></a>
       </div></section>`;
