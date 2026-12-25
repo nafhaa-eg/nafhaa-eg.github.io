@@ -44,6 +44,11 @@ p{line-height:1.6;color:#D9CFC2;margin:0}
 #scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;opacity:0;transition:opacity .4s;pointer-events:none}#stage{height:30vh}@media(min-width:901px){#stage{height:0}.wrap{margin-left:auto;margin-right:7vw}}.qpanel{background:rgba(23,19,15,.62);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(201,160,80,.22);border-radius:22px;padding:14px 16px 18px}.wrap{position:relative;z-index:1}
 .q .card{background:rgba(30,24,19,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.q .card.picked{border-color:var(--gold);background:rgba(60,45,25,.9)}
 .q h2{text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.wstep{cursor:pointer;min-height:340px;display:flex;flex-direction:column}.wbars{display:flex;gap:5px;margin:2px 0 10px}.wbars i{flex:1;height:3px;border-radius:2px;background:rgba(243,235,223,.22);overflow:hidden}.wbars b{display:block;height:100%;width:0;background:var(--gold)}.wbars b.full{width:100%}.wbars b.run{animation:wfill var(--d) linear forwards}@keyframes wfill{to{width:100%}}
+.wstep .eyebrow{margin-top:8px}.wbig{font-size:clamp(38px,9vw,60px);line-height:1.05;margin:6px 0 10px;animation:wrise .5s cubic-bezier(.23,1,.32,1) both}.wsmall{font-size:clamp(24px,5.6vw,34px);line-height:1.2;margin:6px 0 10px;animation:wrise .5s cubic-bezier(.23,1,.32,1) both}.wstep .lead{animation:wrise .5s .12s cubic-bezier(.23,1,.32,1) both}
+@keyframes wrise{from{opacity:0;transform:translateY(14px)}}.wcode{display:inline-flex;gap:8px}.wcode b{font-family:"Tenor Sans",serif;font-weight:400;font-size:30px;color:var(--gold2);border:1px solid rgba(201,160,80,.4);border-radius:10px;padding:4px 12px}
+.wnav{margin-top:auto;padding-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}.wnav .btn{width:auto;padding:13px 26px}
+@media (prefers-reduced-motion: reduce){.wbig,.wsmall,.wstep .lead{animation:none}.wbars b.run{animation:none;width:100%}}
 body.scened .brand,body.scened .lang{background:rgba(23,19,15,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px}body.scened .brand{padding:7px 14px 7px 9px}body.scened #foot{display:inline-block;align-self:center;background:rgba(23,19,15,.6);padding:4px 12px;border-radius:999px;margin-top:14px}
 .qpanel h1{text-shadow:none}.qpanel + .stick{z-index:6}
 .card.mini{min-height:0;padding:13px 18px;gap:2px;font-size:15px!important}.card.mini strong{font-weight:500;font-size:16px;color:var(--gold2)}.card.mini small{font-size:13px}
@@ -209,10 +214,11 @@ function person(x, y, s, o = {}) {
   const sit = pose === 'sit';
   const parts = sit ? [
     { p: limb(-10, -58, -1.45, 15, 50), c: pa, tone: .2 }, { p: limb(10, -58, -1.35, 15, 50), c: pa, tone: .2 },
-    { p: limb(-42 * f, -60, 0, 14, 42), c: pa, tone: .2 }, { p: limb(-22 * f, -60, 0, 14, 42), c: pa, tone: .2 },
+    { p: limb(38 * f, -64, 0, 14, 46), c: pa, tone: .2 }, { p: limb(55 * f, -62, 0, 14, 46), c: pa, tone: .2 },
   ] : [{ p: limb(-9, -62, ll, 15, 62), c: pa, tone: .2 }, { p: limb(9, -62, rl, 15, 62), c: pa, tone: .2 }];
-  parts.push({ p: limb(-25, -122, la, 12, 52), c: sh, tone: .22 }, { p: limb(25, -122, ra, 12, 52), c: sh, tone: .22 },
-    { p: shape.rect(48, 72, 16, 0, -96), c: sh, tone: .22 }, { p: shape.circ(20, 0, -144), c: sk, tone: .12 },
+  if (o.girl) parts.push({ p: shape.rect(50, 62, 22, 0, -128), c: hr });
+  parts.push({ p: limb(-25, -122, la, 12, 52), c: o.girl ? sk : sh, tone: .22 }, { p: limb(25, -122, ra, 12, 52), c: o.girl ? sk : sh, tone: .22 },
+    o.girl ? { p: (c) => { c.beginPath(); c.moveTo(-18, -128); c.quadraticCurveTo(0, -136, 18, -128); c.lineTo(sit ? 26 : 34, sit ? -58 : -40); c.quadraticCurveTo(0, sit ? -52 : -32, sit ? -26 : -34, sit ? -58 : -40); c.closePath(); }, c: sh, tone: .22 } : { p: shape.rect(48, 72, 16, 0, -96), c: sh, tone: .22 }, { p: shape.circ(20, 0, -144), c: sk, tone: .12 },
     { p: (c) => { c.beginPath(); c.arc(0, -147, 21, Math.PI * 1.05, Math.PI * 1.95); c.quadraticCurveTo(10 * f, -160, -2 * f, -152); c.closePath(); }, c: hr });
   cut(parts, { x, y: y - lift * s, s, id: o.id || x * .1 + y, edge: 5 });
 }
@@ -544,7 +550,7 @@ SCN.type = () => {
   const code = (ARG.split('|')[0] || 'ENFP').slice(0, 4);
   code.split('').forEach((c, i) => label(c, -255 + i * 170, -40 + (i % 2) * 20, { s: 1.5 * pop(.1 + i * .15), size: 70, rot: (i % 2 ? .06 : -.05), bg: i === 1 ? P.gold : P.paper, id: 80 + i }));
   box(0, 290, .8 * pop(.8), 10);
-  const who = (ARG.split('|')[1] || '').trim(); label(who ? L(`For ${who}`, `لـ ${who}`) : L('Their type', 'نوعهم'), 0, -250, { s: pop(.9), rot: -.03, id: 70 });
+  const who = (ARG.split('|')[1] || '').trim(); label(who === '@you' ? L('Your type', 'نوعك') : who ? L(`For ${who}`, `لـ ${who}`) : L('Their type', 'نوعهم'), 0, -250, { s: pop(.9), rot: -.03, id: 70 });
 };
 // result: their three scents land, confetti, the type on a clipping
 SCN.result = () => {
@@ -736,6 +742,107 @@ SCN.relaxed = () => {
   cut([{ p: shape.arc(22, Math.PI * 1.1, Math.PI * 1.9, 0, 0), c: P.ink, line: 5 }, { p: shape.rect(10, 16, 3, -21, 2), c: P.red }, { p: shape.rect(10, 16, 3, 21, 2), c: P.red }], { x: -10, y: -60 + sw, s: pop(.5), id: 5, edge: 3 });
   for (let i = 0; i < 4; i++) { const k = ((ST + i * 5) % 20) / 20; label('♪', 40 + i * 40 + Math.sin(k * 6) * 10, -90 - k * 170, { s: 1.2 - k * .5, bg: P.paper, size: 28, id: 80 + i }); }
   label(L('Easy-going', 'على راحتي'), -250, -200, { s: pop(.7), rot: .05, id: 70 });
+};
+
+// ---- round 3: user notes (a woman in the heart scenes with room between them, the taped banana, the Mona Lisa),
+//      plus the scenes for the step-by-step result reveal ----
+const HER = { girl: true, shirt: P.rose, pants: P.ink, hair: P.walnut };
+
+// Q3 heart: him and her, a little apart, the big paper heart between them
+SCN.heart = () => {
+  bg(P.rose); sky(30, 9, 'rgba(251,246,236,.5)');
+  const beat = 1 + (ST % 12 < 2 ? .06 : 0); cut([{ p: shape.heart(130), c: P.blush, tone: .14 }], { x: 0, y: -70, s: pop(0) * beat, id: 1 });
+  tornAt(190, P.terra, 3);
+  person(-170, 290, 1.15 * pop(.3), { ...ME, pose: 'point' }); person(170, 290, 1.15 * pop(.4), { ...HER, pose: 'wave', flip: true, id: 44 });
+  label(L('Gut feeling', 'من القلب'), -260, -255, { s: pop(.8), rot: -.05, bg: P.paper, id: 70 });
+};
+// Q7 how they made me feel: him and her holding hands, warm rings spreading, a heart floating up
+SCN.ripple = () => {
+  bg(P.blush); stage(); for (let i = 0; i < 5; i++) { const r = ((ST * 6 + i * 70) % 350) + 40; g.strokeStyle = `rgba(181,101,62,${.5 * (1 - r / 390)})`; g.lineWidth = 6; g.beginPath(); g.ellipse(0, 230, r * 1.3, r * .4, 0, 0, TAU); g.stroke(); }
+  person(-75, 250, 1.25 * pop(0), { ...ME, pose: 'hug' }); person(75, 252, 1.2 * pop(.1), { ...HER, pose: 'hug', flip: true, id: 44 });
+  cut([{ p: shape.heart(34), c: P.red }], { x: 0, y: -130 - (Math.floor(ST / 3) % 8) * 6, s: pop(.5), id: 3 });
+  label(L('How it felt', 'الإحساس'), -260, -255, { s: pop(.7), rot: -.05, bg: P.paper, id: 70 });
+};
+// start-page gift: she receives it
+SCN.gift = () => {
+  bg(P.rose); sky(24, 4, 'rgba(251,246,236,.5)'); tornAt(170, P.terra, 3);
+  box(-10, 250, 1.1 * pop(.15), 10, { open: after(1.6) ? 1.6 : 0 });
+  person(-260, 270, 1.2 * pop(0), { shirt: P.sea, pants: P.ink, pose: 'point' }); person(240, 270, 1.2 * pop(.1), { ...HER, pose: 'wave', flip: true, id: 46 });
+  for (let i = 0; i < 4; i++) { const k = ((Math.floor(ST / 2) + i * 4) % 14) / 14; if (after(1.6)) cut([{ p: shape.heart(18), c: i % 2 ? P.red : P.paper }], { x: -30 + i * 24 + Math.sin(k * 6 + i) * 18, y: 40 - k * 300, s: 1 - k * .4, id: 60 + i, edge: 3 }); }
+  label(L('A gift', 'هدية'), 0, -260, { s: pop(.6), rot: -.04, bg: P.paper, id: 70 });
+};
+
+// Q6 "the strange piece nobody can explain": a banana taped to a gallery wall, two visitors puzzling over it
+function banana(x, y, s, id) {
+  cut([{ p: (c) => { c.beginPath(); c.moveTo(-95, -10); c.bezierCurveTo(-60, 50, 60, 50, 95, -12); c.bezierCurveTo(70, 12, -70, 14, -95, -10); c.closePath(); }, c: '#EDC63F', tone: .14 },
+    { p: (c) => { c.beginPath(); c.moveTo(-60, 14); c.bezierCurveTo(-20, 30, 30, 30, 70, 10); c.bezierCurveTo(30, 22, -20, 22, -60, 14); c.closePath(); }, c: '#C9A23A' },
+    { p: shape.rect(14, 9, 3, -99, -12), c: P.cocoa }, { p: shape.circ(5, 97, -13), c: P.cocoa }], { x, y, s, rot: -.38, id, edge: 5 });
+}
+SCN.blob = () => {
+  bg('#F1ECE2'); stage(); g.fillStyle = 'rgba(122,90,64,.12)'; g.fillRect(-900, 205, 1800, 8);
+  tornAt(215, '#D9CFC0', 4, false, 5);
+  banana(-40, -60, 1.35 * pop(0), 1);
+  if (after(.35)) cut([{ p: shape.poly([[-70, -14], [70, -18], [72, 16], [-68, 18]]), c: '#B9B7B2', tone: .22 }], { x: -40, y: -64, s: 1, rot: .42, id: 2, edge: 3 });
+  cut([{ p: shape.rect(70, 34, 2), c: P.paper }, { p: shape.rect(46, 4, 1, 0, -6), c: 'rgba(23,19,15,.5)' }, { p: shape.rect(34, 4, 1, -6, 4), c: 'rgba(23,19,15,.35)' }], { x: 160, y: 20, s: pop(.5), id: 3, edge: 2 });
+  person(-250, 300, 1.2 * pop(.6), { ...HER, shirt: P.plum, pose: 'point' }); person(240, 300, 1.15 * pop(.75), { shirt: P.teal, pants: P.ink, pose: 'stand', flip: true, id: 47 });
+  if (after(1.2)) label('?', 270, 80, { s: pop(1.2), size: 34, bg: P.paper, rot: .1, id: 82 });
+  label(L('Is it art?', 'ده فن؟'), -300, -255, { s: pop(.9), rot: -.05, bg: P.gold, id: 70 });
+};
+
+// Q6 / Q12 classic: a cut-paper Mona Lisa (public domain, c. 1503) in a gold frame, a visitor behind a velvet rope
+function monaLisa(x, y, s, id) {
+  const W = 230, H = 320;
+  cut([
+    { p: shape.rect(W + 44, H + 44, 6), c: P.gold, tone: .3 },
+    { p: shape.rect(W, H, 2), c: '#7E8A5E', tone: .16 },                                                              // hazy landscape
+    { p: (c) => { c.beginPath(); c.moveTo(-W / 2, -40); c.bezierCurveTo(-60, -90, -20, -20, 20, -70); c.bezierCurveTo(60, -110, 90, -40, W / 2, -60); c.lineTo(W / 2, -H / 2); c.lineTo(-W / 2, -H / 2); c.closePath(); }, c: '#A9B48A', tone: .1 },
+    { p: (c) => { c.beginPath(); c.moveTo(-W / 2, 30); c.bezierCurveTo(-70, 10, -60, 50, -W / 2 + 10, 70); c.lineTo(-W / 2, 70); c.closePath(); }, c: '#5C6A45' },
+    { p: (c) => { c.beginPath(); c.moveTo(-96, H / 2); c.bezierCurveTo(-90, 30, -50, -10, 0, -10); c.bezierCurveTo(50, -10, 90, 30, 96, H / 2); c.closePath(); }, c: '#3A2E22', tone: .25 },   // dark dress
+    { p: (c) => { c.beginPath(); c.moveTo(-26, -2); c.quadraticCurveTo(0, 26, 26, -2); c.lineTo(20, 18); c.quadraticCurveTo(0, 30, -20, 18); c.closePath(); }, c: '#D9B48C', tone: .1 },               // neckline
+    { p: (c) => { c.beginPath(); c.ellipse(0, -62, 46, 70, 0, 0, TAU); }, c: '#2A1E14' },                                                                                                     // hair
+    { p: (c) => { c.beginPath(); c.ellipse(0, -66, 30, 42, 0, 0, TAU); }, c: '#D9B48C', tone: .1 },                                                                                          // face
+    { p: (c) => { c.beginPath(); c.ellipse(-10, 112, 44, 18, -.15, 0, TAU); c.ellipse(20, 118, 40, 16, .1, 0, TAU); }, c: '#D9B48C', tone: .12 },                                             // folded hands
+    { p: shape.line([[-12, -48], [0, -45], [12, -49]]), c: '#6A3F2A', line: 3 },                                                                                                             // the smile
+    { p: shape.line([[-16, -74], [-6, -74]]), c: '#3A2A1C', line: 3 }, { p: shape.line([[6, -74], [16, -74]]), c: '#3A2A1C', line: 3 },
+  ], { x, y, s, id, edge: 5 });
+}
+SCN.frame = () => {
+  bg('#E9DFCE'); stage(); g.fillStyle = 'rgba(122,90,64,.14)'; g.fillRect(-900, 215, 1800, 8);
+  tornAt(222, P.sand, 2, false, 5);
+  monaLisa(-30, -50, .95 * pop(0), 1);
+  cut([{ p: shape.rect(8, 90, 3, -220, 0), c: P.gold }, { p: shape.rect(8, 90, 3, 160, 0), c: P.gold }, { p: (c) => { c.beginPath(); c.moveTo(-220, -30); c.quadraticCurveTo(-30, 40, 160, -30); c.lineWidth = 1; }, c: '#8E2F2A', line: 10 }], { x: -30, y: 250, s: pop(.3), id: 4, edge: 3 });
+  person(240, 300, 1.2 * pop(.5), { ...HER, shirt: P.sea, pose: 'stand', flip: true, id: 46 });
+  label(L('Timeless', 'كلاسيك'), -330, -255, { s: pop(.8), rot: .03, id: 70 });
+};
+
+// ---- result reveal scenes ----
+// family: one picture per scent family
+const FAMSCENE = { FRESH: 'sea', FLORAL: 'jasmine', AMBER: 'souk', WOODY: 'autumn', GOURMAND: 'vanilla', SMOKY: 'souk' };
+SCN.family = () => { (SCN[FAMSCENE[ARG] || 'linen'] || SCN.idle)(); };
+// one scent at a time: morning sun, evening glow, night moon; one big vial with its name
+SCN.reveal = () => {
+  const [id, slot] = ARG.split('|'), sc = SCENT[id] || ['', P.honey];
+  if (slot === 'night') { bg(P.night); sky(80, 41); cut([{ p: shape.moon(60), c: P.paper, tone: .12 }], { x: 300, y: -220, s: pop(0), id: 1 }); tornAt(200, P.dusk, 3); }
+  else if (slot === 'evening') { bg(P.terra); cut([{ p: shape.circ(110), c: '#E9A15A', tone: .1 }], { x: 260, y: 40, s: pop(0), id: 1 }); tornAt(120, '#9A4F30', 3); tornAt(200, P.cocoa, 4); }
+  else { bg(P.honey); cut([{ p: shape.star(14, 140, 112), c: P.gold, tone: .1 }, { p: shape.circ(98), c: '#F0C24A' }], { x: 260, y: -170, s: pop(0), id: 1 }); tornAt(190, P.sand, 3); }
+  vial(-40, 230, 3.1 * pop(.25), 20, sc[1]);
+  label(sc[0], -40, 270, { s: pop(.7), size: 34, bg: P.paper, rot: -.03, id: 30 });
+  scatter(18, 7, (x, yy, i) => { const k = ((Math.floor(ST / 2) + i * 3) % 20) / 20; g.fillStyle = slot === 'night' ? 'rgba(251,246,236,.7)' : 'rgba(228,178,58,.8)'; g.beginPath(); g.arc(x, (yy - k * 120 + VH) % VH, 2 + i % 3, 0, TAU); g.fill(); });
+};
+// the curtain before the first reveal: a wrapped box waiting, sparkle
+SCN.ready = () => {
+  bg(P.plum); sky(70, 17, P.gold); tornAt(190, P.mauve, 5);
+  box(0, 270, 1.4 * pop(0), 10, { open: after(2.2) ? 2.2 : 0 });
+  const nm = (ARG || '').trim(); label(nm ? L(`${nm}, it's ready`, `${nm}، النتيجة جاهزة`) : L("It's ready", 'النتيجة جاهزة'), 0, -250, { s: pop(.5), rot: -.03, id: 70 });
+};
+
+// rarity: a muted crowd, one person in gold under a spotlight
+SCN.rare = () => {
+  bg(P.sea); screen(); const sp = g.createRadialGradient(OX, OY + 60 * S, 10, OX, OY + 60 * S, 260 * S); sp.addColorStop(0, 'rgba(251,246,236,.35)'); sp.addColorStop(1, 'rgba(251,246,236,0)'); g.fillStyle = sp; g.fillRect(0, 0, VW, VH);
+  tornAt(200, P.teal, 3);
+  for (let i = 0; i < 9; i++) { if (i === 4) continue; person(-400 + i * 100, 270 + (i % 2) * 20, (.9 + (i % 3) * .08) * pop(i * .05), { shirt: [P.cream, P.sand, '#C9C2B4'][i % 3], pants: '#8E8578', hair: '#6E655A', id: 50 + i }); }
+  person(0, 290, 1.3 * pop(.6), { ...ME, shirt: P.gold, pose: 'jump', id: 54 });
+  label(L('One of a kind', 'نادر'), 0, -250, { s: pop(1), rot: -.04, id: 70 });
 };
 
 // ---- runtime: one full-screen paper canvas behind the quiz, redrawn on twos ----
@@ -1053,7 +1160,53 @@ function rarity(ty, code){
   return lang === "ar" ? `حوالي ${n} من كل ١٠٠ شخص ${code}.` : `About ${n} in 100 people are ${code}: the people everyone else relies on.`;
 }
 
+
+// ---- Wrapped-style reveal: one thing at a time, tap to continue, then the full result ----
+let wrapDone = "", wrapT = 0;
 function result(){
+  const sig = (gift ? "g" + gname : "") + answers.join("");
+  if (wrapDone === sig) return resultFull();
+  const ar = lang === "ar", G = gift, r = score(), ty = TYPES[r.code];
+  const slots = ["morning", "evening", "night"].filter(s => r.picks[s]), ids = slots.map(s => r.picks[s].id).join("-");
+  const who = G ? (gname || (ar ? "حد غالي" : "them")) : cname;
+  const steps = [
+    { sc: "ready:" + who, eb: ar ? "اكتشف نفسك" : "Discover yourself",
+      h: G ? (ar ? `نتيجة ${esc(who)} جاهزة` : `${esc(who)}'s result is ready`) : (cname ? (ar ? `${esc(cname)}، نتيجتك جاهزة` : `${esc(cname)}, your result is ready`) : (ar ? "نتيجتك جاهزة" : "Your result is ready")),
+      p: ar ? "هنكشفها خطوة خطوة. دوس عشان تكمل." : "We'll reveal it one step at a time. Tap to continue." },
+    { sc: "type:" + r.code + "|" + (G ? gname : "@you"), eb: G ? (ar ? "نوع شخصيتهم" : "Their personality") : (ar ? "نوع شخصيتك" : "Your personality"),
+      h: esc(ty[lang]), p: `<span class="wcode" dir="ltr">${r.code.split("").map(L => `<b>${L}</b>`).join("")}</span>` },
+    { sc: "rare", eb: ar ? "مش أي حد" : "Not everyone", h: rarity(ty, r.code) || esc(ty["d_" + lang] || ""), small: true },
+    r.fam && { sc: "family:" + r.fam.f.id, eb: G ? (ar ? "عيلة الريحة بتاعتهم" : "Their scent family") : (ar ? "عيلة الريحة بتاعتك" : "Your scent family"),
+      h: esc(famName(r.fam.f)), p: esc(ar ? r.fam.f.desc_ar : r.fam.f.desc_en) },
+    ...slots.map(s => ({ sc: "reveal:" + r.picks[s].id + "|" + s, eb: `${esc(SLOTS[s][lang])} · ${ar ? "ريحة" : "scent"} ${slots.indexOf(s) + 1}/${slots.length}`,
+      h: esc(nm(r.picks[s])), p: esc(insp(r.picks[s])) })),
+    { sc: "result:" + r.code + "|" + ids, eb: G ? (ar ? "البوكس بتاعهم" : "Their box") : (ar ? "البوكس بتاعك" : "Your box"),
+      h: slots.map(s => esc(nm(r.picks[s]))).join(" · "), small: true, last: true },
+  ].filter(Boolean);
+  let i = 0;
+  const finish = () => { clearTimeout(wrapT); wrapDone = sig; resultFull(); };
+  const show = () => {
+    clearTimeout(wrapT); const st = steps[i], dur = st.last ? 0 : 5200;
+    el(`<div id="stage" aria-hidden="true"></div><div class="qpanel wstep" id="wstep" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${steps.length}">
+      <div class="wbars" aria-hidden="true">${steps.map((_, k) => `<i><b class="${k < i ? "full" : k === i && dur ? "run" : k === i ? "full" : ""}" style="--d:${dur}ms"></b></i>`).join("")}</div>
+      <div class="qtop"><span></span><button class="back" type="button" id="wskip">${ar ? "تخطّي ←" : "Skip →"}</button></div>
+      <p class="eyebrow">${st.eb}</p><h1 class="${st.small ? "wsmall" : "wbig"}">${st.h}</h1>${st.p ? `<p class="lead">${st.p}</p>` : ""}
+      <div class="wnav">${i > 0 ? `<button class="back" type="button" id="wprev">${ar ? "→ رجوع" : "← Back"}</button>` : "<span></span>"}
+        ${st.last ? `<button class="btn primary" type="button" id="wfull">${G ? (ar ? "شوف النتيجة كاملة" : "See the full result") : (ar ? "شوف نتيجتك كاملة" : "See my full result")}</button>`
+                  : `<button class="btn primary" type="button" id="wnext">${ar ? "التالي" : "Next"}</button>`}</div></div>`);
+    SCENE.show(true); SCENE.set(st.sc);
+    const next = () => { if (i < steps.length - 1) { i++; show(); } else finish(); };
+    document.getElementById("wskip").onclick = finish;
+    const n = document.getElementById("wnext"); if (n) n.onclick = next;
+    const f = document.getElementById("wfull"); if (f) f.onclick = finish;
+    const p = document.getElementById("wprev"); if (p) p.onclick = () => { i--; show(); };
+    document.getElementById("wstep").onclick = e => { if (!e.target.closest("button,a")) next(); };
+    if (dur && !matchMedia("(prefers-reduced-motion: reduce)").matches) wrapT = setTimeout(next, dur);
+  };
+  show();
+}
+
+function resultFull(){
   const t = T[lang], r = score(), ty = TYPES[r.code]; r.quoted = new Set();
   const typeWhy = r.code.split("").map(L => {
     const qi = Q.findIndex((q, i) => q.a[answers[i]] && q.a[answers[i]].v === L);
@@ -1094,7 +1247,7 @@ function result(){
   </div></div>
   <div class="stick" id="stick"><a class="btn primary" href="${LINKS.bundle}&trio=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.stick}</a></div>`);
   SCENE.show(true); SCENE.set("result:" + r.code + "|" + slots.map(s => r.picks[s].id).join("-"));
-  document.getElementById("again").onclick = () => { step = -1; answers = []; gift = false; render(); };
+  document.getElementById("again").onclick = () => { step = -1; answers = []; gift = false; wrapDone = ""; render(); };
 }
 
 const SCENE = { set: k => window.SCENE && window.SCENE.set(k), show: v => window.SCENE && window.SCENE.show(v) };
@@ -1103,7 +1256,7 @@ const SCENE = { set: k => window.SCENE && window.SCENE.set(k), show: v => window
 const SC = [["nightout","cozy"],["streets","horizon"],["numbers","heart"],["plan","pressure"],["crowd","pair"],["frame","blob"],["network","ripple"],["grid","chaos"],
   ["sea","linen","jasmine","vanilla","souk"],["summer","spring","autumn","winter"],["aura","trail","rings"],["minimal","frame","burst","relaxed"]];
 
-function render(){ if (step === -2) giftPick(); else if (step < 0) start(); else if (step < Q.length) question(); else result(); }
+function render(){ clearTimeout(wrapT); if (step === -2) giftPick(); else if (step < 0) start(); else if (step < Q.length) question(); else result(); }
 document.getElementById("lang").onclick = () => setLang(lang === "en" ? "ar" : "en");
 // Ad links: ...#quiz (or #quiz-ar) jumps straight to question 1; ?lang=ar forces Arabic.
 const qs = new URLSearchParams(location.search), h = location.hash;
