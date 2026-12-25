@@ -501,8 +501,7 @@ const SCENE = (() => {
   // ---- illustrations ----
   const glow = (x, y, r, c, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
   const D = {
-    moon(t, A){ const x = W * .78, y = H * .16, r = Math.min(W, H) * .07; glow(x, y, r * 4, GOLD, .18 * A); ctx.fillStyle = `rgba(${SAND},${.9 * A})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-      ctx.globalCompositeOperation = "destination-out"; ctx.beginPath(); ctx.arc(x - r * .45, y - r * .2, r * .9, 0, 7); ctx.fill(); ctx.globalCompositeOperation = "source-over"; },
+    moon(t, A){ const x = W * .78, y = H * .16, r = Math.min(W, H) * .07; glow(x, y, r * 4, GOLD, .18 * A); ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip(); ctx.fillStyle = `rgba(${SAND},${.9 * A})`; ctx.beginPath(); ctx.rect(x - r, y - r, r * 2, r * 2); ctx.arc(x - r * .45, y - r * .2, r * .9, 0, 7); ctx.fill("evenodd"); ctx.restore(); },
     skyline(t, A){ const base = H; let x = 0, i = 0; while (x < W) { const w = 28 + (i * 37 % 30), h = H * (.1 + ((i * 53) % 17) / 100); ctx.fillStyle = `rgba(10,8,6,${.95 * A})`; ctx.fillRect(x, base - h, w, h);
         for (let wy = base - h + 8; wy < base - 8; wy += 12) for (let wx = x + 5; wx < x + w - 5; wx += 9) { const on = Math.sin(wx * 13 + wy * 7 + Math.floor(t * .7 + wx)) > .35; if (on) { ctx.fillStyle = `rgba(${GOLD},${.55 * A})`; ctx.fillRect(wx, wy, 3, 4); } }
         x += w + 4; i++; } },
