@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="favicon.png">
 <title>What do you smell like? · Nafhaa | نفحة</title>
 <meta name="claude:search" content="A bilingual English and Arabic scent quiz for a perfume tester shop, built as a phone-first landing page for social media ads. Visitors answer twelve questions that reveal a four-letter personality type and their scent family, then get in-stock perfumes from that family and a three-scent bundle for morning, evening and night, matched from the scents in stock, with reasons for day, evening and special occasions, with a wear schedule and a link to order. Dark ink and gold design, like a fragrance personality test or scent finder.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -248,7 +247,7 @@ const T = {
     q: "Question", of: "of", back: "Back", you: "Your scent personality", whyType: "Why this is you", yourTrio: "Your bundle",
     why: "Why it's you", styleLbl: "Your scent style", share: "Screenshot your result and tag us", yourFamily: "Your scent family", famWhy: "It matches your", inFamily: "In stock for you in this family", trioLead: "Built around your family: one for each part of your day.", codeLbl: "Your bundle code",
     tipsH: "To smell good all day", tips: ["Spray on pulse points: neck, behind the ears, inner wrists.", "Don't rub your wrists together; let it dry.", "Moisturised skin holds scent longer.", "Keep your bottles away from heat and sunlight."],
-    order: "Order my bundle · 3 × 10 ml · 299 EGP", orderHint: "On the next page, choose this option and paste your bundle code in the order note:", copy: "Copy", copied: "Copied",
+    order: "Order my bundle · 3 × 10 ml · 299 EGP", orderHint: "Your three are ready. The button takes you straight to checkout with them already picked:", copy: "Copy", copied: "Copied",
     restart: "Retake the test", disclaimer: "Inspired by the 16 four-letter personality types. A guide to your taste, not a psychological test.",
     youChose: "You chose", pointsTo: "that points to scents that are", andIt: "is", soIt: "and it's", foot: "Nafhaa · Find your whiff · Made in Cairo", langBtn: "العربية", loading: "Loading…" },
   ar: { eyebrow: "اكتشف نفسك", title: "أيّ عطر يشبهك؟", nameLbl: "نناديك بإيه؟", namePh: "اسمك الأول (اختياري)",
@@ -258,7 +257,7 @@ const T = {
     q: "سؤال", of: "من", back: "رجوع", you: "شخصيتك العطرية", whyType: "ليه ده إنت", yourTrio: "البوكس بتاعك",
     why: "ليه شبهك", styleLbl: "ستايل ريحتك", share: "خد سكرين شوت لنتيجتك واعملنا تاج", yourFamily: "عيلة ريحتك", famWhy: "بتناسب", inFamily: "المتاح ليك من العيلة دي", trioLead: "معمول حوالين عيلتك: ريحة لكل جزء من يومك.", codeLbl: "كود البوكس بتاعك",
     tipsH: "علشان ريحتك تفضل حلوة طول اليوم", tips: ["رش على النبض: الرقبة، ورا الودن، وجوه الرسغ.", "ماتفركش الرسغين في بعض؛ سيبها تنشف.", "الجلد المرطب بيمسك الريحة أكتر.", "خلي الإزايز بعيد عن الحرارة والشمس."],
-    order: "اطلب البوكس بتاعي – ٣ × ١٠ مل – ٢٩٩ جنيه", orderHint: "في الصفحة الجاية، اختار الاختيار ده والزق كود البوكس في ملاحظات الطلب:", copy: "انسخ", copied: "اتنسخ",
+    order: "اطلب البوكس بتاعي – ٣ × ١٠ مل – ٢٩٩ جنيه", orderHint: "التلاتة بتوعك جاهزين. الزرار هيوديك على الدفع على طول وهم متختارين:", copy: "انسخ", copied: "اتنسخ",
     restart: "أعيد الاختبار", disclaimer: "مستوحى من الـ١٦ نمط شخصية بالأربع حروف. دليل لذوقك، مش اختبار نفسي.",
     youChose: "اخترت", pointsTo: "وده معناه إنك بتميل للريحة اللي", andIt: "", soIt: "و", foot: "نفحة – لكل شخصية ريحة", langBtn: "English", loading: "ثانية واحدة…" }
 };
@@ -390,7 +389,7 @@ function result(){
   <div class="order">
     <p class="note" style="text-align:start">${t.orderHint}</p>
     <div class="pick"><span dir="ltr">${esc(trioName)}<br><small>${t.codeLbl}: ${esc(packCode)}</small></span><button type="button" id="copy">${t.copy}</button></div>
-    <a class="btn primary" href="${LINKS.bundle}">${t.order}</a>
+    <a class="btn primary" href="${LINKS.bundle}&trio=${slots.map(s => r.picks[s].id).join("-")}${cname ? "&n=" + encodeURIComponent(cname) : ""}">${t.order}</a>
     <button class="back" type="button" id="again" style="justify-self:center">${t.restart}</button>
     <p class="note">${t.disclaimer}</p>
   </div>`);
