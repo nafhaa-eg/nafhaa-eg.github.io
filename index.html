@@ -293,7 +293,7 @@ SCN.nightout = () => {
   bg(P.night); sky(90, 3); cut([{ p: shape.moon(62), c: P.paper, tone: .12 }], { x: 330, y: -230, s: pop(0), id: 1 });
   [[-420, 120, 300, P.dusk], [-300, 150, 380, P.plum], [-150, 110, 260, P.teal], [10, 140, 330, P.mauve], [170, 120, 280, P.dusk], [320, 150, 360, P.plum]].forEach(([x, w, h, c], i) => building(x, 160, w, h, c, 20 + i, pop(.08 * i)));
   tornAt(150, P.dusk, 4); person(-70, 260, 1.15 * pop(.6) || 0, { ...ME, pose: 'walk' }); person(40, 262, 1.1 * pop(.7), { shirt: P.sea, pants: P.ink, hair: P.walnut, pose: 'walk', id: 41 });
-  label(L('Friday night', 'الخميس بالليل'), -250, -260, { s: pop(.9), rot: -.05, id: 70 });
+  label(L('Friday night', 'خميس بالليل'), -250, -260, { s: pop(.9), rot: -.05, id: 70 });
 };
 // Q1 staying in: sofa, lamp, tea
 SCN.cozy = () => {
@@ -309,7 +309,7 @@ SCN.streets = () => {
   stage(); g.strokeStyle = 'rgba(23,19,15,.12)'; g.lineWidth = 2; for (let i = -6; i <= 6; i++) { g.beginPath(); g.moveTo(i * 60, -220); g.lineTo(i * 60 + 20, 230); g.stroke(); g.beginPath(); g.moveTo(-380, i * 40); g.lineTo(380, i * 40 - 12); g.stroke(); }
   [[-250, -90, P.sage], [130, -150, P.sage], [60, 120, P.blush]].forEach(([x, y, c], i) => cut([{ p: shape.blob(70, i * 9), c, tone: .12 }], { x, y, s: pop(.1 + i * .05), id: 4 + i, edge: 3 }));
   if (after(.4)) yarn([[-300, 150], [-150, 30], [20, 60], [140, -60], [300, -170]], (TT - .4) * .7);
-  person(-300, 200, .8 * pop(.3), { ...ME, pose: 'walk', id: 9 }); label(L('Explore', 'استكشف'), 250, 180, { s: pop(1), rot: -.05, id: 70 });
+  person(-300, 200, .8 * pop(.3), { ...ME, pose: 'walk', id: 9 }); label(L('Explore', 'لف واكتشف'), 250, 180, { s: pop(1), rot: -.05, id: 70 });
 };
 // Q2 a far horizon: sea, sun, suitcase
 SCN.horizon = () => {
@@ -339,7 +339,7 @@ SCN.plan = () => {
   for (let r = 0; r < 4; r++) for (let q = 0; q < 6; q++) { const x = -40 - 175 + q * 70, y = -70 + r * 60, n = r * 6 + q, on = TT * 12 > 6 + n * 1.5;
     cut([{ p: shape.rect(50, 40, 4), c: on ? P.gold : P.cream }], { x, y, s: pop(.1), id: 10 + n, edge: 2, shadow: .4 });
     if (on) cut([{ p: shape.line([[-12, 0], [-3, 9], [14, -10]]), c: P.ink, line: 5 }], { x, y, s: 1, id: 40 + n, edge: 0, shadow: 0 }); }
-  label(L('To-do', 'خطة'), 290, -220, { s: pop(.6), rot: .05, id: 70 });
+  label(L('To-do', 'كله بخطة'), 290, -220, { s: pop(.6), rot: .05, id: 70 });
 };
 // Q4 under pressure: a big ticking clock, calm person
 SCN.pressure = () => {
@@ -362,7 +362,7 @@ SCN.pair = () => {
   cut([{ p: shape.rect(300, 20, 4, 0, -10), c: P.walnut, tone: .2 }, { p: shape.rect(16, 120, 3, 0, 50), c: P.walnut }], { x: 0, y: 140, s: pop(0), id: 1 });
   person(-170, 240, 1.15 * pop(.15), { ...ME, pose: 'stand' }); person(170, 240, 1.15 * pop(.25), { shirt: P.rose, pants: P.ink, hair: P.walnut, flip: true, id: 46 });
   cup(-50, 128, .9 * pop(.4), 20, P.paper); cup(60, 128, .9 * pop(.5), 25, P.sea);
-  label(L('Just us two', 'إحنا الاتنين'), 0, -250, { s: pop(.8), rot: .04, bg: P.paper, id: 70 });
+  label(L('Just us two', 'أنا وإنت'), 0, -250, { s: pop(.8), rot: .04, bg: P.paper, id: 70 });
 };
 // Q6 / Q12 classic: a framed picture on an easel
 SCN.frame = () => {
@@ -376,7 +376,7 @@ SCN.blob = () => {
   bg(P.honey); const cols = [P.terra, P.teal, P.rose, P.plum, P.sea, P.gold];
   for (let i = 0; i < 11; i++) cut([{ p: shape.blob(50 + hash(i) * 70, i * 13), c: cols[i % 6], tone: .15 }], { x: -430 + hash(i * 3) * 860, y: -280 + hash(i * 5) * 520, s: pop(i * .07), rot: hash(i) * 3, id: 10 + i, edge: 4 });
   person(0, 230, 1.15 * pop(.6), { shirt: P.plum, pants: P.ink, pose: 'jump' });
-  label(L('Make it loud', 'جريء'), 0, -255, { s: pop(1), rot: -.05, bg: P.paper, id: 70 });
+  label(L('Make it loud', 'عالي الصوت'), 0, -255, { s: pop(1), rot: -.05, bg: P.paper, id: 70 });
 };
 // Q7 ideas: pins and red yarn, a detective board
 SCN.network = () => {
@@ -391,7 +391,7 @@ SCN.ripple = () => {
   bg(P.blush); stage(); for (let i = 0; i < 5; i++) { const r = ((ST * 6 + i * 70) % 350) + 40; g.strokeStyle = `rgba(181,101,62,${.5 * (1 - r / 390)})`; g.lineWidth = 6; g.beginPath(); g.ellipse(0, 210, r * 1.3, r * .4, 0, 0, TAU); g.stroke(); }
   person(-30, 230, 1.25 * pop(0), { ...ME, pose: 'hug' }); person(35, 232, 1.2 * pop(.1), { shirt: P.sea, pants: P.ink, hair: P.walnut, pose: 'hug', flip: true, id: 44 });
   cut([{ p: shape.heart(34), c: P.red }], { x: 0, y: -150 - (ST % 12) * 2, s: pop(.5), id: 3 });
-  label(L('How it felt', 'الإحساس'), -260, -250, { s: pop(.7), rot: -.05, bg: P.paper, id: 70 });
+  label(L('How it felt', 'الإحساس هو اللي فاضل'), -260, -250, { s: pop(.7), rot: -.05, bg: P.paper, id: 70 });
 };
 // Q8 organised: a neat grid of cards
 SCN.grid = () => {
@@ -404,7 +404,7 @@ SCN.chaos = () => {
   bg(P.honey); const cols = [P.paper, P.terra, P.teal, P.rose, P.sea, P.plum, P.cream];
   for (let i = 0; i < 22; i++) { const x = -460 + hash(i * 3) * 920, y = -300 + hash(i * 7) * 560; cut([{ p: i % 3 ? shape.rect(60 + hash(i) * 80, 50 + hash(i * 2) * 60, 2) : shape.circ(30 + hash(i) * 30), c: cols[i % 7], tone: .1 }], { x, y, s: pop(i * .04), rot: (hash(i * 11) - .5) * 1.4 + jit(i, .05), id: 20 + i, edge: 3 }); }
   person(0, 240, 1.1 * pop(.8), { shirt: P.gold, pants: P.ink, pose: 'wave' });
-  label(L('Creative mess', 'فوضى مبدعة'), 0, -255, { s: pop(1.1), rot: -.08, bg: P.paper, id: 70 });
+  label(L('Creative mess', 'كركبة بس فنية'), 0, -255, { s: pop(1.1), rot: -.08, bg: P.paper, id: 70 });
 };
 // Q9 sea breeze & lemon: layered paper waves, lemons
 SCN.sea = () => {
@@ -425,7 +425,7 @@ SCN.linen = () => {
 SCN.jasmine = () => {
   bg(P.night); sky(70, 5); cut([{ p: shape.moon(55), c: P.paper, tone: .12 }], { x: -300, y: -220, s: pop(0), id: 1 });
   tornAt(130, P.olive, 3); for (let i = 0; i < 9; i++) flower(-380 + i * 95, 170 + (i % 2) * 40, (.9 + (i % 3) * .15) * pop(.1 + i * .06), 20 + i * 8, i % 3 ? P.paper : P.rose);
-  label(L('Night bloom', 'ورد الليل'), 220, -240, { s: pop(.9), rot: .05, id: 70 });
+  label(L('Night bloom', 'فل الليل'), 220, -240, { s: pop(.9), rot: .05, id: 70 });
 };
 // Q9 vanilla & leather: armchair, cinnamon, steaming cup
 SCN.vanilla = () => {
@@ -442,7 +442,7 @@ SCN.souk = () => {
   [-200, 0, 200].forEach((x, i) => { const sw = ST % 2 ? 4 : -4; cut([{ p: shape.line([[0, -400], [0, -60]]), c: P.ink, line: 3 }, { p: shape.poly([[-24, -60], [24, -60], [34, 0], [0, 30], [-34, 0]]), c: P.gold, tone: .2 }], { x: x + sw, y: -120 + i % 2 * 30, s: pop(.3 + i * .08), id: 20 + i, edge: 3 }); });
   for (let i = 0; i < 4; i++) { const k = ((ST + i * 3) % 12) / 12; cut([{ p: shape.line([[0, 0], [12, -20], [-8, -44], [6, -66]]), c: 'rgba(251,246,236,.45)', line: 4 }], { x: -20 + i * 12, y: 170 - k * 90, s: 1.3, id: 40 + i, edge: 0, shadow: 0 }); }
   cut([{ p: shape.rect(70, 40, 6), c: P.gold, tone: .25 }], { x: 0, y: 220, s: pop(.5), id: 50 });
-  label(L('Old souk', 'السوق القديم'), 0, -265, { s: pop(.9), rot: .04, bg: P.paper, id: 70 });
+  label(L('Old souk', 'خان الخليلي'), 0, -265, { s: pop(.9), rot: .04, bg: P.paper, id: 70 });
 };
 // Q10 seasons
 SCN.summer = () => {
@@ -483,7 +483,7 @@ SCN.trail = () => {
   bg(P.sea); tornAt(170, P.cream, 2); const x = -250 + Math.min(1, TT / 6) * 400;
   yarn([[-420, 150], [-300, 120], [-200, 150], [x - 60, 130]], 1, P.gold, false);
   person(x, 250, 1.15 * pop(0), { ...ME, pose: 'walk' }); person(330, 250, 1.05 * pop(.3), { shirt: P.blush, pants: P.ink, hair: P.walnut, flip: true, id: 46 });
-  label(L('They turn around', 'كله يلتفت'), 0, -240, { s: pop(.8), rot: .04, id: 70 });
+  label(L('They turn around', 'الكل بيلف يبص'), 0, -240, { s: pop(.8), rot: .04, id: 70 });
 };
 // Q11 fill the room: rings sweeping out
 SCN.rings = () => {
@@ -496,13 +496,13 @@ SCN.minimal = () => {
   bg(P.paper); tornAt(170, P.cream, 2, false, 4);
   cut([{ p: shape.rect(90, 12, 3, 0, -60), c: P.ink }, { p: shape.rect(10, 60, 2, -38, -30), c: P.ink }, { p: shape.rect(10, 60, 2, 38, -30), c: P.ink }, { p: shape.rect(10, 80, 2, 38, -100), c: P.ink }], { x: -120, y: 230, s: 1.4 * pop(0), id: 1 });
   plant(150, 230, 1.3 * pop(.25), 2);
-  label(L('Less is more', 'البساطة'), 0, -240, { s: pop(.7), rot: 0, bg: P.ink, fg: P.paper, id: 70 });
+  label(L('Less is more', 'بسيط وشيك'), 0, -240, { s: pop(.7), rot: 0, bg: P.ink, fg: P.paper, id: 70 });
 };
 SCN.burst = () => {
   bg(P.plum); cut([{ p: shape.star(16, 300, 200), c: P.gold, tone: .15 }], { x: 0, y: 0, s: pop(0), rot: ST * .01, id: 1 });
   person(0, 230, 1.3 * pop(.2), { shirt: P.red, pants: P.ink, pose: 'jump' });
   scatter(50, 8, (x, y, i) => { const yy = (y + ST * 7) % VH; g.save(); g.translate(x, yy); g.rotate(ST * .3 + i); g.fillStyle = [P.gold, P.paper, P.sea, P.rose][i % 4]; g.fillRect(-5, -3, 10, 6); g.restore(); });
-  label(L('Statement', 'لافت'), 0, -270, { s: pop(.6), rot: -.06, bg: P.paper, id: 70 });
+  label(L('Statement', 'ملفت'), 0, -270, { s: pop(.6), rot: -.06, bg: P.paper, id: 70 });
 };
 SCN.relaxed = () => {
   bg(P.sage); tornAt(170, P.olive, 3);
@@ -601,7 +601,7 @@ SCN.plan = () => {
     if (on) cut([{ p: shape.line([[-12, 0], [-3, 9], [14, -10]]), c: P.ink, line: 5 }], { x, y, s: 1, id: 40 + n, edge: 0, shadow: 0 }); }
   person(270, 285, 1.25 * pop(.3), { ...ME, pose: 'point', flip: true });
   cut([{ p: shape.rect(10, 90, 3), c: P.gold }, { p: shape.poly([[-5, 45], [5, 45], [0, 60]]), c: P.ink }], { x: 205, y: 120 + (ST % 6 < 3 ? 0 : 4), s: pop(.5), rot: .5, id: 80, edge: 3 });
-  label(L('To-do', 'خطة'), 260, -250, { s: pop(.6), rot: .05, id: 70 });
+  label(L('To-do', 'كله بخطة'), 260, -250, { s: pop(.6), rot: .05, id: 70 });
 };
 // Q6 / Q12 classic — a gallery wall, someone admiring a framed print
 SCN.frame = () => {
@@ -655,7 +655,7 @@ SCN.jasmine = () => {
   bush(-380, 240, 80, P.olive, 7, pop(.15)); bush(330, 240, 90, P.olive, 9, pop(.2));
   for (let i = 0; i < 7; i++) flower(-420 + i * 150 + (i % 2) * 30, 205 + (i % 3) * 10, .8 * pop(.3 + i * .05), 120 + i * 8, i % 3 ? P.paper : P.rose);
   person(-60, 290, 1.2 * pop(.5), { shirt: P.blush, pants: P.ink, hair: P.walnut, pose: 'point', id: 46 });
-  label(L('Night bloom', 'ورد الليل'), 260, -110, { s: pop(.9), rot: .05, id: 70 });
+  label(L('Night bloom', 'فل الليل'), 260, -110, { s: pop(.9), rot: .05, id: 70 });
 };
 // Q9 vanilla & leather — a reading corner: armchair, lamp, cup, cinnamon
 SCN.vanilla = () => {
@@ -683,7 +683,7 @@ SCN.souk = () => {
   cut([{ p: shape.rect(50, 30, 6), c: P.gold, tone: .25 }], { x: -120, y: 215, s: pop(.6), id: 60 });
   for (let i = 0; i < 3; i++) wisp(-125 + i * 6, 190 - ((ST + i * 4) % 12) * 6, 120, (ST + i * 5) / 24, 61 + i);
   person(-280, 300, 1.2 * pop(.6), { shirt: P.sea, pants: P.ink, pose: 'point' });
-  label(L('Old souk', 'السوق القديم'), 0, -275, { s: pop(.9), rot: .04, bg: P.paper, id: 70 });
+  label(L('Old souk', 'خان الخليلي'), 0, -275, { s: pop(.9), rot: .04, bg: P.paper, id: 70 });
 };
 // Q10 spring — a blossom tree, someone with a watering can, petals falling
 SCN.spring = () => {
@@ -708,7 +708,7 @@ SCN.trail = () => {
   person(x, 285, 1.2 * pop(0), { ...ME, pose: 'walk' });
   person(-380, 280, 1.1 * pop(.3), { shirt: P.blush, pants: P.ink, hair: P.walnut, flip: TT > 2.5, id: 46 });
   person(330, 280, 1.1 * pop(.4), { shirt: P.plum, pants: P.cocoa, flip: true, pose: TT > 3.5 ? 'wave' : 'stand', id: 47 });
-  label(L('They turn around', 'كله يلتفت'), 0, -255, { s: pop(.8), rot: .04, id: 70 });
+  label(L('They turn around', 'الكل بيلف يبص'), 0, -255, { s: pop(.8), rot: .04, id: 70 });
 };
 // Q11 fill the room — a living room, rings sweeping out, guests looking up
 SCN.rings = () => {
@@ -729,7 +729,7 @@ SCN.minimal = () => {
   cut([{ p: shape.rect(90, 12, 3, 0, -60), c: P.ink }, { p: shape.rect(10, 60, 2, -38, -30), c: P.ink }, { p: shape.rect(10, 60, 2, 38, -30), c: P.ink }, { p: shape.rect(10, 80, 2, 38, -100), c: P.ink }], { x: -250, y: 270, s: 1.3 * pop(.15), id: 1 });
   plant(290, 270, 1.3 * pop(.25), 2);
   person(40, 285, 1.25 * pop(.35), { shirt: P.sand, pants: P.ink, hair: P.hair, pose: 'stand', id: 46 });
-  label(L('Less is more', 'البساطة'), -250, -240, { s: pop(.7), rot: 0, bg: P.ink, fg: P.paper, id: 70 });
+  label(L('Less is more', 'بسيط وشيك'), -250, -240, { s: pop(.7), rot: 0, bg: P.ink, fg: P.paper, id: 70 });
 };
 // Q12 relaxed — a hammock between two trees, headphones, notes floating
 SCN.relaxed = () => {
@@ -762,7 +762,7 @@ SCN.ripple = () => {
   bg(P.blush); stage(); for (let i = 0; i < 5; i++) { const r = ((ST * 6 + i * 70) % 350) + 40; g.strokeStyle = `rgba(181,101,62,${.5 * (1 - r / 390)})`; g.lineWidth = 6; g.beginPath(); g.ellipse(0, 230, r * 1.3, r * .4, 0, 0, TAU); g.stroke(); }
   person(-75, 250, 1.25 * pop(0), { ...ME, pose: 'hug' }); person(75, 252, 1.2 * pop(.1), { ...HER, pose: 'hug', flip: true, id: 44 });
   cut([{ p: shape.heart(34), c: P.red }], { x: 0, y: -130 - (Math.floor(ST / 3) % 8) * 6, s: pop(.5), id: 3 });
-  label(L('How it felt', 'الإحساس'), -260, -255, { s: pop(.7), rot: -.05, bg: P.paper, id: 70 });
+  label(L('How it felt', 'الإحساس هو اللي فاضل'), -260, -255, { s: pop(.7), rot: -.05, bg: P.paper, id: 70 });
 };
 // start-page gift: she receives it
 SCN.gift = () => {
@@ -886,7 +886,7 @@ const LINKS = { bundle: STORE + "/products/pick-3-3x10ml" + UTM };
 
 // ---- Scent list: edit catalog.json (or point CATALOG_CSV at a published Google Sheet). ----
 const CATALOG_CSV = "https://script.google.com/macros/s/AKfycbxf6WTsg0-feYMjeIARWl6_lrbY4vr7I6iPBCItaECKo_Pxg0ruJxVpzhKI7uyEqALf0w/exec";   // live scent list from the Nafhaa back office (Catalog tab); falls back to catalog.json
-const FALLBACK = {"families": [{"id": "FRESH", "name_en": "Fresh", "name_ar": "فريش", "desc_en": "Bright, clean and full of air: citrus, herbs and sea breeze. For people who move fast, open doors and light up a room without trying.", "desc_ar": "ريحة نضيفة ومنعشة: ليمون وأعشاب وهوا البحر. للناس النشيطة اللي بتنوّر أي مكان من غير مجهود.", "subs": "Citrus · Aromatic · Aquatic", "subs_ar": "حمضيات · أعشاب · بحري", "letters": {"E": 2, "S": 1, "T": 1, "J": 1}, "attrs": {"fresh": 3, "strength": 1}}, {"id": "FLORAL", "name_en": "Floral", "name_ar": "ورد", "desc_en": "Petals, powder and skin-close softness, from airy iris to dark night flowers. For feelers and dreamers who notice beauty others walk past.", "desc_ar": "ورد وريحة بودرة ناعمة قريبة من الجلد، من السوسن الخفيف للورد الغامق. للناس الحساسة اللي بتشوف الجمال في التفاصيل.", "subs": "Powdery · White floral · Dark floral", "subs_ar": "بودري · ورد أبيض · ورد غامق", "letters": {"F": 2, "N": 1, "I": 1}, "attrs": {"floral": 2, "soft": 2}}, {"id": "AMBER", "name_en": "Amber & Spice", "name_ar": "عنبر وتوابل", "desc_en": "Glowing amber, warm spice and soft leather. For generous, social people whose warmth is the first thing you remember.", "desc_ar": "عنبر دافي وتوابل وجلد. للناس الكريمة والاجتماعية اللي دفاها أول حاجة بتفتكرها عنهم.", "subs": "Amber · Spicy · Leather", "subs_ar": "عنبر · توابل · جلد", "letters": {"E": 1, "F": 2, "P": 1}, "attrs": {"warm": 3, "sweet": 1, "strength": 1}}, {"id": "WOODY", "name_en": "Woody", "name_ar": "خشبي", "desc_en": "Cedar, vetiver and sandalwood: calm, grounded and quietly confident. For people others lean on.", "desc_ar": "أرز وفيتيفر وصندل: ريحة هادية وثابتة وواثقة. للناس اللي الكل بيعتمد عليهم.", "subs": "Cedar & vetiver · Sandalwood", "subs_ar": "أرز وفيتيفر · صندل", "letters": {"I": 1, "S": 2, "T": 1, "J": 2}, "attrs": {"warm": 1, "smoky": 1, "strength": 1}}, {"id": "GOURMAND", "name_en": "Gourmand", "name_ar": "حلو ودافي", "desc_en": "Vanilla, tobacco and cocoa: comforting, playful and impossible to forget. For people who make every moment feel like a treat.", "desc_ar": "فانيليا وتبغ وكاكاو: ريحة دافية ومش بتتنسي. للناس اللي بتحب تدلع نفسها.", "subs": "Vanilla · Tobacco · Cocoa & coffee", "subs_ar": "فانيليا · تبغ · كاكاو وقهوة", "letters": {"F": 1, "P": 2, "E": 1, "S": 1}, "attrs": {"sweet": 3, "warm": 2}}, {"id": "SMOKY", "name_en": "Oud & Incense", "name_ar": "عود وبخور", "desc_en": "Smoke, resin and oud: deep, rare and a little mysterious. For independent minds who'd rather be remembered than liked.", "desc_ar": "دخان وعود وبخور: ريحة عميقة وغامضة ونادرة. للناس المستقلة اللي ليها ستايل خاص بيها.", "subs": "Incense · Oud · Resin", "subs_ar": "بخور · عود · راتنج", "letters": {"I": 2, "N": 2, "T": 1}, "attrs": {"smoky": 3, "strength": 2}}], "scents": [{"id": "DW", "name_en": "Desert Wind", "name_ar": "ريح الصحراء", "family": "FRESH", "sub_en": "Aromatic", "sub_ar": "أعشاب", "inspired_by": "Dior Sauvage", "notes_en": "Fresh, peppery, ambery.", "notes_ar": "فريش، فلفل، عنبر.", "fresh": 5, "warm": 2, "sweet": 1, "floral": 0, "smoky": 1, "soft": 1, "strength": 4, "morning": 5, "evening": 3, "night": 2, "in_stock": true}, {"id": "VI", "name_en": "Velvet Iris", "name_ar": "سوسن مخملي", "family": "FLORAL", "sub_en": "Powdery", "sub_ar": "بودري", "inspired_by": "Dior Homme Intense", "notes_en": "Powdery iris, cocoa, soft woods.", "notes_ar": "سوسن بودري، كاكاو، أخشاب ناعمة.", "fresh": 2, "warm": 2, "sweet": 2, "floral": 3, "smoky": 0, "soft": 5, "strength": 2, "morning": 4, "evening": 4, "night": 2, "in_stock": true}, {"id": "AL", "name_en": "Amber Leather", "name_ar": "جلد عنبري", "family": "AMBER", "sub_en": "Leather", "sub_ar": "جلد", "inspired_by": "Armani Stronger With You Leather", "notes_en": "Warm leather, sweet spice, vanilla.", "notes_ar": "جلد دافي، توابل حلوة، فانيليا.", "fresh": 0, "warm": 5, "sweet": 4, "floral": 0, "smoky": 2, "soft": 1, "strength": 4, "morning": 1, "evening": 5, "night": 4, "in_stock": true}, {"id": "MO", "name_en": "Midnight Orchid", "name_ar": "أوركيد الليل", "family": "FLORAL", "sub_en": "Dark floral", "sub_ar": "ورد غامق", "inspired_by": "Tom Ford Black Orchid", "notes_en": "Dark florals, truffle, patchouli.", "notes_ar": "ورود غامقة، كمأة، باتشولي.", "fresh": 0, "warm": 3, "sweet": 2, "floral": 5, "smoky": 2, "soft": 1, "strength": 5, "morning": 0, "evening": 3, "night": 5, "in_stock": true}, {"id": "GT", "name_en": "Golden Tobacco", "name_ar": "تبغ ذهبي", "family": "GOURMAND", "sub_en": "Tobacco", "sub_ar": "تبغ", "inspired_by": "Tom Ford Tobacco Vanille", "notes_en": "Tobacco leaf, vanilla, spice.", "notes_ar": "ورق تبغ، فانيليا، توابل.", "fresh": 0, "warm": 5, "sweet": 5, "floral": 0, "smoky": 2, "soft": 2, "strength": 3, "morning": 1, "evening": 4, "night": 4, "in_stock": true}, {"id": "BI", "name_en": "Black Incense", "name_ar": "بخور أسود", "family": "SMOKY", "sub_en": "Incense", "sub_ar": "بخور", "inspired_by": "Nasomatto Black Afghano", "notes_en": "Smoky resin, incense, oud.", "notes_ar": "راتنج مدخّن، بخور، عود.", "fresh": 0, "warm": 3, "sweet": 0, "floral": 0, "smoky": 5, "soft": 0, "strength": 5, "morning": 0, "evening": 2, "night": 5, "in_stock": true}]};
+const FALLBACK = {"families": [{"id": "FRESH", "name_en": "Fresh", "name_ar": "فريش", "desc_en": "Bright, clean and full of air: citrus, herbs and sea breeze. For people who move fast, open doors and light up a room without trying.", "desc_ar": "ريحة نضيفة وفيها انتعاش: ليمون وأعشاب ونسمة بحر. لناس طاقتها عالية وبتنوّر أي مكان من غير ما تحاول.", "subs": "Citrus · Aromatic · Aquatic", "subs_ar": "حمضيات · أعشاب · بحري", "letters": {"E": 2, "S": 1, "T": 1, "J": 1}, "attrs": {"fresh": 3, "strength": 1}}, {"id": "FLORAL", "name_en": "Floral", "name_ar": "ورد", "desc_en": "Petals, powder and skin-close softness, from airy iris to dark night flowers. For feelers and dreamers who notice beauty others walk past.", "desc_ar": "ورد وبودرة ناعمة لازقة في الجلد، من السوسن الخفيف لحد الورد الغامق. لناس رقيقة بتشوف الحلاوة في أصغر التفاصيل.", "subs": "Powdery · White floral · Dark floral", "subs_ar": "بودري · ورد أبيض · ورد غامق", "letters": {"F": 2, "N": 1, "I": 1}, "attrs": {"floral": 2, "soft": 2}}, {"id": "AMBER", "name_en": "Amber & Spice", "name_ar": "عنبر وتوابل", "desc_en": "Glowing amber, warm spice and soft leather. For generous, social people whose warmth is the first thing you remember.", "desc_ar": "عنبر دافي وتوابل وجلد. لناس كريمة وقلبها كبير، أول حاجة بتفتكرها عنهم دفاهم.", "subs": "Amber · Spicy · Leather", "subs_ar": "عنبر · توابل · جلد", "letters": {"E": 1, "F": 2, "P": 1}, "attrs": {"warm": 3, "sweet": 1, "strength": 1}}, {"id": "WOODY", "name_en": "Woody", "name_ar": "خشبي", "desc_en": "Cedar, vetiver and sandalwood: calm, grounded and quietly confident. For people others lean on.", "desc_ar": "أرز وفيتيفر وصندل: ريحة هادية وواثقة ومبتتهزّش. لناس الكل بيتسند عليهم.", "subs": "Cedar & vetiver · Sandalwood", "subs_ar": "أرز وفيتيفر · صندل", "letters": {"I": 1, "S": 2, "T": 1, "J": 2}, "attrs": {"warm": 1, "smoky": 1, "strength": 1}}, {"id": "GOURMAND", "name_en": "Gourmand", "name_ar": "حلو ودافي", "desc_en": "Vanilla, tobacco and cocoa: comforting, playful and impossible to forget. For people who make every moment feel like a treat.", "desc_ar": "فانيليا وتبغ وكاكاو: ريحة دافية ومبتتنسيش. لناس بتحب تدلّع نفسها.", "subs": "Vanilla · Tobacco · Cocoa & coffee", "subs_ar": "فانيليا · تبغ · كاكاو وقهوة", "letters": {"F": 1, "P": 2, "E": 1, "S": 1}, "attrs": {"sweet": 3, "warm": 2}}, {"id": "SMOKY", "name_en": "Oud & Incense", "name_ar": "عود وبخور", "desc_en": "Smoke, resin and oud: deep, rare and a little mysterious. For independent minds who'd rather be remembered than liked.", "desc_ar": "دخان وعود وبخور: ريحة عميقة وغامضة ومش لأي حد. لناس ليها ستايلها ومبتمشيش ورا حد.", "subs": "Incense · Oud · Resin", "subs_ar": "بخور · عود · راتنج", "letters": {"I": 2, "N": 2, "T": 1}, "attrs": {"smoky": 3, "strength": 2}}], "scents": [{"id": "DW", "name_en": "Desert Wind", "name_ar": "ريح الصحراء", "family": "FRESH", "sub_en": "Aromatic", "sub_ar": "أعشاب", "inspired_by": "Dior Sauvage", "notes_en": "Fresh, peppery, ambery.", "notes_ar": "فريش، فيها فلفل وعنبر.", "fresh": 5, "warm": 2, "sweet": 1, "floral": 0, "smoky": 1, "soft": 1, "strength": 4, "morning": 5, "evening": 3, "night": 2, "in_stock": true}, {"id": "VI", "name_en": "Velvet Iris", "name_ar": "سوسن مخملي", "family": "FLORAL", "sub_en": "Powdery", "sub_ar": "بودري", "inspired_by": "Dior Homme Intense", "notes_en": "Powdery iris, cocoa, soft woods.", "notes_ar": "سوسن بودري وكاكاو وخشب ناعم.", "fresh": 2, "warm": 2, "sweet": 2, "floral": 3, "smoky": 0, "soft": 5, "strength": 2, "morning": 4, "evening": 4, "night": 2, "in_stock": true}, {"id": "AL", "name_en": "Amber Leather", "name_ar": "جلد عنبري", "family": "AMBER", "sub_en": "Leather", "sub_ar": "جلد", "inspired_by": "Armani Stronger With You Leather", "notes_en": "Warm leather, sweet spice, vanilla.", "notes_ar": "جلد دافي وتوابل حلوة وفانيليا.", "fresh": 0, "warm": 5, "sweet": 4, "floral": 0, "smoky": 2, "soft": 1, "strength": 4, "morning": 1, "evening": 5, "night": 4, "in_stock": true}, {"id": "MO", "name_en": "Midnight Orchid", "name_ar": "أوركيد الليل", "family": "FLORAL", "sub_en": "Dark floral", "sub_ar": "ورد غامق", "inspired_by": "Tom Ford Black Orchid", "notes_en": "Dark florals, truffle, patchouli.", "notes_ar": "ورد غامق وكمأة وباتشولي.", "fresh": 0, "warm": 3, "sweet": 2, "floral": 5, "smoky": 2, "soft": 1, "strength": 5, "morning": 0, "evening": 3, "night": 5, "in_stock": true}, {"id": "GT", "name_en": "Golden Tobacco", "name_ar": "تبغ ذهبي", "family": "GOURMAND", "sub_en": "Tobacco", "sub_ar": "تبغ", "inspired_by": "Tom Ford Tobacco Vanille", "notes_en": "Tobacco leaf, vanilla, spice.", "notes_ar": "ورق تبغ وفانيليا وتوابل.", "fresh": 0, "warm": 5, "sweet": 5, "floral": 0, "smoky": 2, "soft": 2, "strength": 3, "morning": 1, "evening": 4, "night": 4, "in_stock": true}, {"id": "BI", "name_en": "Black Incense", "name_ar": "بخور أسود", "family": "SMOKY", "sub_en": "Incense", "sub_ar": "بخور", "inspired_by": "Nasomatto Black Afghano", "notes_en": "Smoky resin, incense, oud.", "notes_ar": "راتنج مدخّن وبخور وعود.", "fresh": 0, "warm": 3, "sweet": 0, "floral": 0, "smoky": 5, "soft": 0, "strength": 5, "morning": 0, "evening": 2, "night": 5, "in_stock": true}]};
 const ATTRS = ["fresh", "warm", "sweet", "floral", "smoky", "soft", "strength"];
 const MIN_FIT = { morning: 4, evening: 3, night: 4 };
 let CATALOG = [], FAMILIES = FALLBACK.families;
@@ -916,50 +916,50 @@ async function loadCatalog(){
 
 // ---- Questions. Personality ones carry a letter; every answer nudges a scent profile. ----
 const Q = [
-  { dim: "EI", en: "It's Friday night and your phone lights up with plans.", ar: "الخميس بالليل والكل بيكلمك عشان تخرجوا.", a: [
-    { en: "I'm in. The more people, the better", ar: "نازل طبعاً، وكل ما نكون كتير أحسن", v: "E", w: { strength: 2, warm: 1 } },
-    { en: "A small dinner, or a quiet night in", ar: "عشا مع كام حد قريب، أو أقعد في البيت", v: "I", w: { soft: 2, fresh: 1 } } ] },
-  { dim: "SN", en: "Planning a trip, what excites you most?", ar: "وإنت بتخطط لسفرية، إيه اللي بيحمّسك أكتر؟", a: [
+  { dim: "EI", en: "It's Friday night and your phone lights up with plans.", ar: "خميس بالليل، والموبايل مبيبطّلش رنّ عشان تنزل.", a: [
+    { en: "I'm in. The more people, the better", ar: "نازل طبعاً، وكل ما نكتر كل ما تحلو", v: "E", w: { strength: 2, warm: 1 } },
+    { en: "A small dinner, or a quiet night in", ar: "عشا هادي مع كام حد قريب، أو قعدة في البيت", v: "I", w: { soft: 2, fresh: 1 } } ] },
+  { dim: "SN", en: "Planning a trip, what excites you most?", ar: "مسافر قريب… إيه أكتر حاجة مستنيها؟", a: [
     { en: "The real things: the food, the streets, the plan", ar: "الأكل والأماكن واللف في الشوارع", v: "S", w: { warm: 1, fresh: 1 } },
-    { en: "Who I might become while I'm there", ar: "إحساس إنك هترجع شخص مختلف", v: "N", w: { floral: 1, smoky: 1 } } ] },
-  { dim: "TF", en: "A friend asks for honest feedback on their big idea.", ar: "صاحبك جايلك بفكرة مشروع وعايز رأيك بصراحة.", a: [
-    { en: "I point out the numbers that don't add up", ar: "بقوله على الحسابات اللي مش مظبوطة", v: "T", w: { fresh: 2 } },
-    { en: "I start with what excites them, then the gaps", ar: "بشجعه الأول، وبعدين أقوله على المشاكل", v: "F", w: { warm: 2 } } ] },
-  { dim: "JP", en: "Ten days before a deadline, you…", ar: "عندك ديدلاين كمان عشر أيام، هتعمل إيه؟", a: [
-    { en: "Break it into steps and start today", ar: "هقسّم الشغل وأبدأ من النهارده", v: "J", w: { soft: 1, fresh: 1 } },
-    { en: "Do my best work under pressure, near the end", ar: "هشتغل آخر كام يوم، أنا بشتغل أحسن تحت الضغط", v: "P", w: { warm: 1, smoky: 1 } } ] },
-  { dim: "EI", en: "You walk into a room full of strangers.", ar: "دخلت مكان مليان ناس متعرفهمش.", a: [
-    { en: "I introduce myself to a few people", ar: "بتعرف على كذا حد", v: "E", w: { strength: 1, sweet: 1 } },
-    { en: "I find one person and talk properly", ar: "بلاقي حد واحد وأقعد أتكلم معاه", v: "I", w: { soft: 1, floral: 1 } } ] },
-  { dim: "SN", en: "In a gallery, you stop longest at…", ar: "في معرض فن، إيه اللي بيشدك أكتر؟", a: [
-    { en: "The masterful classic portrait", ar: "لوحة كلاسيك مرسومة بإتقان", v: "S", w: { soft: 1, warm: 1 } },
-    { en: "The strange piece nobody can explain", ar: "حاجة غريبة محدش فاهم معناها", v: "N", w: { floral: 1, strength: 1 } } ] },
-  { dim: "TF", en: "You remember people mostly by…", ar: "بتفتكر الناس بإيه أكتر؟", a: [
-    { en: "How they think and what they do", ar: "بطريقة تفكيرهم وبيعملوا إيه", v: "T", w: { fresh: 1, smoky: 1 } },
-    { en: "How they made me feel", ar: "بإحساسي وأنا معاهم", v: "F", w: { sweet: 1, soft: 1 } } ] },
-  { dim: "JP", en: "Your phone's home screen is…", ar: "شكل الشاشة الرئيسية في موبايلك؟", a: [
-    { en: "Organised, every app in its place", ar: "مترتبة وكل حاجة في مكانها", v: "J", w: { soft: 1, fresh: 1 } },
+    { en: "Who I might become while I'm there", ar: "إني أرجع حاسس إني اتغيرت", v: "N", w: { floral: 1, smoky: 1 } } ] },
+  { dim: "TF", en: "A friend asks for honest feedback on their big idea.", ar: "صاحبك جايبلك فكرة مشروع وعايز رأيك بصراحة.", a: [
+    { en: "I point out the numbers that don't add up", ar: "أقوله على الأرقام اللي مش راكبة", v: "T", w: { fresh: 2 } },
+    { en: "I start with what excites them, then the gaps", ar: "أقوله إيه اللي عاجبني الأول، وبعدين اللي محتاج يتظبط", v: "F", w: { warm: 2 } } ] },
+  { dim: "JP", en: "Ten days before a deadline, you…", ar: "عندك ديدلاين بعد عشر أيام، هتعمل إيه؟", a: [
+    { en: "Break it into steps and start today", ar: "أقسّم الشغل وأبدأ من النهارده", v: "J", w: { soft: 1, fresh: 1 } },
+    { en: "Do my best work under pressure, near the end", ar: "أسيبها لآخر كام يوم، أنا بطلّع أحسن ما عندي تحت الضغط", v: "P", w: { warm: 1, smoky: 1 } } ] },
+  { dim: "EI", en: "You walk into a room full of strangers.", ar: "دخلت مكان كله ناس متعرفهمش.", a: [
+    { en: "I introduce myself to a few people", ar: "أفتح كلام وأتعرف على كذا حد", v: "E", w: { strength: 1, sweet: 1 } },
+    { en: "I find one person and talk properly", ar: "ألاقي حد واحد وأقعد معاه طول القعدة", v: "I", w: { soft: 1, floral: 1 } } ] },
+  { dim: "SN", en: "In a gallery, you stop longest at…", ar: "في معرض فن، بتقف قدام إيه أطول وقت؟", a: [
+    { en: "The masterful classic portrait", ar: "بورتريه كلاسيك متعوب عليه", v: "S", w: { soft: 1, warm: 1 } },
+    { en: "The strange piece nobody can explain", ar: "حاجة غريبة محدش فاهمها", v: "N", w: { floral: 1, strength: 1 } } ] },
+  { dim: "TF", en: "You remember people mostly by…", ar: "الناس بتفضل في دماغك بإيه؟", a: [
+    { en: "How they think and what they do", ar: "بطريقة تفكيرهم واللي بيعملوه", v: "T", w: { fresh: 1, smoky: 1 } },
+    { en: "How they made me feel", ar: "بالإحساس اللي سابوهولي", v: "F", w: { sweet: 1, soft: 1 } } ] },
+  { dim: "JP", en: "Your phone's home screen is…", ar: "الشاشة الرئيسية في موبايلك عاملة إزاي؟", a: [
+    { en: "Organised, every app in its place", ar: "مترتبة، كل حاجة في مكانها", v: "J", w: { soft: 1, fresh: 1 } },
     { en: "Creative chaos that makes sense to me", ar: "مكركبة، بس أنا عارف كل حاجة فين", v: "P", w: { sweet: 1, strength: 1 } } ] },
-  { en: "Which moment smells most like you?", ar: "أنهي ريحة من دول أقرب ليك؟", a: [
-    { en: "Sea breeze and freshly cut citrus", ar: "هوا البحر وليمون لسه متقطع", w: { fresh: 3 } },
+  { en: "Which moment smells most like you?", ar: "أنهي ريحة من دول بتشدّك أكتر؟", a: [
+    { en: "Sea breeze and freshly cut citrus", ar: "نسمة بحر وليمون لسه متقطّع", w: { fresh: 3 } },
     { en: "Clean linen and iris petals", ar: "غسيل نضيف وريحة ورد خفيفة", w: { soft: 3 } },
     { en: "Night-blooming jasmine and deep rose", ar: "فل بالليل وورد بلدي", w: { floral: 3 } },
     { en: "Vanilla, cinnamon and warm leather", ar: "فانيليا وقرفة وجلد", w: { warm: 2, sweet: 2 } },
-    { en: "Incense smoke in an old souk", ar: "بخور في خان الخليلي", w: { smoky: 3 } } ] },
-  { en: "The season you feel most yourself in:", ar: "أنهي فصل بتحس فيه إنك على طبيعتك؟", a: [
+    { en: "Incense smoke in an old souk", ar: "بخور خان الخليلي", w: { smoky: 3 } } ] },
+  { en: "The season you feel most yourself in:", ar: "في أنهي فصل بتحس إنك على طبيعتك؟", a: [
     { en: "Summer", ar: "الصيف", w: { fresh: 2 } },
     { en: "Spring", ar: "الربيع", w: { soft: 2 } },
     { en: "Autumn", ar: "الخريف", w: { warm: 1, sweet: 1 } },
     { en: "Winter", ar: "الشتا", w: { warm: 1, smoky: 2 } } ] },
-  { en: "How should people notice your scent?", ar: "عايز الناس تحس بريحتك إزاي؟", a: [
-    { en: "Only when they're close to me", ar: "لما يقربوا مني بس", w: { soft: 2, strength: -2 } },
-    { en: "When I walk past", ar: "لما أعدّي جنبهم", w: { strength: 1 } },
+  { en: "How should people notice your scent?", ar: "عايز ريحتك توصل للناس إزاي؟", a: [
+    { en: "Only when they're close to me", ar: "لما حد يقرب مني بس", w: { soft: 2, strength: -2 } },
+    { en: "When I walk past", ar: "لما أعدّي جنب حد", w: { strength: 1 } },
     { en: "It should fill the room before I do", ar: "قبل ما أدخل المكان أصلاً", w: { strength: 3 } } ] },
-  { en: "Your style, in one line:", ar: "ستايل لبسك عامل إزاي؟", a: [
+  { en: "Your style, in one line:", ar: "ستايلك في كلمتين:", a: [
     { en: "Clean and minimal", ar: "بسيط ونضيف", w: { fresh: 1, soft: 1 } },
     { en: "Classic and tailored", ar: "كلاسيك وشيك", w: { soft: 1, warm: 1 } },
-    { en: "Bold statement pieces", ar: "لافت للنظر", w: { strength: 1, floral: 1 } },
-    { en: "Relaxed and effortless", ar: "كاجوال ومريح", w: { fresh: 1, sweet: 1 } } ] }
+    { en: "Bold statement pieces", ar: "ملفت وجريء", w: { strength: 1, floral: 1 } },
+    { en: "Relaxed and effortless", ar: "كاجوال ومريّح", w: { fresh: 1, sweet: 1 } } ] }
 ];
 
 const DIMS = {
@@ -970,36 +970,36 @@ const DIMS = {
 };
 
 const TYPES = {
-  ISTJ: { en: "The Keeper", ar: "الملتزم", d_en: "Reliable and precise. Clean, classic scents that never shout.", d_ar: "دقيق وتعتمد عليه. ريحة نضيفة وكلاسيك من غير مبالغة." , share: 11.6, strengths_en: ["Reliable", "Precise", "Unshakeable"], strengths_ar: ["تعتمد عليه", "دقيق", "ثابت"], praise_en: "You're the person everything quietly depends on. You keep your word, notice what others miss and finish what others only start. People don't just like you, they trust you.", praise_ar: "إنت الشخص اللي الناس بتعتمد عليه من غير ما تقول. كلمتك واحدة، وبتاخد بالك من التفاصيل اللي غيرك بيفوّتها، ولما بتبدأ حاجة بتخلّصها. الناس مش بس بتحبك، الناس بتثق فيك." },
-  ISFJ: { en: "The Guardian", ar: "الحنيّن", d_en: "Warm and devoted. Soft, comforting scents that feel like home.", d_ar: "حنين ووفي. ريحة ناعمة ومريحة زي البيت." , share: 13.8, strengths_en: ["Loyal", "Caring", "Steady"], strengths_ar: ["وفي", "حنين", "ثابت"], praise_en: "You remember birthdays, small details and how people take their coffee. Your kindness is the quiet kind that changes days. Everyone needs someone like you, and the lucky ones have you.", praise_ar: "إنت اللي بتفتكر أعياد الميلاد والتفاصيل الصغيرة، وعارف كل واحد بيشرب قهوته إزاي. طيبتك هادية بس بتفرق مع الناس جداً. كلنا محتاجين حد زيك." },
-  INFJ: { en: "The Visionary", ar: "صاحب البصيرة", d_en: "Deep and intuitive. Quiet, layered scents with a hidden story.", d_ar: "عميق وبتحس بالناس. ريحة هادية فيها تفاصيل كتير." , share: 1.5, strengths_en: ["Intuitive", "Deep", "Rare"], strengths_ar: ["فاهم الناس", "عميق", "نادر"], praise_en: "You read people before they speak and see where things are heading before anyone else. You're the rarest type there is: deep, private and quietly powerful. Few people ever really know you, and the ones who do never forget you.", praise_ar: "بتفهم الناس قبل ما يتكلموا، وبتحس الحاجة رايحة فين قبل أي حد. شخصيتك من أندر الشخصيات: عميق وهادي وقوي من جوه. قليلين اللي يعرفوك بجد، بس اللي يعرفك مش بينساك." },
-  INTJ: { en: "The Strategist", ar: "العقل المدبّر", d_en: "Focused and independent. Sharp, refined scents with presence.", d_ar: "مركز ومستقل. ريحة شيك وقوية من غير صوت عالي." , share: 2.1, strengths_en: ["Visionary", "Strategic", "Independent"], strengths_ar: ["صاحب رؤية", "استراتيجي", "مستقل"], praise_en: "You think three moves ahead and you're usually right. You don't follow trends, you see past them. Rare, focused and quietly confident, you're the person others come to when it really matters.", praise_ar: "بتفكر قبل الناس بخطوتين تلاتة، وغالباً بتطلع صح. مش بتجري ورا الموضة، إنت بتعرف هي رايحة فين. نادر ومركز وواثق في نفسك، والناس بترجعلك لما الموضوع يكون مهم بجد." },
+  ISTJ: { en: "The Keeper", ar: "الملتزم", d_en: "Reliable and precise. Clean, classic scents that never shout.", d_ar: "دقيق وتقدر تتسند عليه. ريحة نضيفة وكلاسيك من غير أفورة." , share: 11.6, strengths_en: ["Reliable", "Precise", "Unshakeable"], strengths_ar: ["تعتمد عليه", "دقيق", "ثابت"], praise_en: "You're the person everything quietly depends on. You keep your word, notice what others miss and finish what others only start. People don't just like you, they trust you.", praise_ar: "إنت الشخص اللي الناس بتتسند عليه من غير ما تقول. كلمتك واحدة، وبتاخد بالك من تفاصيل غيرك بيفوّتها، ولما تبدأ حاجة بتخلّصها. الناس مش بس بتحبك، دي بتثق فيك." },
+  ISFJ: { en: "The Guardian", ar: "الحنيّن", d_en: "Warm and devoted. Soft, comforting scents that feel like home.", d_ar: "حنيّن ووفي. ريحة ناعمة ومريحة زي حضن البيت." , share: 13.8, strengths_en: ["Loyal", "Caring", "Steady"], strengths_ar: ["وفي", "حنين", "ثابت"], praise_en: "You remember birthdays, small details and how people take their coffee. Your kindness is the quiet kind that changes days. Everyone needs someone like you, and the lucky ones have you.", praise_ar: "إنت اللي بتفتكر أعياد الميلاد والتفاصيل الصغيرة، وعارف كل واحد بيشرب قهوته إزاي. طيبتك هادية بس بتفرق مع الناس أوي. كلنا محتاجين حد زيك." },
+  INFJ: { en: "The Visionary", ar: "الحكيم", d_en: "Deep and intuitive. Quiet, layered scents with a hidden story.", d_ar: "عميق وبتحس بالناس. ريحة هادية وكل ما تقرّب تكتشف فيها حاجة." , share: 1.5, strengths_en: ["Intuitive", "Deep", "Rare"], strengths_ar: ["فاهم الناس", "عميق", "نادر"], praise_en: "You read people before they speak and see where things are heading before anyone else. You're the rarest type there is: deep, private and quietly powerful. Few people ever really know you, and the ones who do never forget you.", praise_ar: "بتفهم الناس قبل ما يفتحوا بقهم، وبتحس الحاجة رايحة على فين قبل أي حد. شخصيتك من أندر الشخصيات: عميق وهادي وقوي من جوه. قليلين اللي يعرفوك بجد، بس اللي يعرفك مبينساكش." },
+  INTJ: { en: "The Strategist", ar: "العقل المدبّر", d_en: "Focused and independent. Sharp, refined scents with presence.", d_ar: "مركّز ومستقل. ريحة شيك وقوية من غير دوشة." , share: 2.1, strengths_en: ["Visionary", "Strategic", "Independent"], strengths_ar: ["صاحب رؤية", "استراتيجي", "مستقل"], praise_en: "You think three moves ahead and you're usually right. You don't follow trends, you see past them. Rare, focused and quietly confident, you're the person others come to when it really matters.", praise_ar: "بتفكر قبل الناس بخطوتين تلاتة، وغالباً بتطلع صح. مش بتجري ورا الموضة، إنت بتعرف هي رايحة فين. نادر ومركز وواثق في نفسك، والناس بترجعلك لما الموضوع يكون مهم بجد." },
   ISTP: { en: "The Craftsman", ar: "العملي", d_en: "Calm and capable. Fresh, no-fuss scents with an edge.", d_ar: "هادي وعملي. ريحة فريش وبسيطة وفيها شخصية." , share: 5.4, strengths_en: ["Calm", "Capable", "Cool-headed"], strengths_ar: ["هادي", "شاطر", "أعصابك حديد"], praise_en: "While everyone else panics, you fix it. Calm, skilled and effortlessly cool, you make difficult things look easy, and you never need to raise your voice to be respected.", praise_ar: "لما الكل يتوتر، إنت اللي بتحل المشكلة. هادي وشاطر وكوول، بتخلي الحاجات الصعبة تبان سهلة، ومش محتاج تعلي صوتك علشان الناس تحترمك." },
-  ISFP: { en: "The Artist", ar: "الفنان", d_en: "Gentle and creative. Sensual, unusual scents that feel personal.", d_ar: "رقيق وفنان. ريحة مختلفة وشبهك إنت بس." , share: 8.8, strengths_en: ["Artistic", "Gentle", "Authentic"], strengths_ar: ["فنان", "رقيق", "حقيقي"], praise_en: "You live beautifully. You notice colours, textures and moods others walk past, and everything you touch carries your taste. You're impossible to copy, and that's exactly the point.", praise_ar: "عندك ذوق في كل حاجة. بتاخد بالك من الألوان والتفاصيل اللي غيرك مش بيشوفها، وأي حاجة بتعملها بيبان فيها لمستك. صعب حد يقلدك، وده سرّك." },
-  INFP: { en: "The Dreamer", ar: "الحالم", d_en: "Idealistic and kind. Soft, poetic scents with depth.", d_ar: "حالم وطيب. ريحة ناعمة وفيها عمق." , share: 4.4, strengths_en: ["Idealistic", "Kind", "Imaginative"], strengths_ar: ["مثالي", "طيب", "خيالي"], praise_en: "You see the world as it could be, and you never stop believing in it. Kind, imaginative and fiercely true to yourself, you're one of the few people who make others want to be better.", praise_ar: "بتشوف الدنيا زي ما المفروض تكون، ومش بتبطل تصدق إنها ممكن تبقى أحلى. طيب وخيالك واسع وصادق مع نفسك، ووجودك بيخلي اللي حواليك عايزين يبقوا أحسن." },
-  INTP: { en: "The Thinker", ar: "المفكّر", d_en: "Curious and original. Unexpected scents for people who notice.", d_ar: "فضولي ومختلف. ريحة مش متوقعة لناس بتفهم." , share: 3.3, strengths_en: ["Brilliant", "Curious", "Original"], strengths_ar: ["عبقري", "فضولي", "مختلف"], praise_en: "Your mind never stops. You question everything, connect ideas nobody else connects and quietly know more than you let on. Rare and original, you're the most interesting person in most rooms.", praise_ar: "دماغك مش بتهدى. بتسأل عن كل حاجة، وبتربط أفكار محدش بيفكر يربطها، وعارف أكتر بكتير من اللي بتقوله. وغالباً إنت أكتر حد مثير للاهتمام في القعدة." },
-  ESTP: { en: "The Maverick", ar: "المغامر", d_en: "Bold and energetic. Fresh, magnetic scents that move with you.", d_ar: "جريء ومليان طاقة. ريحة فريش وجذابة." , share: 4.3, strengths_en: ["Bold", "Magnetic", "Quick"], strengths_ar: ["جريء", "جذاب", "سريع"], praise_en: "You walk in and the energy changes. Bold, quick and naturally magnetic, you act while others are still thinking, and somehow it always works out.", praise_ar: "أول ما تدخل المكان الطاقة بتتغير. جريء وسريع ودمك خفيف، بتتحرك وغيرك لسه بيفكر، وفي الآخر دايماً بتظبط." },
-  ESFP: { en: "The Performer", ar: "نجم القعدة", d_en: "Fun and warm. Sweet, glowing scents made for the spotlight.", d_ar: "مرح ودافي. ريحة حلوة بتلفت النظر." , share: 8.5, strengths_en: ["Radiant", "Fun", "Generous"], strengths_ar: ["مبهج", "مرح", "كريم"], praise_en: "You're the reason the night was fun. Warm, spontaneous and impossible to ignore, you make everyone around you feel more alive. The spotlight finds you because you were born for it.", praise_ar: "إنت السبب إن الخروجة كانت حلوة. دافي وعفوي وحضورك مش بيتنسي، وبتخلي كل اللي حواليك مبسوطين." },
-  ENFP: { en: "The Spark", ar: "المتحمس", d_en: "Enthusiastic and free. Playful, surprising scents full of life.", d_ar: "متحمس وحر. ريحة مرحة ومليانة حياة." , share: 8.1, strengths_en: ["Inspiring", "Free", "Creative"], strengths_ar: ["ملهم", "حر", "مبدع"], praise_en: "You turn ordinary days into adventures and strangers into friends. Your enthusiasm is contagious and your ideas never run out. People remember how you made them feel, long after you've left.", praise_ar: "بتخلي اليوم العادي مغامرة، واللي متعرفهمش بيبقوا صحابك في دقايق. حماسك بيعدي على اللي حواليك، وأفكارك مش بتخلص. والناس بتفتكر إحساسها معاك حتى بعد ما تمشي." },
-  ENTP: { en: "The Innovator", ar: "المبتكر", d_en: "Quick and daring. Unconventional scents that start conversations.", d_ar: "سريع وجريء. ريحة مش تقليدية بتفتح كلام." , share: 3.2, strengths_en: ["Witty", "Daring", "Inventive"], strengths_ar: ["دمك خفيف", "جريء", "مبتكر"], praise_en: "You're the sharpest mind at the table and the one who makes it fun. Quick, daring and endlessly inventive, you challenge every rule, and you're usually the one who writes the new one.", praise_ar: "إنت أذكى واحد في القعدة وأكتر واحد بيخليها حلوة. سريع وجريء وأفكارك مش تقليدية، ومش بتمشي على القواعد، وساعات إنت اللي بتعمل قواعد جديدة." },
-  ESTJ: { en: "The Director", ar: "المنظّم", d_en: "Organised and decisive. Polished, confident scents for the day.", d_ar: "منظم وحاسم. ريحة شيك وواثقة تكمل معاك اليوم كله." , share: 8.7, strengths_en: ["Decisive", "Organised", "Strong"], strengths_ar: ["حاسم", "منظم", "قوي"], praise_en: "When things need to get done, people look at you. Decisive, organised and dependable, you turn plans into results. You lead because others naturally follow.", praise_ar: "لما حاجة لازم تخلص، الكل بيبصلك. حاسم ومنظم وتعتمد عليه، وبتحول أي خطة لنتيجة. الناس بتمشي وراك من غير ما تطلب." },
-  ESFJ: { en: "The Host", ar: "قلب الشلة", d_en: "Social and generous. Warm, inviting scents people remember.", d_ar: "اجتماعي وكريم. ريحة دافية الناس بتفتكرها." , share: 12.0, strengths_en: ["Warm", "Generous", "Magnetic"], strengths_ar: ["دافي", "كريم", "محبوب"], praise_en: "You make people feel at home anywhere. Generous, thoughtful and genuinely loved, you're the heart of every group you're in. The world is warmer because you're in it.", praise_ar: "بتخلي أي حد يحس إنه في بيته. كريم وبتفكر في غيرك والناس بتحبك بجد، وإنت قلب أي شلة إنت فيها." },
+  ISFP: { en: "The Artist", ar: "الفنان", d_en: "Gentle and creative. Sensual, unusual scents that feel personal.", d_ar: "رقيق وفنان. ريحة مختلفة وشبهك إنت بس." , share: 8.8, strengths_en: ["Artistic", "Gentle", "Authentic"], strengths_ar: ["فنان", "رقيق", "حقيقي"], praise_en: "You live beautifully. You notice colours, textures and moods others walk past, and everything you touch carries your taste. You're impossible to copy, and that's exactly the point.", praise_ar: "ذوقك باين في كل حاجة. بتاخد بالك من ألوان وتفاصيل غيرك مبيشوفهاش، وأي حاجة بتعملها عليها بصمتك. صعب حد يقلّدك، وده سرّك." },
+  INFP: { en: "The Dreamer", ar: "الحالم", d_en: "Idealistic and kind. Soft, poetic scents with depth.", d_ar: "حالم وقلبك أبيض. ريحة ناعمة بس فيها عمق." , share: 4.4, strengths_en: ["Idealistic", "Kind", "Imaginative"], strengths_ar: ["مثالي", "طيب", "خيالي"], praise_en: "You see the world as it could be, and you never stop believing in it. Kind, imaginative and fiercely true to yourself, you're one of the few people who make others want to be better.", praise_ar: "بتشوف الدنيا زي ما المفروض تبقى، ومبتبطّلش تصدّق إنها ممكن تحلو. طيب وخيالك واسع وصادق مع نفسك، ووجودك بيخلّي اللي حواليك عايزين يبقوا أحسن." },
+  INTP: { en: "The Thinker", ar: "المفكّر", d_en: "Curious and original. Unexpected scents for people who notice.", d_ar: "فضولي ومختلف. ريحة مش متوقعة، لناس ذوقها عالي." , share: 3.3, strengths_en: ["Brilliant", "Curious", "Original"], strengths_ar: ["عبقري", "فضولي", "مختلف"], praise_en: "Your mind never stops. You question everything, connect ideas nobody else connects and quietly know more than you let on. Rare and original, you're the most interesting person in most rooms.", praise_ar: "دماغك مبتهداش. بتسأل عن كل حاجة، وبتربط أفكار محدش يخطر على باله يربطها، وعارف أكتر بكتير من اللي بتقوله. وغالباً إنت أكتر حد الكلام معاه ممتع في القعدة." },
+  ESTP: { en: "The Maverick", ar: "المغامر", d_en: "Bold and energetic. Fresh, magnetic scents that move with you.", d_ar: "جريء وطاقتك عالية. ريحة فريش وتشد." , share: 4.3, strengths_en: ["Bold", "Magnetic", "Quick"], strengths_ar: ["جريء", "جذاب", "سريع"], praise_en: "You walk in and the energy changes. Bold, quick and naturally magnetic, you act while others are still thinking, and somehow it always works out.", praise_ar: "أول ما تدخل المكان الجو بيتغير. جريء وسريع ودمك خفيف، بتتحرك وغيرك لسه بيفكر، وفي الآخر دايماً بتظبطها." },
+  ESFP: { en: "The Performer", ar: "نجم القعدة", d_en: "Fun and warm. Sweet, glowing scents made for the spotlight.", d_ar: "مرح ودافي. ريحة حلوة بتخلّي الناس تسألك لابس إيه." , share: 8.5, strengths_en: ["Radiant", "Fun", "Generous"], strengths_ar: ["مبهج", "مرح", "كريم"], praise_en: "You're the reason the night was fun. Warm, spontaneous and impossible to ignore, you make everyone around you feel more alive. The spotlight finds you because you were born for it.", praise_ar: "إنت السبب إن الخروجة طلعت حلوة. دافي وعفوي وحضورك مبيتنسيش، وبتخلّي اللي حواليك كلهم مبسوطين." },
+  ENFP: { en: "The Spark", ar: "المتحمس", d_en: "Enthusiastic and free. Playful, surprising scents full of life.", d_ar: "متحمس وروحك حرة. ريحة مبهجة ومليانة حياة." , share: 8.1, strengths_en: ["Inspiring", "Free", "Creative"], strengths_ar: ["ملهم", "حر", "مبدع"], praise_en: "You turn ordinary days into adventures and strangers into friends. Your enthusiasm is contagious and your ideas never run out. People remember how you made them feel, long after you've left.", praise_ar: "بتقلب اليوم العادي مغامرة، واللي متعرفهمش بيبقوا صحابك في دقايق. حماسك بيعدّي على اللي حواليك، وأفكارك مبتخلصش. والناس بتفضل فاكرة إحساسها معاك حتى بعد ما تمشي." },
+  ENTP: { en: "The Innovator", ar: "المبتكر", d_en: "Quick and daring. Unconventional scents that start conversations.", d_ar: "سريع وجريء. ريحة مش تقليدية وتفتح كلام." , share: 3.2, strengths_en: ["Witty", "Daring", "Inventive"], strengths_ar: ["دمك خفيف", "جريء", "مبتكر"], praise_en: "You're the sharpest mind at the table and the one who makes it fun. Quick, daring and endlessly inventive, you challenge every rule, and you're usually the one who writes the new one.", praise_ar: "إنت أذكى واحد في القعدة وأكتر واحد بيحلّيها. سريع وجريء وأفكارك مش تقليدية، ومبتمشيش على القواعد، وساعات إنت اللي بتحط قواعد جديدة." },
+  ESTJ: { en: "The Director", ar: "المنظّم", d_en: "Organised and decisive. Polished, confident scents for the day.", d_ar: "منظم وحاسم. ريحة شيك وواثقة تكمّل معاك اليوم كله." , share: 8.7, strengths_en: ["Decisive", "Organised", "Strong"], strengths_ar: ["حاسم", "منظم", "قوي"], praise_en: "When things need to get done, people look at you. Decisive, organised and dependable, you turn plans into results. You lead because others naturally follow.", praise_ar: "لما حاجة لازم تخلص، الكل بيبصّلك. حاسم ومنظم وتقدر تتسند عليه، وبتحوّل أي خطة لنتيجة. والناس بتمشي وراك من غير ما تطلب." },
+  ESFJ: { en: "The Host", ar: "قلب الشلة", d_en: "Social and generous. Warm, inviting scents people remember.", d_ar: "اجتماعي وكريم. ريحة دافية الناس بتفتكرك بيها." , share: 12.0, strengths_en: ["Warm", "Generous", "Magnetic"], strengths_ar: ["دافي", "كريم", "محبوب"], praise_en: "You make people feel at home anywhere. Generous, thoughtful and genuinely loved, you're the heart of every group you're in. The world is warmer because you're in it.", praise_ar: "بتخلّي أي حد يحس إنه في بيته. كريم وبتفكر في غيرك والناس بتحبك بجد، وإنت قلب أي شلة تكون فيها." },
   ENFJ: { en: "The Mentor", ar: "المُلهِم", d_en: "Charismatic and caring. Rich, elegant scents with warmth.", d_ar: "عندك كاريزما وبتهتم بالناس. ريحة غنية وأنيقة ودافية." , share: 2.5, strengths_en: ["Charismatic", "Inspiring", "Caring"], strengths_ar: ["كاريزما", "ملهم", "حنين"], praise_en: "People are drawn to you and leave better than they came. Charismatic, caring and naturally inspiring, you're one of the rare people who lead with the heart and still get results.", praise_ar: "الناس بتحب تبقى جنبك، وبتمشي من عندك أحسن ما جت. عندك كاريزما وبتهتم بالناس بجد، وبتعرف تقود بقلبك وتجيب نتيجة في نفس الوقت." },
-  ENTJ: { en: "The Trailblazer", ar: "صاحب القرار", d_en: "Driven and bold. Powerful, statement scents that lead.", d_ar: "طموح وجريء. ريحة قوية ليها حضور." , share: 1.8, strengths_en: ["Driven", "Commanding", "Visionary"], strengths_ar: ["طموح", "قيادي", "صاحب رؤية"], praise_en: "You were built to lead. Ambitious, decisive and impossible to ignore, you see the goal and make it happen. Fewer than 2 in 100 people share your type, and it shows.", praise_ar: "إنت قائد بطبيعتك. طموح وحاسم وحضورك قوي، بتحط الهدف وبتوصله. أقل من ٢ من كل ١٠٠ شخص عندهم شخصيتك، وده باين." }
+  ENTJ: { en: "The Trailblazer", ar: "صاحب القرار", d_en: "Driven and bold. Powerful, statement scents that lead.", d_ar: "طموح وجريء. ريحة قوية وحضورها تقيل." , share: 1.8, strengths_en: ["Driven", "Commanding", "Visionary"], strengths_ar: ["طموح", "قيادي", "صاحب رؤية"], praise_en: "You were built to lead. Ambitious, decisive and impossible to ignore, you see the goal and make it happen. Fewer than 2 in 100 people share your type, and it shows.", praise_ar: "إنت قائد بالفطرة. طموح وحاسم وحضورك قوي، بتحط الهدف وبتوصله. أقل من ٢ من كل ١٠٠ شخص عندهم شخصيتك، وده باين عليك." }
 };
 
 
 const ATTR_TXT = {
-  fresh: { en: "fresh and bright", ar: "فريش ومنعشة" }, warm: { en: "warm", ar: "دافية" }, sweet: { en: "smooth and sweet", ar: "حلوة وناعمة" },
-  floral: { en: "floral and seductive", ar: "فيها ورد وجذابة" }, smoky: { en: "smoky and mysterious", ar: "غامضة وفيها بخور" }, soft: { en: "soft and refined", ar: "ناعمة وراقية" }, strength: { en: "bold and long-lasting", ar: "قوية وثابتة" }
+  fresh: { en: "fresh and bright", ar: "فريش وفيها انتعاش" }, warm: { en: "warm", ar: "دافية" }, sweet: { en: "smooth and sweet", ar: "حلوة وناعمة" },
+  floral: { en: "floral and seductive", ar: "فيها ورد وتشد" }, smoky: { en: "smoky and mysterious", ar: "غامضة وفيها بخور" }, soft: { en: "soft and refined", ar: "ناعمة وراقية" }, strength: { en: "bold and long-lasting", ar: "قوية وثابتة" }
 };
 const SLOTS = {
   morning: { en: "Morning", ar: "الصبح", when_en: "From your first coffee: 2 sprays on neck and wrists, 1 more after lunch.", when_ar: "الصبح مع القهوة: بختين على الرقبة والرسغ، وبخة كمان بعد الغدا.",
-             fit_en: "is made for daylight, light enough for work and close company", fit_ar: "ومناسبة للنهار والشغل" },
-  evening: { en: "Evening", ar: "المسا", when_en: "As the day turns: 2–3 sprays before you head out.", when_ar: "قبل ما تخرج: ٢ لـ ٣ بخات.",
-             fit_en: "settles in beautifully as the day turns into plans", fit_ar: "ومناسبة للخروجات بعد الشغل" },
-  night:   { en: "Night", ar: "الليل", when_en: "After dark: 2 sprays, and let it speak for you.", when_ar: "بالليل: بختين وسيبها تعمل شغلها.",
-             fit_en: "comes alive after dark and stays with you", fit_ar: "ومناسبة للسهر وبتفضل معاك لآخر الليل" }
+             fit_en: "is made for daylight, light enough for work and close company", fit_ar: "وتنفع للنهار والشغل" },
+  evening: { en: "Evening", ar: "المسا", when_en: "As the day turns: 2–3 sprays before you head out.", when_ar: "قبل ما تنزل: ٢ لـ ٣ بخات.",
+             fit_en: "settles in beautifully as the day turns into plans", fit_ar: "وتنفع للخروج بعد الشغل" },
+  night:   { en: "Night", ar: "الليل", when_en: "After dark: 2 sprays, and let it speak for you.", when_ar: "بالليل: بختين وسيبها تشتغل.",
+             fit_en: "comes alive after dark and stays with you", fit_ar: "وتنفع للسهر وتفضل معاك لآخر الليل" }
 };
 const SLOT_ICON = { morning: "day", evening: "eve", night: "sig" };
 const ICONS = {
@@ -1021,17 +1021,17 @@ const T = {
     restart: "Retake the test", disclaimer: "Inspired by the 16 four-letter personality types. A guide to your taste, not a psychological test.",
     youChose: "You chose", pointsTo: "that points to scents that are", andIt: "is", soIt: "and it's", foot: "Nafhaa · Find your whiff · Made in Cairo", langBtn: "العربية", loading: "Loading…",
     giftTitle: "Know their type? Gift it", giftSub: "Pick their 4 letters · we build their bundle", giftH: "Who's the gift for?", giftNameLbl: "Their name", giftNamePh: "Their first name (optional)", giftPick: "Pick their personality type", giftHint: "Not sure? Send them this page and let them take the 2-minute test.", giftFor: "A gift for", giftYou: "their scent personality", giftTrio: "Their bundle", giftTrioLead: "Built around their scent family: one for each part of the day.", giftShare: "Screenshot this and send it with the gift", giftOrder: "Order it as a gift · 3 × 10 ml · 299 EGP", giftFamWhy: "It matches their", giftStyle: "In short", giftFam: "Their scent family", stick: "Order my bundle · 299 EGP" },
-  ar: { eyebrow: "اكتشف نفسك", title: "أيّ عطر يشبهك؟", nameLbl: "", namePh: "اسمك (اختياري)",
-    lead: "لكل شخصية ريحة… اعرف ريحتك. ١٢ سؤال سريع، وفي الآخر هنختارلك ٣ ريحات على مقاسك: للصبح وللمسا ولليل.",
-    chooseTitle: "ابدأ الاختبار", chooseSub: "١٢ سؤال – شخصيتك – ٣ ريحات ليك",
-    buildTitle: "هختار بنفسي", buildSub: "اختار ٣ ريحات – ٣ × ١٠ مل – ٢٩٩ جنيه",
-    q: "سؤال", of: "من", back: "رجوع", you: "شخصيتك", whyType: "ليه دي شخصيتك", yourTrio: "البوكس بتاعك",
-    why: "ليه تناسبك", styleLbl: "إنت باختصار", share: "خد سكرين شوت للنتيجة واعملنا منشن", yourFamily: "نوع الريحة اللي يناسبك", famWhy: "علشان إنت", inFamily: "المتاح من النوع ده", trioLead: "اخترنالك ٣ ريحات من النوع اللي يناسبك، واحدة لكل وقت في يومك.", codeLbl: "كود البوكس",
-    tipsH: "علشان ريحتك تفضل حلوة طول اليوم", tips: ["رُش على أماكن النبض: الرقبة، ورا الودن، وجوه الرسغ.", "متفركش إيدك في بعض بعد الرش، سيبها تنشف لوحدها.", "الريحة بتثبت أكتر على الجلد المرطب.", "خلي الإزايز بعيد عن الشمس والحر."],
-    order: "اطلب البوكس – ٣ × ١٠ مل – ٢٩٩ جنيه", orderHint: "التلاتة هيكونوا متختارين في الصفحة الجاية.", copy: "انسخ", copied: "اتنسخ",
-    restart: "عيد الاختبار", disclaimer: "مبني على الـ١٦ نوع شخصية المعروفين. ده دليل للذوق، مش اختبار نفسي.",
-    youChose: "اخترت", pointsTo: "يعني بتحب الريحة تكون", andIt: "", soIt: "و", foot: "نفحة – لكل شخصية ريحة", langBtn: "English", loading: "ثانية واحدة…",
-    giftTitle: "عايز تهادي حد؟", giftSub: "لو عارف نوع شخصيته (زي INFP) اختاره، وإحنا نختار البوكس", giftH: "الهدية لمين؟", giftNameLbl: "اسم الشخص", giftNamePh: "اختياري", giftPick: "اختار نوع الشخصية", giftHint: "مش متأكد؟ ابعتلهم الصفحة دي وخليهم يعملوا الاختبار في دقيقتين.", giftFor: "هدية لـ", giftYou: "شخصيته", giftTrio: "البوكس المقترح", giftTrioLead: "٣ ريحات من النوع اللي يناسب الشخصية دي، واحدة لكل وقت في اليوم.", giftShare: "خد سكرين شوت وابعتها مع الهدية", giftOrder: "اطلبه هدية – ٣ × ١٠ مل – ٢٩٩ جنيه", giftFamWhy: "علشان الشخصية دي", giftStyle: "باختصار", giftFam: "نوع الريحة المناسب", stick: "اطلب البوكس · ٢٩٩ جنيه" }
+  ar: { eyebrow: "اكتشف نفسك", title: "ريحتك تشبه إيه؟", nameLbl: "", namePh: "اسمك (اختياري)",
+    lead: "لكل شخصية ريحة… اعرف ريحتك. جاوب على ١٢ سؤال سريع، وإحنا نختارلك ٣ ريحات على مقاسك: للصبح وللمسا ولليل.",
+    chooseTitle: "يلا نبدأ", chooseSub: "١٢ سؤال، وتعرف شخصيتك و٣ ريحات ليك",
+    buildTitle: "هختار بنفسي", buildSub: "اختار ٣ ريحات بنفسك · ٣ × ١٠ مل · ٢٩٩ جنيه",
+    q: "سؤال", of: "من", back: "رجوع", you: "شخصيتك", whyType: "ليه دي شخصيتك؟", yourTrio: "البوكس بتاعك",
+    why: "ليه تناسبك", styleLbl: "إنت باختصار", share: "خد سكرين شوت للنتيجة ومنشنّا", yourFamily: "نوع الريحة اللي يناسبك", famWhy: "علشان إنت", inFamily: "المتاح من النوع ده دلوقتي", trioLead: "اخترنالك ٣ ريحات من النوع اللي لايق عليك، واحدة لكل وقت في يومك.", codeLbl: "كود البوكس",
+    tipsH: "عشان ريحتك تفضل معاك طول اليوم", tips: ["رُش على أماكن النبض: الرقبة، ورا الودن، وجوه الرسغ.", "متفركش إيديك في بعض بعد الرش، سيبها تنشف لوحدها.", "الريحة بتثبت أكتر على جلد مترطّب.", "خلّي الإزايز بعيد عن الشمس والحر."],
+    order: "اطلب البوكس · ٣ × ١٠ مل · ٢٩٩ جنيه", orderHint: "هتلاقي التلاتة متختارين لك في الصفحة الجاية.", copy: "انسخ", copied: "اتنسخ",
+    restart: "اعمل الاختبار تاني", disclaimer: "مبني على الـ١٦ نوع شخصية المعروفين. ده دليل لذوقك، مش تشخيص نفسي.",
+    youChose: "اخترت", pointsTo: "يعني بتحب الريحة تبقى", andIt: "", soIt: "و", foot: "نفحة – لكل شخصية ريحة", langBtn: "English", loading: "ثانية واحدة…",
+    giftTitle: "عايز تهادي حد؟", giftSub: "لو عارف نوع شخصيته (زي INFP) اختاره، والبوكس علينا", giftH: "الهدية لمين؟", giftNameLbl: "اسم الشخص", giftNamePh: "اختياري", giftPick: "اختار نوع الشخصية", giftHint: "مش متأكد؟ ابعتله الصفحة دي يعمل الاختبار في دقيقتين.", giftFor: "هدية لـ", giftYou: "شخصيته", giftTrio: "البوكس المقترح", giftTrioLead: "٣ ريحات لايقة على الشخصية دي، واحدة لكل وقت في اليوم.", giftShare: "خد سكرين شوت وابعتها مع الهدية", giftOrder: "اطلبه هدية · ٣ × ١٠ مل · ٢٩٩ جنيه", giftFamWhy: "علشان الشخصية دي", giftStyle: "باختصار", giftFam: "نوع الريحة اللي يناسبه", stick: "اطلب البوكس · ٢٩٩ جنيه" }
 };
 
 let lang = "en", step = -1, answers = [], cname = "", gift = false, gname = "";
@@ -1149,7 +1149,7 @@ function reason(sc, slot, r){
   if (gift) return lang === "ar" ? `${esc(nm(sc))} ريحة ${qual || famName(famOf(sc.family))}، ${fit}.` : `${esc(nm(sc))} is ${qual || famName(famOf(sc.family)).toLowerCase()}, and it ${fit}.`;
   if (!top.length) return lang === "ar" ? `${esc(nm(sc))} ${fit.replace(/^و/, "")}.` : `${esc(nm(sc))} ${fit}.`;
   return lang === "ar"
-    ? `من إجاباتك باين إنك بتحب الريحة تكون ${qual}، و${esc(nm(sc))} كده بالظبط، ${fit}.`
+    ? `إجاباتك بتقول إنك بتحب الريحة ${qual}، و${esc(nm(sc))} بالظبط كده، ${fit}.`
     : `${t.youChose} ${said}: the instinct of someone who knows exactly who they are. That calls for a scent that's ${qual}. ${esc(nm(sc))} is exactly that, and it ${fit}.`;
 }
 
@@ -1157,8 +1157,8 @@ function rarity(ty, code){
   // honest figures: estimated share of each type (Myers & Briggs Foundation, US sample)
   const p = ty.share; if (!p) return "";
   const n = p < 2 ? (lang === "ar" ? "أقل من ٢" : "fewer than 2") : (lang === "ar" ? String(Math.round(p)).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]) : Math.round(p));
-  if (p <= 5) return lang === "ar" ? `شخصية نادرة: ${n} بس من كل ١٠٠ شخص ${code}.` : `A rare type: only ${n} in 100 people are ${code}.`;
-  return lang === "ar" ? `حوالي ${n} من كل ١٠٠ شخص ${code}.` : `About ${n} in 100 people are ${code}: the people everyone else relies on.`;
+  if (p <= 5) return lang === "ar" ? `شخصية نادرة: ${n} بس من كل ١٠٠ واحد ${code}.` : `A rare type: only ${n} in 100 people are ${code}.`;
+  return lang === "ar" ? `تقريباً ${n} من كل ١٠٠ واحد ${code}.` : `About ${n} in 100 people are ${code}: the people everyone else relies on.`;
 }
 
 
@@ -1173,11 +1173,11 @@ function result(){
   const steps = [
     { sc: "ready:" + who, eb: G ? (ar ? "هدية" : "A gift") : (ar ? "اكتشف نفسك" : "Discover yourself"),
       h: G ? (gname ? (ar ? `نتيجة ${esc(gname)} جاهزة` : `${esc(gname)}'s result is ready`) : (ar ? "نتيجة الهدية جاهزة" : "Their result is ready")) : (cname ? (ar ? `${esc(cname)}، نتيجتك جاهزة` : `${esc(cname)}, your result is ready`) : (ar ? "نتيجتك جاهزة" : "Your result is ready")),
-      p: ar ? "هنكشفها خطوة خطوة. دوس عشان تكمل." : "We'll reveal it one step at a time. Tap to continue." },
+      p: ar ? "هنكشفها واحدة واحدة. دوس عشان تكمّل." : "We'll reveal it one step at a time. Tap to continue." },
     { sc: "type:" + r.code + "|" + (G ? gname : "@you"), eb: G ? (ar ? "نوع شخصيتهم" : "Their personality") : (ar ? "نوع شخصيتك" : "Your personality"),
       h: esc(ty[lang]), p: `<span class="wcode" dir="ltr">${r.code.split("").map(L => `<b>${L}</b>`).join("")}</span>` },
     { sc: "rare", eb: ar ? "مش أي حد" : "Not everyone", h: rarity(ty, r.code) || esc(ty["d_" + lang] || ""), small: true },
-    r.fam && { sc: "family:" + r.fam.f.id, eb: G ? (ar ? "عيلة الريحة بتاعتهم" : "Their scent family") : (ar ? "عيلة الريحة بتاعتك" : "Your scent family"),
+    r.fam && { sc: "family:" + r.fam.f.id, eb: G ? (ar ? "عيلة الريحة اللي تناسبهم" : "Their scent family") : (ar ? "عيلة الريحة اللي تناسبك" : "Your scent family"),
       h: esc(famName(r.fam.f)), p: esc(ar ? r.fam.f.desc_ar : r.fam.f.desc_en) },
     ...slots.map(s => ({ sc: "reveal:" + r.picks[s].id + "|" + s, eb: `${esc(SLOTS[s][lang])} · ${ar ? "ريحة" : "scent"} ${slots.indexOf(s) + 1}/${slots.length}`,
       h: esc(nm(r.picks[s])), p: esc(insp(r.picks[s])) })),
@@ -1220,7 +1220,7 @@ function resultFull(){
       <div class="when">${esc(so["when_" + lang])}</div></div></div>`; };
   const trioName = slots.map(s => r.picks[s].name_en).join(" + ");
   const packCode = `NAFHAA-${r.code}-${slots.map(s => r.picks[s].id).join("-")}`;   // paste into the order note; the packing tool reads it
-  const eyebrow = gift ? (lang === "ar" ? `${t.giftFor} ${gname ? esc(gname) : "حد غالي"}` : `${t.giftFor} ${gname ? esc(gname) : "someone special"} · ${t.giftYou}`)
+  const eyebrow = gift ? (lang === "ar" ? `${t.giftFor} ${gname ? esc(gname) : "حد غالي عليك"}` : `${t.giftFor} ${gname ? esc(gname) : "someone special"} · ${t.giftYou}`)
     : (cname ? esc(cname) + (lang === "ar" ? "، دي " : ", this is ") + (lang === "ar" ? t.you : t.you.toLowerCase()) : t.you);
   el(`<div id="stage" aria-hidden="true"></div><div class="qpanel"><p class="eyebrow">${eyebrow}</p><h1 class="result-type">${esc(ty[lang])}</h1>
   <div class="code" dir="ltr">${r.code.split("").map(L => `<span><b>${L}</b>${esc(DIMS[L][lang])}</span>`).join("")}</div>
