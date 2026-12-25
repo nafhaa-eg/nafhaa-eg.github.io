@@ -1168,10 +1168,10 @@ function result(){
   if (wrapDone === sig) return resultFull();
   const ar = lang === "ar", G = gift, r = score(), ty = TYPES[r.code];
   const slots = ["morning", "evening", "night"].filter(s => r.picks[s]), ids = slots.map(s => r.picks[s].id).join("-");
-  const who = G ? (gname || (ar ? "حد غالي" : "them")) : cname;
+  const who = G ? gname : cname;
   const steps = [
-    { sc: "ready:" + who, eb: ar ? "اكتشف نفسك" : "Discover yourself",
-      h: G ? (ar ? `نتيجة ${esc(who)} جاهزة` : `${esc(who)}'s result is ready`) : (cname ? (ar ? `${esc(cname)}، نتيجتك جاهزة` : `${esc(cname)}, your result is ready`) : (ar ? "نتيجتك جاهزة" : "Your result is ready")),
+    { sc: "ready:" + who, eb: G ? (ar ? "هدية" : "A gift") : (ar ? "اكتشف نفسك" : "Discover yourself"),
+      h: G ? (gname ? (ar ? `نتيجة ${esc(gname)} جاهزة` : `${esc(gname)}'s result is ready`) : (ar ? "نتيجة الهدية جاهزة" : "Their result is ready")) : (cname ? (ar ? `${esc(cname)}، نتيجتك جاهزة` : `${esc(cname)}, your result is ready`) : (ar ? "نتيجتك جاهزة" : "Your result is ready")),
       p: ar ? "هنكشفها خطوة خطوة. دوس عشان تكمل." : "We'll reveal it one step at a time. Tap to continue." },
     { sc: "type:" + r.code + "|" + (G ? gname : "@you"), eb: G ? (ar ? "نوع شخصيتهم" : "Their personality") : (ar ? "نوع شخصيتك" : "Your personality"),
       h: esc(ty[lang]), p: `<span class="wcode" dir="ltr">${r.code.split("").map(L => `<b>${L}</b>`).join("")}</span>` },
