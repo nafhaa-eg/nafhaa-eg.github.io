@@ -307,7 +307,7 @@ function score(){
   const pick = (x, y, d) => n[x] > n[y] ? x : n[y] > n[x] ? y : first[d];
   const code = pick("E","I","EI") + pick("S","N","SN") + pick("T","F","TF") + pick("J","P","JP");
   // Score every in-stock scent for every time slot, then assign greedily: best pair first, each scent once.
-  const stock = CATALOG.filter(s => s.in_stock);
+  let stock = CATALOG.filter(s => s.in_stock); if (stock.length < 3) stock = CATALOG.slice();   // stock not entered yet: recommend from the full range
   const pn = Math.hypot(...ATTRS.map(a => prof[a])) || 1;
   // 1) personality + taste -> scent family (only families that have something in stock)
   const famScores = FAMILIES.filter(f => stock.some(s => s.family === f.id)).map(f => {
