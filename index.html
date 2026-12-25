@@ -44,6 +44,8 @@ p{line-height:1.6;color:#D9CFC2;margin:0}
 #scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;opacity:0;transition:opacity .4s;pointer-events:none}#stage{height:30vh}@media(min-width:901px){#stage{height:0}.wrap{margin-left:auto;margin-right:7vw}}.qpanel{background:rgba(23,19,15,.62);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(201,160,80,.22);border-radius:22px;padding:14px 16px 18px}.wrap{position:relative;z-index:1}
 .q .card{background:rgba(30,24,19,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.q .card.picked{border-color:var(--gold);background:rgba(60,45,25,.9)}
 .q h2{text-shadow:0 2px 14px rgba(0,0,0,.6)}
+body.scened .brand,body.scened .lang{background:rgba(23,19,15,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px}body.scened .brand{padding:7px 14px 7px 9px}body.scened #foot{display:inline-block;align-self:center;background:rgba(23,19,15,.6);padding:4px 12px;border-radius:999px;margin-top:14px}
+.qpanel h1{text-shadow:none}.qpanel + .stick{z-index:6}
 .card.mini{min-height:0;padding:13px 18px;gap:2px;font-size:15px!important}.card.mini strong{font-weight:500;font-size:16px;color:var(--gold2)}.card.mini small{font-size:13px}
 .stick{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--ink) 35%);z-index:5;display:flex;justify-content:center}.stick a{max-width:520px;width:100%}.has-stick .wrap{padding-bottom:96px}
 .typegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}@media(min-width:560px){.typegrid{grid-template-columns:repeat(4,1fr)}}
@@ -129,7 +131,7 @@ const P = {
   teal: '#3E6D6A', plum: '#6B4A58', mauve: '#9C7484', night: '#1E2335', dusk: '#34304A', cocoa: '#4A3628', walnut: '#7A5A40',
   skin: '#D8AD88', hair: '#2A1B12', white: '#FBF8F1'
 };
-let g = null, VW = 0, VH = 0, DPR = 1, S = 1, OX = 0, OY = 0, TT = 0, ST = 0, LANG = 'en';
+let ARG = '', g = null, VW = 0, VH = 0, DPR = 1, S = 1, OX = 0, OY = 0, TT = 0, ST = 0, LANG = 'en';
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
 const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const jit = (id, amt) => REDUCE_M ? 0 : (hash(id * 7.31 + ST * 1.93) - .5) * 2 * amt;        // the hand's tiny shift, new on every step
@@ -196,7 +198,7 @@ const shape = { // path builders, local units
 };
 /** person(x, y, s, o): a paper cut-out figure, feet at y. o = {pose: stand|walk|wave|sit|jump|hug|point, shirt, pants, hair, flip} */
 function person(x, y, s, o = {}) {
-  const pose = o.pose || 'stand', k = ST % 2, f = o.flip ? -1 : 1, sh = o.shirt || P.terra, pa = o.pants || P.cocoa, hr = o.hair || P.hair, sk = o.skin || P.skin;
+  const pose = o.pose || 'stand', k = Math.floor(ST / 3) % 2, f = o.flip ? -1 : 1, sh = o.shirt || P.terra, pa = o.pants || P.cocoa, hr = o.hair || P.hair, sk = o.skin || P.skin;
   let la = .12, ra = -.12, ll = 0, rl = 0, lift = 0;
   if (pose === 'walk') { ll = k ? .32 : -.32; rl = -ll; la = -ll * .8; ra = ll * .8; }
   if (pose === 'wave') { ra = k ? -2.5 : -2.9; }
@@ -472,7 +474,7 @@ SCN.aura = () => {
 };
 // Q11 trail: walking, red yarn trailing behind
 SCN.trail = () => {
-  bg(P.sea); tornAt(170, P.cream, 2); const x = -250 + Math.min(1, TT / 3) * 400;
+  bg(P.sea); tornAt(170, P.cream, 2); const x = -250 + Math.min(1, TT / 6) * 400;
   yarn([[-420, 150], [-300, 120], [-200, 150], [x - 60, 130]], 1, P.gold, false);
   person(x, 250, 1.15 * pop(0), { ...ME, pose: 'walk' }); person(330, 250, 1.05 * pop(.3), { shirt: P.blush, pants: P.ink, hair: P.walnut, flip: true, id: 46 });
   label(L('They turn around', 'كله يلتفت'), 0, -240, { s: pop(.8), rot: .04, id: 70 });
@@ -504,6 +506,56 @@ SCN.relaxed = () => {
   label(L('Easy-going', 'على راحتي'), 250, -240, { s: pop(.7), rot: .05, id: 70 });
 };
 
+// ---- pages around the quiz ----
+const SCENT = { DW: ['Desert Wind', P.sea], VI: ['Velvet Iris', P.mauve], AL: ['Amber Leather', P.terra], MO: ['Midnight Orchid', P.plum], GT: ['Golden Tobacco', P.honey], BI: ['Black Incense', P.cocoa] };
+function box(x, y, s, id, o = {}) {   // a kraft gift box, lid lifting when o.open
+  const lid = o.open ? -40 - Math.min(40, Math.max(0, (TT - (o.open || 0)) * 12) * 4) : -112;
+  cut([{ p: shape.rect(200, 120, 6, 0, -60), c: P.kraft, tone: .18 }, { p: shape.rect(28, 120, 2, 0, -60), c: o.ribbon || P.gold }], { x, y, s, id, edge: 5 });
+  cut([{ p: shape.rect(220, 34, 6, 0, 0), c: P.kraft, tone: .18 }, { p: shape.rect(28, 34, 2, 0, 0), c: o.ribbon || P.gold },
+    { p: (q) => { q.beginPath(); q.ellipse(-26, -26, 30, 16, -.5, 0, TAU); }, c: o.ribbon || P.gold, tone: .15 }, { p: (q) => { q.beginPath(); q.ellipse(26, -26, 30, 16, .5, 0, TAU); }, c: o.ribbon || P.gold, tone: .15 }],
+    { x, y: y + (o.open ? lid - 120 : -137) * s, s, rot: o.open ? -.12 : 0, id: id + 1, edge: 5 });
+}
+// start page: a row of scents, someone waving hello, the question highlighted
+SCN.welcome = () => {
+  bg(P.blush); sky(30, 21, 'rgba(251,246,236,.6)'); tornAt(130, P.rose, 9);
+  ['DW', 'VI', 'AL', 'MO', 'GT', 'BI'].forEach((id, i) => vial(-330 + i * 70, 205 + (i % 2) * 10, 1.25 * pop(.1 + i * .08), 10 + i, SCENT[id][1]));
+  person(250, 260, 1.25 * pop(.05), { ...ME, pose: 'wave', flip: true });
+  const nm = (ARG || '').trim(); marker(nm ? L(`Hi ${nm}!`, `أهلاً ${nm}!`) : L('What do you smell like?', 'ريحتك تشبه إيه؟'), -20, -190, after(.9) ? (TT - .9) * 1.6 : 0, { s: pop(.7), size: 46, rot: -.03, id: 90 });
+  if (after(1.4)) yarn([[250, 40], [120, -60], [-20, -120]], (TT - 1.4) * .9, P.red, true);
+};
+// gift: a wrapped box handed over, hearts floating up
+SCN.gift = () => {
+  bg(P.rose); sky(24, 4, 'rgba(251,246,236,.5)'); tornAt(170, P.terra, 3);
+  box(-20, 250, 1.1 * pop(.15), 10, { open: after(1.6) ? 1.6 : 0 });
+  person(-250, 270, 1.2 * pop(0), { shirt: P.sea, pants: P.ink, pose: 'point' }); person(220, 270, 1.2 * pop(.1), { ...ME, pose: 'wave', flip: true, id: 46 });
+  for (let i = 0; i < 4; i++) { const k = ((ST + i * 7) % 28) / 28; if (after(1.6)) cut([{ p: shape.heart(18), c: i % 2 ? P.red : P.paper }], { x: -40 + i * 24 + Math.sin(k * 6 + i) * 18, y: 40 - k * 300, s: 1 - k * .4, id: 60 + i, edge: 3 }); }
+  label(L('A gift', 'هدية'), 0, -260, { s: pop(.6), rot: -.04, bg: P.paper, id: 70 });
+};
+// build your own: vials drop into an open box one by one
+SCN.build = () => {
+  bg(P.sea); tornAt(170, P.teal, 3);
+  cut([{ p: shape.rect(300, 130, 8, 0, -65), c: P.kraft, tone: .18 }, { p: shape.rect(270, 18, 4, 0, -122), c: '#A8835C' }], { x: 0, y: 250, s: pop(0), id: 1 });
+  ['GT', 'DW', 'MO'].forEach((id, i) => { const t0 = .5 + i * .6, f = clamp((TT - t0) * 3); if (TT < t0) return; vial(-80 + i * 80, lerp(-200, 175, f * f), 1.25, 20 + i, SCENT[id][1]); });
+  label(L('Pick your 3', 'اختار ٣ بنفسك'), 0, -255, { s: pop(.3), rot: .04, id: 70 });
+};
+// gift by type: the four letters slapped down like label strips
+SCN.type = () => {
+  bg(P.plum); sky(40, 6, P.gold); tornAt(190, P.mauve, 5);
+  const code = (ARG.split('|')[0] || 'ENFP').slice(0, 4);
+  code.split('').forEach((c, i) => label(c, -255 + i * 170, -40 + (i % 2) * 20, { s: 1.5 * pop(.1 + i * .15), size: 70, rot: (i % 2 ? .06 : -.05), bg: i === 1 ? P.gold : P.paper, id: 80 + i }));
+  box(0, 290, .8 * pop(.8), 10);
+  const who = (ARG.split('|')[1] || '').trim(); label(who ? L(`For ${who}`, `لـ ${who}`) : L('Their type', 'نوعهم'), 0, -250, { s: pop(.9), rot: -.03, id: 70 });
+};
+// result: their three scents land, confetti, the type on a clipping
+SCN.result = () => {
+  bg(P.night); sky(80, 31); screen(); const sp = g.createRadialGradient(OX, OY, 10, OX, OY, 460 * S); sp.addColorStop(0, 'rgba(228,178,58,.28)'); sp.addColorStop(1, 'rgba(228,178,58,0)'); g.fillStyle = sp; g.fillRect(0, 0, VW, VH);
+  const [code, trio] = ARG.split('|'), ids = (trio || 'DW-VI-AL').split('-');
+  cut([{ p: shape.star(18, 260, 190), c: P.gold, tone: .14 }], { x: 0, y: 30, s: pop(0), rot: ST * .004, id: 1 });
+  ids.forEach((id, i) => { const sc = SCENT[id] || ['', P.honey]; vial(-240 + i * 240, 160, 1.8 * pop(.3 + i * .25), 20 + i, sc[1]); label(sc[0], -240 + i * 240, 222 + (i % 2) * 44, { s: pop(.5 + i * .25), size: 19, rot: (i - 1) * .04, bg: P.paper, id: 30 + i }); });
+  marker(code || '', 0, -235, after(1.4) ? (TT - 1.4) * 1.5 : 0, { s: pop(1.2), size: 52, id: 90 });
+  if (after(.8)) scatter(60, 12, (x, y, i) => { const yy = (y + (ST - 10) * (3 + i % 3) * 2) % VH; g.save(); g.translate(x + Math.sin(ST * .2 + i) * 8, yy); g.rotate(ST * .12 + i); g.fillStyle = [P.gold, P.paper, P.sea, P.rose, P.terra][i % 5]; g.fillRect(-6, -3, 12, 6); g.restore(); });
+};
+
 // ---- runtime: one full-screen paper canvas behind the quiz, redrawn on twos ----
 const cv = document.createElement('canvas'); cv.id = 'scene'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
 g = cv.getContext('2d'); textures();
@@ -518,7 +570,7 @@ addEventListener('resize', size); size();
 function draw() {
   LANG = document.documentElement.lang === 'ar' ? 'ar' : 'en';
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.shadowColor = 'transparent';
-  try { (SCN[cur] || SCN.idle)(); finish(); } catch (e) { console.warn('scene', cur, e); }
+  try { (SCN[cur.split(':')[0]] || SCN.idle)(); finish(); } catch (e) { console.warn('scene', cur, e); }
 }
 function frame(now) {
   if (!on || document.hidden) { running = false; return; }
@@ -529,8 +581,8 @@ function frame(now) {
 }
 function kick() { if (on && (!running || performance.now() - last > 400)) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
 setInterval(kick, 700);
-function set(key) { if (key === cur && on) return; cur = key; t0 = performance.now(); lastStep = -1; dirty = true; kick(); }
-function show(v) { on = v; cv.style.opacity = v ? 1 : 0; if (v) { cur = ''; set('idle'); } }
+function set(key) { if (key === cur && on) return; const same = cur.split(':')[0] === key.split(':')[0] && on; cur = key; ARG = key.includes(':') ? key.slice(key.indexOf(':') + 1) : ''; if (same && key.startsWith('welcome')) { dirty = true; kick(); return; } t0 = performance.now(); lastStep = -1; dirty = true; kick(); }
+function show(v) { on = v; cv.style.opacity = v ? 1 : 0; document.body.classList.toggle('scened', !!v); if (v) { cur = ''; set('idle'); } }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 window.SCENE = { set, show, keys: () => Object.keys(SCN) };
 
@@ -709,14 +761,17 @@ function el(html){ const app = document.getElementById("app"); app.innerHTML = h
 
 function start(){
   const t = T[lang];
-  el(`<p class="eyebrow">${t.eyebrow}</p><h1>${t.title}</h1><p class="lead">${t.lead}</p>
+  el(`<div id="stage" aria-hidden="true"></div><div class="qpanel"><p class="eyebrow">${t.eyebrow}</p><h1>${t.title}</h1><p class="lead">${t.lead}</p>
   <label class="namefield">${t.nameLbl ? `<span>${t.nameLbl}</span>` : ""}<input id="cname" type="text" maxlength="24" autocomplete="given-name" placeholder="${t.namePh}" value="${esc(cname)}"></label>
   <div class="choices">
     <button class="card big" type="button" data-go="quiz"><strong>${t.chooseTitle}</strong><small>${t.chooseSub}</small></button>
     <button class="card mini" type="button" data-go="gift"><strong>${t.giftTitle}</strong><small>${t.giftSub}</small></button>
-    <a class="card mini" href="${LINKS.bundle}"><strong>${t.buildTitle}</strong><small>${t.buildSub}</small></a>
-  </div>`);
-  document.getElementById("cname").oninput = e => { cname = e.target.value.trim(); };
+    <a class="card mini" href="${LINKS.bundle}" data-sc="build"><strong>${t.buildTitle}</strong><small>${t.buildSub}</small></a>
+  </div></div>`);
+  const home = () => "welcome:" + cname; SCENE.show(true); SCENE.set(home());
+  [["quiz", "welcome"], ["gift", "gift"]].forEach(([go, sc]) => { const b = document.querySelector(`[data-go="${go}"]`); b.onpointerenter = b.onfocus = () => SCENE.set(sc === "welcome" ? home() : sc); b.onpointerleave = () => SCENE.set(home()); });
+  { const b = document.querySelector('[data-sc="build"]'); b.onpointerenter = b.onfocus = () => SCENE.set("build"); b.onpointerleave = () => SCENE.set(home()); }
+  document.getElementById("cname").oninput = e => { cname = e.target.value.trim(); SCENE.set(home()); };
   document.getElementById("cname").onkeydown = e => { if (e.key === "Enter") document.querySelector('[data-go="quiz"]').click(); };
   document.querySelector('[data-go="quiz"]').onclick = () => { gift = false; step = 0; answers = []; render(); };
   document.querySelector('[data-go="gift"]').onclick = () => { step = -2; render(); };
@@ -725,13 +780,15 @@ function start(){
 // Gift path: the buyer already knows the other person's four letters, so skip the questions.
 function giftPick(){
   const t = T[lang];
-  el(`<div class="qtop"><span></span><button class="back" type="button" id="back">${lang === "ar" ? "→" : "←"} ${t.back}</button></div>
+  el(`<div id="stage" aria-hidden="true"></div><div class="qpanel"><div class="qtop"><span></span><button class="back" type="button" id="back">${lang === "ar" ? "→" : "←"} ${t.back}</button></div>
   <h2>${t.giftH}</h2>
   <label class="namefield"><span>${t.giftNameLbl}</span><input id="gname" type="text" maxlength="24" placeholder="${t.giftNamePh}" value="${esc(gname)}"></label>
   <p class="eyebrow" style="margin-top:26px">${t.giftPick}</p>
   <div class="typegrid">${Object.keys(TYPES).map(c => `<button class="card" type="button" data-type="${c}"><b>${c}</b><small>${esc(TYPES[c][lang])}</small></button>`).join("")}</div>
-  <p class="gifthint">${t.giftHint}</p>`);
+  <p class="gifthint">${t.giftHint}</p></div>`);
+  SCENE.show(true); SCENE.set("gift");
   document.getElementById("gname").oninput = e => { gname = e.target.value.trim(); };
+  document.querySelectorAll("[data-type]").forEach(b => { b.onpointerenter = b.onfocus = () => SCENE.set("type:" + b.dataset.type + "|" + gname); });
   document.getElementById("back").onclick = () => { step = -1; render(); };
   document.querySelectorAll("[data-type]").forEach(b => b.onclick = () => {
     const code = b.dataset.type; answers = [];
@@ -829,7 +886,7 @@ function result(){
   const packCode = `NAFHAA-${r.code}-${slots.map(s => r.picks[s].id).join("-")}`;   // paste into the order note; the packing tool reads it
   const eyebrow = gift ? (lang === "ar" ? `${t.giftFor} ${gname ? esc(gname) : "حد غالي"}` : `${t.giftFor} ${gname ? esc(gname) : "someone special"} · ${t.giftYou}`)
     : (cname ? esc(cname) + (lang === "ar" ? "، دي " : ", this is ") + (lang === "ar" ? t.you : t.you.toLowerCase()) : t.you);
-  el(`<p class="eyebrow">${eyebrow}</p><h1 class="result-type">${esc(ty[lang])}</h1>
+  el(`<div id="stage" aria-hidden="true"></div><div class="qpanel"><p class="eyebrow">${eyebrow}</p><h1 class="result-type">${esc(ty[lang])}</h1>
   <div class="code" dir="ltr">${r.code.split("").map(L => `<span><b>${L}</b>${esc(DIMS[L][lang])}</span>`).join("")}</div>
   <p class="rare">${rarity(ty, r.code)}</p>
   <h2 style="margin-top:30px">${gift ? t.giftTrio : t.yourTrio}</h2><p class="lead" style="margin-top:6px">${gift ? t.giftTrioLead : t.trioLead}</p><p class="share">${gift ? t.giftShare : t.share}</p>
@@ -852,8 +909,9 @@ function result(){
   <div class="order">
     <button class="back" type="button" id="again" style="justify-self:center">${t.restart}</button>
     <p class="note">${t.disclaimer}</p>
-  </div>
+  </div></div>
   <div class="stick" id="stick"><a class="btn primary" href="${LINKS.bundle}&trio=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.stick}</a></div>`);
+  SCENE.show(true); SCENE.set("result:" + r.code + "|" + slots.map(s => r.picks[s].id).join("-"));
   document.getElementById("again").onclick = () => { step = -1; answers = []; gift = false; render(); };
 }
 
@@ -863,7 +921,7 @@ const SCENE = { set: k => window.SCENE && window.SCENE.set(k), show: v => window
 const SC = [["nightout","cozy"],["streets","horizon"],["numbers","heart"],["plan","pressure"],["crowd","pair"],["frame","blob"],["network","ripple"],["grid","chaos"],
   ["sea","linen","jasmine","vanilla","souk"],["summer","spring","autumn","winter"],["aura","trail","rings"],["minimal","frame","burst","relaxed"]];
 
-function render(){ if (step < 0 || step >= Q.length) SCENE.show(false); if (step === -2) giftPick(); else if (step < 0) start(); else if (step < Q.length) question(); else result(); }
+function render(){ if (step === -2) giftPick(); else if (step < 0) start(); else if (step < Q.length) question(); else result(); }
 document.getElementById("lang").onclick = () => setLang(lang === "en" ? "ar" : "en");
 // Ad links: ...#quiz (or #quiz-ar) jumps straight to question 1; ?lang=ar forces Arabic.
 const qs = new URLSearchParams(location.search), h = location.hash;
