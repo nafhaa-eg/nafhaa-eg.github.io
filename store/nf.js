@@ -60,7 +60,23 @@
     const pd = document.querySelector('.ab-pd-name');
     if (pd && !document.querySelector('.nf-pd-petals')) { const s = svg('nf-petals nf-pd-petals'); pd.parentNode.insertBefore(s, pd); live.push(NafhaaPetals(s, { n: 3, seed: 9, w: 120, h: 56, dark: dark() })); }
   }
-  function all() { try { drift(); waves(); petals(); } catch (e) { console.warn('nf', e); } }
+  // men's / women's / unisex tag on every scent option (display only: the option's own text is unchanged)
+  const SEX = { 'Desert Wind': 'm', 'Velvet Iris': 'm', 'Amber Leather': 'm', 'Midnight Orchid': 'u', 'Golden Tobacco': 'u', 'Black Incense': 'u',
+    'Capri Breeze': 'f', 'White Bloom': 'f', 'Amber Blossom': 'f', 'Rouge Crystal': 'u', 'Pink Praline': 'f', 'Velvet Patchouli': 'f' };
+  const TAG = { m: 'Men · رجالي', f: 'Women · حريمي', u: 'Unisex · للجنسين' };
+  function sexTags() {
+    document.querySelectorAll('p, span, h2, h3, li, label').forEach((e) => {
+      if (e.children.length) return;
+      const t = e.textContent.trim(); if (e.dataset.nfsrc === t) return;
+      e.dataset.nfsrc = t; delete e.dataset.nfsex; if (t.length > 80 || t.includes(':')) return;
+      const hits = Object.keys(SEX).filter((n) => t.toLowerCase().includes(n.toLowerCase()));
+      if (!hits.length) return;
+      if (hits.length === 1 && !/[+،,]/.test(t)) { e.dataset.nfsex = TAG[SEX[hits[0]]]; return; }
+      const set = new Set(hits.map((n) => SEX[n])); set.delete('u');   // a box: tag it only if it is all one side
+      if (set.size === 1 && t.includes('+')) e.dataset.nfsex = TAG[[...set][0]];
+    });
+  }
+  function all() { try { drift(); waves(); petals(); sexTags(); } catch (e) { console.warn('nf', e); } }
   ready(() => {
     all();
     let tm = 0; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(all, 250); }).observe(document.body, { childList: true, subtree: true });

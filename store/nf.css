@@ -98,3 +98,6 @@ html.dk .nf-hero .nf-eye{color:#C9A050}
 html.dk .nf-hero h1{color:#F4EDE3}
 html.dk .nf-hero .nf-nast{color:#C9A050}
 html.dk .nf-hero .nf-line{color:#A79E92}
+
+/* men's / women's / unisex tag next to each scent */
+[data-nfsex]::after{content:attr(data-nfsex);display:inline-block;margin-inline-start:8px;padding:2px 8px;border-radius:999px;font-size:.72em;font-weight:500;letter-spacing:.02em;text-transform:none;vertical-align:middle;border:1px solid currentColor;opacity:.7;white-space:nowrap}
