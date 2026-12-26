@@ -1,5 +1,5 @@
 {
- "_help": "Nafha scent list. Each scent belongs to one family (FRESH, FLORAL, AMBER, WOODY, GOURMAND, SMOKY) and a sub-family. Set in_stock to false to hide it. Scores 0-5: fresh/warm/sweet/floral/smoky/soft/strength describe the scent; morning/evening/night say how well it suits each time (4+ for morning or night, 3+ for evening). inspired_by is shown in quotes.",
+ "_help": "Nafha scent list. Each scent belongs to one family (FRESH, FLORAL, AMBER, WOODY, GOURMAND, SMOKY) and a sub-family. Set in_stock to false to hide it. Scores 0-5: fresh/warm/sweet/floral/smoky/soft/strength describe the scent; morning/evening/night say how well it suits each time (4+ for morning or night, 3+ for evening). inspired_by is shown in quotes. gender: m (men), f (women) or u (unisex); the quiz shows unisex scents to everyone.",
  "families": [
   {
    "id": "FRESH",
@@ -136,7 +136,8 @@
    "morning": 5,
    "evening": 3,
    "night": 2,
-   "in_stock": true
+   "in_stock": true,
+   "gender": "m"
   },
   {
    "id": "VI",
@@ -158,7 +159,8 @@
    "morning": 4,
    "evening": 4,
    "night": 2,
-   "in_stock": true
+   "in_stock": true,
+   "gender": "m"
   },
   {
    "id": "AL",
@@ -180,7 +182,8 @@
    "morning": 1,
    "evening": 5,
    "night": 4,
-   "in_stock": true
+   "in_stock": true,
+   "gender": "m"
   },
   {
    "id": "MO",
@@ -202,7 +205,8 @@
    "morning": 0,
    "evening": 3,
    "night": 5,
-   "in_stock": true
+   "in_stock": true,
+   "gender": "u"
   },
   {
    "id": "GT",
@@ -224,7 +228,8 @@
    "morning": 1,
    "evening": 4,
    "night": 4,
-   "in_stock": true
+   "in_stock": true,
+   "gender": "u"
   },
   {
    "id": "BI",
@@ -246,7 +251,146 @@
    "morning": 0,
    "evening": 2,
    "night": 5,
-   "in_stock": true
+   "in_stock": true,
+   "gender": "u"
+  },
+  {
+   "id": "CB",
+   "name_en": "Capri Breeze",
+   "name_ar": "نسمة كابري",
+   "family": "FRESH",
+   "sub_en": "Citrus aquatic",
+   "sub_ar": "حمضيات وبحر",
+   "inspired_by": "Dolce & Gabbana Light Blue",
+   "notes_en": "Sicilian lemon, green apple, cedar.",
+   "notes_ar": "ليمون وتفاح أخضر وخشب أرز.",
+   "fresh": 5,
+   "warm": 0,
+   "sweet": 2,
+   "floral": 1,
+   "smoky": 0,
+   "soft": 2,
+   "strength": 2,
+   "morning": 5,
+   "evening": 2,
+   "night": 0,
+   "in_stock": false,
+   "gender": "f"
+  },
+  {
+   "id": "WB",
+   "name_en": "White Bloom",
+   "name_ar": "الوردة البيضا",
+   "family": "FLORAL",
+   "sub_en": "White floral",
+   "sub_ar": "ورد أبيض",
+   "inspired_by": "Gucci Bloom",
+   "notes_en": "Jasmine, tuberose, rangoon creeper.",
+   "notes_ar": "فل ومسك الروم وورد أبيض.",
+   "fresh": 1,
+   "warm": 1,
+   "sweet": 2,
+   "floral": 5,
+   "smoky": 0,
+   "soft": 4,
+   "strength": 3,
+   "morning": 4,
+   "evening": 4,
+   "night": 2,
+   "in_stock": false,
+   "gender": "f"
+  },
+  {
+   "id": "AB",
+   "name_en": "Amber Blossom",
+   "name_ar": "زهرة العنبر",
+   "family": "AMBER",
+   "sub_en": "Floral amber",
+   "sub_ar": "عنبر وورد",
+   "inspired_by": "YSL Libre",
+   "notes_en": "Lavender, orange blossom, vanilla.",
+   "notes_ar": "لافندر وزهر برتقال وفانيليا.",
+   "fresh": 2,
+   "warm": 3,
+   "sweet": 3,
+   "floral": 3,
+   "smoky": 0,
+   "soft": 3,
+   "strength": 3,
+   "morning": 2,
+   "evening": 5,
+   "night": 4,
+   "in_stock": false,
+   "gender": "f"
+  },
+  {
+   "id": "RC",
+   "name_en": "Rouge Crystal",
+   "name_ar": "روج كريستال",
+   "family": "AMBER",
+   "sub_en": "Amber woody",
+   "sub_ar": "عنبر وخشب",
+   "inspired_by": "Maison Francis Kurkdjian Baccarat Rouge 540",
+   "notes_en": "Saffron, jasmine, amberwood.",
+   "notes_ar": "زعفران وياسمين وخشب عنبري.",
+   "fresh": 1,
+   "warm": 4,
+   "sweet": 4,
+   "floral": 2,
+   "smoky": 1,
+   "soft": 2,
+   "strength": 5,
+   "morning": 1,
+   "evening": 4,
+   "night": 5,
+   "in_stock": false,
+   "gender": "u"
+  },
+  {
+   "id": "PP",
+   "name_en": "Pink Praline",
+   "name_ar": "برالين وردي",
+   "family": "GOURMAND",
+   "sub_en": "Sweet iris",
+   "sub_ar": "حلو وبودرة",
+   "inspired_by": "Lancôme La Vie Est Belle",
+   "notes_en": "Iris, praline, vanilla.",
+   "notes_ar": "سوسن وبرالين وفانيليا.",
+   "fresh": 0,
+   "warm": 3,
+   "sweet": 5,
+   "floral": 2,
+   "smoky": 0,
+   "soft": 3,
+   "strength": 4,
+   "morning": 1,
+   "evening": 4,
+   "night": 4,
+   "in_stock": false,
+   "gender": "f"
+  },
+  {
+   "id": "VP",
+   "name_en": "Velvet Patchouli",
+   "name_ar": "باتشولي مخملي",
+   "family": "WOODY",
+   "sub_en": "Chypre",
+   "sub_ar": "شيبر",
+   "inspired_by": "Chanel Coco Mademoiselle",
+   "notes_en": "Orange, rose, patchouli.",
+   "notes_ar": "برتقال وورد وباتشولي.",
+   "fresh": 3,
+   "warm": 2,
+   "sweet": 2,
+   "floral": 3,
+   "smoky": 1,
+   "soft": 3,
+   "strength": 3,
+   "morning": 4,
+   "evening": 4,
+   "night": 3,
+   "in_stock": false,
+   "gender": "f"
   }
  ]
 }

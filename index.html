@@ -108,6 +108,15 @@ footer{margin-top:auto;padding-top:40px;color:var(--muted);font-size:12px;text-a
 .hide{display:none}
 h1:focus,h2:focus{outline:none}
 @media (prefers-reduced-motion: reduce){.bar span,.card{transition:none}}
+.sexpick{display:flex;align-items:center;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.sexpick>span{font-size:14px;opacity:.75;margin-inline-end:4px}
+.sexpick .pill{appearance:none;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:9px 20px;font:inherit;font-size:15px;cursor:pointer;opacity:.8;transition:transform .12s ease,background .2s ease,opacity .2s ease}
+.sexpick .pill.on{background:var(--gold);color:var(--ink);border-color:var(--gold);opacity:1;font-weight:600}
+.sexpick .pill:active{transform:scale(.97)}
+.sexneed{color:var(--gold2);font-size:14px;margin:4px 0 0}
+.sexpick.shake{animation:nfshake .4s ease}
+@keyframes nfshake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.sexpick.shake{animation:none}}
 </style>
 </head>
 <body>
@@ -525,8 +534,9 @@ function box(x, y, s, id, o = {}) {   // a kraft gift box, lid lifting when o.op
 SCN.welcome = () => {
   bg(P.blush); sky(30, 21, 'rgba(251,246,236,.6)'); tornAt(130, P.rose, 9);
   ['DW', 'VI', 'AL', 'MO', 'GT', 'BI'].forEach((id, i) => vial(-330 + i * 70, 205 + (i % 2) * 10, 1.25 * pop(.1 + i * .08), 10 + i, SCENT[id][1]));
-  person(250, 260, 1.25 * pop(.05), { ...ME, pose: 'wave', flip: true });
-  const nm = (ARG || '').trim(); marker(nm ? L(`Hi ${nm}!`, `أهلاً ${nm}!`) : L('What do you smell like?', 'إيه الريحة اللي شبهك؟'), -20, -190, after(.9) ? (TT - .9) * 1.6 : 0, { s: pop(.7), size: 46, rot: -.03, id: 90 });
+  const [nm0, sx] = (ARG || '').split('|'), nm = (nm0 || '').trim();
+  person(250, 260, 1.25 * pop(.05), { ...ME, pose: 'wave', flip: true, girl: sx === 'f' });
+  marker(nm ? L(`Hi ${nm}!`, `أهلاً ${nm}!`) : L('What do you smell like?', 'إيه الريحة اللي شبهك؟'), -20, -190, after(.9) ? (TT - .9) * 1.6 : 0, { s: pop(.7), size: 46, rot: -.03, id: 90 });
   if (after(1.4)) yarn([[250, 40], [120, -60], [-20, -120]], (TT - 1.4) * .9, P.red, true);
 };
 // gift: a wrapped box handed over, hearts floating up
@@ -886,7 +896,7 @@ const LINKS = { bundle: STORE + "/products/pick-3-3x10ml" + UTM };
 
 // ---- Scent list: edit catalog.json (or point CATALOG_CSV at a published Google Sheet). ----
 const CATALOG_CSV = "https://script.google.com/macros/s/AKfycbxf6WTsg0-feYMjeIARWl6_lrbY4vr7I6iPBCItaECKo_Pxg0ruJxVpzhKI7uyEqALf0w/exec";   // live scent list from the Nafhaa back office (Catalog tab); falls back to catalog.json
-const FALLBACK = {"families": [{"id": "FRESH", "name_en": "Fresh", "name_ar": "فريش", "desc_en": "Bright, clean and full of air: citrus, herbs and sea breeze. For people who move fast, open doors and light up a room without trying.", "desc_ar": "ريحة نضيفة وفيها انتعاش: ليمون وأعشاب ونسمة بحر. لناس طاقتها عالية وبتنوّر أي مكان من غير ما تحاول.", "subs": "Citrus · Aromatic · Aquatic", "subs_ar": "حمضيات · أعشاب · بحري", "letters": {"E": 2, "S": 1, "T": 1, "J": 1}, "attrs": {"fresh": 3, "strength": 1}}, {"id": "FLORAL", "name_en": "Floral", "name_ar": "ورد", "desc_en": "Petals, powder and skin-close softness, from airy iris to dark night flowers. For feelers and dreamers who notice beauty others walk past.", "desc_ar": "ورد وبودرة ناعمة لازقة في الجلد، من السوسن الخفيف لحد الورد الغامق. لناس رقيقة بتشوف الحلاوة في أصغر التفاصيل.", "subs": "Powdery · White floral · Dark floral", "subs_ar": "بودري · ورد أبيض · ورد غامق", "letters": {"F": 2, "N": 1, "I": 1}, "attrs": {"floral": 2, "soft": 2}}, {"id": "AMBER", "name_en": "Amber & Spice", "name_ar": "عنبر وتوابل", "desc_en": "Glowing amber, warm spice and soft leather. For generous, social people whose warmth is the first thing you remember.", "desc_ar": "عنبر دافي وتوابل وجلد. لناس كريمة وقلبها كبير، أول حاجة بتفتكرها عنهم دفاهم.", "subs": "Amber · Spicy · Leather", "subs_ar": "عنبر · توابل · جلد", "letters": {"E": 1, "F": 2, "P": 1}, "attrs": {"warm": 3, "sweet": 1, "strength": 1}}, {"id": "WOODY", "name_en": "Woody", "name_ar": "خشبي", "desc_en": "Cedar, vetiver and sandalwood: calm, grounded and quietly confident. For people others lean on.", "desc_ar": "أرز وفيتيفر وصندل: ريحة هادية وواثقة ومبتتهزّش. لناس الكل بيتسند عليهم.", "subs": "Cedar & vetiver · Sandalwood", "subs_ar": "أرز وفيتيفر · صندل", "letters": {"I": 1, "S": 2, "T": 1, "J": 2}, "attrs": {"warm": 1, "smoky": 1, "strength": 1}}, {"id": "GOURMAND", "name_en": "Gourmand", "name_ar": "حلو ودافي", "desc_en": "Vanilla, tobacco and cocoa: comforting, playful and impossible to forget. For people who make every moment feel like a treat.", "desc_ar": "فانيليا وتبغ وكاكاو: ريحة دافية ومبتتنسيش. لناس بتحب تدلّع نفسها.", "subs": "Vanilla · Tobacco · Cocoa & coffee", "subs_ar": "فانيليا · تبغ · كاكاو وقهوة", "letters": {"F": 1, "P": 2, "E": 1, "S": 1}, "attrs": {"sweet": 3, "warm": 2}}, {"id": "SMOKY", "name_en": "Oud & Incense", "name_ar": "عود وبخور", "desc_en": "Smoke, resin and oud: deep, rare and a little mysterious. For independent minds who'd rather be remembered than liked.", "desc_ar": "دخان وعود وبخور: ريحة عميقة وغامضة ومش لأي حد. لناس ليها ستايلها ومبتمشيش ورا حد.", "subs": "Incense · Oud · Resin", "subs_ar": "بخور · عود · راتنج", "letters": {"I": 2, "N": 2, "T": 1}, "attrs": {"smoky": 3, "strength": 2}}], "scents": [{"id": "DW", "name_en": "Desert Wind", "name_ar": "ريح الصحراء", "family": "FRESH", "sub_en": "Aromatic", "sub_ar": "أعشاب", "inspired_by": "Dior Sauvage", "notes_en": "Fresh, peppery, ambery.", "notes_ar": "فريش، فيها فلفل وعنبر.", "fresh": 5, "warm": 2, "sweet": 1, "floral": 0, "smoky": 1, "soft": 1, "strength": 4, "morning": 5, "evening": 3, "night": 2, "in_stock": true}, {"id": "VI", "name_en": "Velvet Iris", "name_ar": "سوسن مخملي", "family": "FLORAL", "sub_en": "Powdery", "sub_ar": "بودري", "inspired_by": "Dior Homme Intense", "notes_en": "Powdery iris, cocoa, soft woods.", "notes_ar": "سوسن بودري وكاكاو وخشب ناعم.", "fresh": 2, "warm": 2, "sweet": 2, "floral": 3, "smoky": 0, "soft": 5, "strength": 2, "morning": 4, "evening": 4, "night": 2, "in_stock": true}, {"id": "AL", "name_en": "Amber Leather", "name_ar": "جلد عنبري", "family": "AMBER", "sub_en": "Leather", "sub_ar": "جلد", "inspired_by": "Armani Stronger With You Leather", "notes_en": "Warm leather, sweet spice, vanilla.", "notes_ar": "جلد دافي وتوابل حلوة وفانيليا.", "fresh": 0, "warm": 5, "sweet": 4, "floral": 0, "smoky": 2, "soft": 1, "strength": 4, "morning": 1, "evening": 5, "night": 4, "in_stock": true}, {"id": "MO", "name_en": "Midnight Orchid", "name_ar": "أوركيد الليل", "family": "FLORAL", "sub_en": "Dark floral", "sub_ar": "ورد غامق", "inspired_by": "Tom Ford Black Orchid", "notes_en": "Dark florals, truffle, patchouli.", "notes_ar": "ورد غامق وكمأة وباتشولي.", "fresh": 0, "warm": 3, "sweet": 2, "floral": 5, "smoky": 2, "soft": 1, "strength": 5, "morning": 0, "evening": 3, "night": 5, "in_stock": true}, {"id": "GT", "name_en": "Golden Tobacco", "name_ar": "تبغ ذهبي", "family": "GOURMAND", "sub_en": "Tobacco", "sub_ar": "تبغ", "inspired_by": "Tom Ford Tobacco Vanille", "notes_en": "Tobacco leaf, vanilla, spice.", "notes_ar": "ورق تبغ وفانيليا وتوابل.", "fresh": 0, "warm": 5, "sweet": 5, "floral": 0, "smoky": 2, "soft": 2, "strength": 3, "morning": 1, "evening": 4, "night": 4, "in_stock": true}, {"id": "BI", "name_en": "Black Incense", "name_ar": "بخور أسود", "family": "SMOKY", "sub_en": "Incense", "sub_ar": "بخور", "inspired_by": "Nasomatto Black Afghano", "notes_en": "Smoky resin, incense, oud.", "notes_ar": "راتنج مدخّن وبخور وعود.", "fresh": 0, "warm": 3, "sweet": 0, "floral": 0, "smoky": 5, "soft": 0, "strength": 5, "morning": 0, "evening": 2, "night": 5, "in_stock": true}]};
+const FALLBACK = {"families": [{"id": "FRESH", "name_en": "Fresh", "name_ar": "فريش", "desc_en": "Bright, clean and full of air: citrus, herbs and sea breeze. For people who move fast, open doors and light up a room without trying.", "desc_ar": "ريحة نضيفة وفيها انتعاش: ليمون وأعشاب ونسمة بحر. لناس طاقتها عالية وبتنوّر أي مكان من غير ما تحاول.", "subs": "Citrus · Aromatic · Aquatic", "subs_ar": "حمضيات · أعشاب · بحري", "letters": {"E": 2, "S": 1, "T": 1, "J": 1}, "attrs": {"fresh": 3, "strength": 1}}, {"id": "FLORAL", "name_en": "Floral", "name_ar": "ورد", "desc_en": "Petals, powder and skin-close softness, from airy iris to dark night flowers. For feelers and dreamers who notice beauty others walk past.", "desc_ar": "ورد وبودرة ناعمة لازقة في الجلد، من السوسن الخفيف لحد الورد الغامق. لناس رقيقة بتشوف الحلاوة في أصغر التفاصيل.", "subs": "Powdery · White floral · Dark floral", "subs_ar": "بودري · ورد أبيض · ورد غامق", "letters": {"F": 2, "N": 1, "I": 1}, "attrs": {"floral": 2, "soft": 2}}, {"id": "AMBER", "name_en": "Amber & Spice", "name_ar": "عنبر وتوابل", "desc_en": "Glowing amber, warm spice and soft leather. For generous, social people whose warmth is the first thing you remember.", "desc_ar": "عنبر دافي وتوابل وجلد. لناس كريمة وقلبها كبير، أول حاجة بتفتكرها عنهم دفاهم.", "subs": "Amber · Spicy · Leather", "subs_ar": "عنبر · توابل · جلد", "letters": {"E": 1, "F": 2, "P": 1}, "attrs": {"warm": 3, "sweet": 1, "strength": 1}}, {"id": "WOODY", "name_en": "Woody", "name_ar": "خشبي", "desc_en": "Cedar, vetiver and sandalwood: calm, grounded and quietly confident. For people others lean on.", "desc_ar": "أرز وفيتيفر وصندل: ريحة هادية وواثقة ومبتتهزّش. لناس الكل بيتسند عليهم.", "subs": "Cedar & vetiver · Sandalwood", "subs_ar": "أرز وفيتيفر · صندل", "letters": {"I": 1, "S": 2, "T": 1, "J": 2}, "attrs": {"warm": 1, "smoky": 1, "strength": 1}}, {"id": "GOURMAND", "name_en": "Gourmand", "name_ar": "حلو ودافي", "desc_en": "Vanilla, tobacco and cocoa: comforting, playful and impossible to forget. For people who make every moment feel like a treat.", "desc_ar": "فانيليا وتبغ وكاكاو: ريحة دافية ومبتتنسيش. لناس بتحب تدلّع نفسها.", "subs": "Vanilla · Tobacco · Cocoa & coffee", "subs_ar": "فانيليا · تبغ · كاكاو وقهوة", "letters": {"F": 1, "P": 2, "E": 1, "S": 1}, "attrs": {"sweet": 3, "warm": 2}}, {"id": "SMOKY", "name_en": "Oud & Incense", "name_ar": "عود وبخور", "desc_en": "Smoke, resin and oud: deep, rare and a little mysterious. For independent minds who'd rather be remembered than liked.", "desc_ar": "دخان وعود وبخور: ريحة عميقة وغامضة ومش لأي حد. لناس ليها ستايلها ومبتمشيش ورا حد.", "subs": "Incense · Oud · Resin", "subs_ar": "بخور · عود · راتنج", "letters": {"I": 2, "N": 2, "T": 1}, "attrs": {"smoky": 3, "strength": 2}}], "scents": [{"id": "DW", "name_en": "Desert Wind", "name_ar": "ريح الصحراء", "family": "FRESH", "sub_en": "Aromatic", "sub_ar": "أعشاب", "inspired_by": "Dior Sauvage", "notes_en": "Fresh, peppery, ambery.", "notes_ar": "فريش، فيها فلفل وعنبر.", "fresh": 5, "warm": 2, "sweet": 1, "floral": 0, "smoky": 1, "soft": 1, "strength": 4, "morning": 5, "evening": 3, "night": 2, "in_stock": true, "gender": "m"}, {"id": "VI", "name_en": "Velvet Iris", "name_ar": "سوسن مخملي", "family": "FLORAL", "sub_en": "Powdery", "sub_ar": "بودري", "inspired_by": "Dior Homme Intense", "notes_en": "Powdery iris, cocoa, soft woods.", "notes_ar": "سوسن بودري وكاكاو وخشب ناعم.", "fresh": 2, "warm": 2, "sweet": 2, "floral": 3, "smoky": 0, "soft": 5, "strength": 2, "morning": 4, "evening": 4, "night": 2, "in_stock": true, "gender": "m"}, {"id": "AL", "name_en": "Amber Leather", "name_ar": "جلد عنبري", "family": "AMBER", "sub_en": "Leather", "sub_ar": "جلد", "inspired_by": "Armani Stronger With You Leather", "notes_en": "Warm leather, sweet spice, vanilla.", "notes_ar": "جلد دافي وتوابل حلوة وفانيليا.", "fresh": 0, "warm": 5, "sweet": 4, "floral": 0, "smoky": 2, "soft": 1, "strength": 4, "morning": 1, "evening": 5, "night": 4, "in_stock": true, "gender": "m"}, {"id": "MO", "name_en": "Midnight Orchid", "name_ar": "أوركيد الليل", "family": "FLORAL", "sub_en": "Dark floral", "sub_ar": "ورد غامق", "inspired_by": "Tom Ford Black Orchid", "notes_en": "Dark florals, truffle, patchouli.", "notes_ar": "ورد غامق وكمأة وباتشولي.", "fresh": 0, "warm": 3, "sweet": 2, "floral": 5, "smoky": 2, "soft": 1, "strength": 5, "morning": 0, "evening": 3, "night": 5, "in_stock": true, "gender": "u"}, {"id": "GT", "name_en": "Golden Tobacco", "name_ar": "تبغ ذهبي", "family": "GOURMAND", "sub_en": "Tobacco", "sub_ar": "تبغ", "inspired_by": "Tom Ford Tobacco Vanille", "notes_en": "Tobacco leaf, vanilla, spice.", "notes_ar": "ورق تبغ وفانيليا وتوابل.", "fresh": 0, "warm": 5, "sweet": 5, "floral": 0, "smoky": 2, "soft": 2, "strength": 3, "morning": 1, "evening": 4, "night": 4, "in_stock": true, "gender": "u"}, {"id": "BI", "name_en": "Black Incense", "name_ar": "بخور أسود", "family": "SMOKY", "sub_en": "Incense", "sub_ar": "بخور", "inspired_by": "Nasomatto Black Afghano", "notes_en": "Smoky resin, incense, oud.", "notes_ar": "راتنج مدخّن وبخور وعود.", "fresh": 0, "warm": 3, "sweet": 0, "floral": 0, "smoky": 5, "soft": 0, "strength": 5, "morning": 0, "evening": 2, "night": 5, "in_stock": true, "gender": "u"}, {"id": "CB", "name_en": "Capri Breeze", "name_ar": "نسمة كابري", "family": "FRESH", "sub_en": "Citrus aquatic", "sub_ar": "حمضيات وبحر", "inspired_by": "Dolce & Gabbana Light Blue", "notes_en": "Sicilian lemon, green apple, cedar.", "notes_ar": "ليمون وتفاح أخضر وخشب أرز.", "fresh": 5, "warm": 0, "sweet": 2, "floral": 1, "smoky": 0, "soft": 2, "strength": 2, "morning": 5, "evening": 2, "night": 0, "in_stock": false, "gender": "f"}, {"id": "WB", "name_en": "White Bloom", "name_ar": "الوردة البيضا", "family": "FLORAL", "sub_en": "White floral", "sub_ar": "ورد أبيض", "inspired_by": "Gucci Bloom", "notes_en": "Jasmine, tuberose, rangoon creeper.", "notes_ar": "فل ومسك الروم وورد أبيض.", "fresh": 1, "warm": 1, "sweet": 2, "floral": 5, "smoky": 0, "soft": 4, "strength": 3, "morning": 4, "evening": 4, "night": 2, "in_stock": false, "gender": "f"}, {"id": "AB", "name_en": "Amber Blossom", "name_ar": "زهرة العنبر", "family": "AMBER", "sub_en": "Floral amber", "sub_ar": "عنبر وورد", "inspired_by": "YSL Libre", "notes_en": "Lavender, orange blossom, vanilla.", "notes_ar": "لافندر وزهر برتقال وفانيليا.", "fresh": 2, "warm": 3, "sweet": 3, "floral": 3, "smoky": 0, "soft": 3, "strength": 3, "morning": 2, "evening": 5, "night": 4, "in_stock": false, "gender": "f"}, {"id": "RC", "name_en": "Rouge Crystal", "name_ar": "روج كريستال", "family": "AMBER", "sub_en": "Amber woody", "sub_ar": "عنبر وخشب", "inspired_by": "Maison Francis Kurkdjian Baccarat Rouge 540", "notes_en": "Saffron, jasmine, amberwood.", "notes_ar": "زعفران وياسمين وخشب عنبري.", "fresh": 1, "warm": 4, "sweet": 4, "floral": 2, "smoky": 1, "soft": 2, "strength": 5, "morning": 1, "evening": 4, "night": 5, "in_stock": false, "gender": "u"}, {"id": "PP", "name_en": "Pink Praline", "name_ar": "برالين وردي", "family": "GOURMAND", "sub_en": "Sweet iris", "sub_ar": "حلو وبودرة", "inspired_by": "Lancôme La Vie Est Belle", "notes_en": "Iris, praline, vanilla.", "notes_ar": "سوسن وبرالين وفانيليا.", "fresh": 0, "warm": 3, "sweet": 5, "floral": 2, "smoky": 0, "soft": 3, "strength": 4, "morning": 1, "evening": 4, "night": 4, "in_stock": false, "gender": "f"}, {"id": "VP", "name_en": "Velvet Patchouli", "name_ar": "باتشولي مخملي", "family": "WOODY", "sub_en": "Chypre", "sub_ar": "شيبر", "inspired_by": "Chanel Coco Mademoiselle", "notes_en": "Orange, rose, patchouli.", "notes_ar": "برتقال وورد وباتشولي.", "fresh": 3, "warm": 2, "sweet": 2, "floral": 3, "smoky": 1, "soft": 3, "strength": 3, "morning": 4, "evening": 4, "night": 3, "in_stock": false, "gender": "f"}]};
 const ATTRS = ["fresh", "warm", "sweet", "floral", "smoky", "soft", "strength"];
 const MIN_FIT = { morning: 4, evening: 3, night: 4 };
 let CATALOG = [], FAMILIES = FALLBACK.families;
@@ -905,6 +915,7 @@ function parseCSV(txt){
 function clean(list){
   return list.map(x => { const o = { ...x }; for (const k of [...ATTRS, "morning", "evening", "night"]) o[k] = +o[k] || 0;
     o.in_stock = !["false", "no", "0", "out"].includes(String(x.in_stock ?? "true").trim().toLowerCase());
+    { const g = String(x.gender || (FALLBACK.scents.find(f => f.id === x.id) || {}).gender || "u").trim().toLowerCase(); o.gender = /^(f|w|female|woman|women|حريمي|ست)/.test(g) ? "f" : /^(m|male|man|men|رجالي|راجل)/.test(g) ? "m" : "u"; }
     return o; }).filter(x => x.id && x.name_en);
 }
 let CATALOG_FROM_SHEET = false;
@@ -915,7 +926,7 @@ async function loadCatalog(){
 }
 
 // ---- Questions. Personality ones carry a letter; every answer nudges a scent profile. ----
-const Q = [
+const Q_M = [
   { dim: "EI", en: "It's Friday night and your phone lights up with plans.", ar: "خميس بالليل، والموبايل مبيبطّلش رنّ عشان تنزل.", a: [
     { en: "I'm in. The more people, the better", ar: "نازل طبعاً، وكل ما نكتر كل ما تحلو", v: "E", w: { strength: 2, warm: 1 } },
     { en: "A small dinner, or a quiet night in", ar: "عشا هادي مع كام حد قريب، أو قعدة في البيت", v: "I", w: { soft: 2, fresh: 1 } } ] },
@@ -962,14 +973,14 @@ const Q = [
     { en: "Relaxed and effortless", ar: "كاجوال ومريّح", w: { fresh: 1, sweet: 1 } } ] }
 ];
 
-const DIMS = {
+const DIMS_M = {
   E: { en: "Outgoing", ar: "اجتماعي" }, I: { en: "Inward", ar: "هادي" },
   S: { en: "Grounded", ar: "واقعي" },  N: { en: "Imaginative", ar: "خيالي" },
   T: { en: "Logical", ar: "عقلاني" },   F: { en: "Warm-hearted", ar: "حسّاس" },
   J: { en: "Structured", ar: "منظّم" }, P: { en: "Spontaneous", ar: "عفوي" }
 };
 
-const TYPES = {
+const TYPES_M = {
   ISTJ: { en: "The Keeper", ar: "الملتزم", d_en: "Reliable and precise. Clean, classic scents that never shout.", d_ar: "دقيق وتقدر تتسند عليه. ريحة نضيفة وكلاسيك من غير أفورة." , share: 11.6, strengths_en: ["Reliable", "Precise", "Unshakeable"], strengths_ar: ["تعتمد عليه", "دقيق", "ثابت"], praise_en: "You're the person everything quietly depends on. You keep your word, notice what others miss and finish what others only start. People don't just like you, they trust you.", praise_ar: "إنت الشخص اللي الناس بتتسند عليه من غير ما تقول. كلمتك واحدة، وبتاخد بالك من تفاصيل غيرك بيفوّتها، ولما تبدأ حاجة بتخلّصها. الناس مش بس بتحبك، دي بتثق فيك." },
   ISFJ: { en: "The Guardian", ar: "الحنيّن", d_en: "Warm and devoted. Soft, comforting scents that feel like home.", d_ar: "حنيّن ووفي. ريحة ناعمة ومريحة زي حضن البيت." , share: 13.8, strengths_en: ["Loyal", "Caring", "Steady"], strengths_ar: ["وفي", "حنين", "ثابت"], praise_en: "You remember birthdays, small details and how people take their coffee. Your kindness is the quiet kind that changes days. Everyone needs someone like you, and the lucky ones have you.", praise_ar: "إنت اللي بتفتكر أعياد الميلاد والتفاصيل الصغيرة، وعارف كل واحد بيشرب قهوته إزاي. طيبتك هادية بس بتفرق مع الناس أوي. كلنا محتاجين حد زيك." },
   INFJ: { en: "The Visionary", ar: "الحكيم", d_en: "Deep and intuitive. Quiet, layered scents with a hidden story.", d_ar: "عميق وبتحس بالناس. ريحة هادية وكل ما تقرّب تكتشف فيها حاجة." , share: 1.5, strengths_en: ["Intuitive", "Deep", "Rare"], strengths_ar: ["فاهم الناس", "عميق", "نادر"], praise_en: "You read people before they speak and see where things are heading before anyone else. You're the rarest type there is: deep, private and quietly powerful. Few people ever really know you, and the ones who do never forget you.", praise_ar: "بتفهم الناس قبل ما يفتحوا بقهم، وبتحس الحاجة رايحة على فين قبل أي حد. شخصيتك من أندر الشخصيات: عميق وهادي وقوي من جوه. قليلين اللي يعرفوك بجد، بس اللي يعرفك مبينساكش." },
@@ -993,7 +1004,7 @@ const ATTR_TXT = {
   fresh: { en: "fresh and bright", ar: "فريش وفيها انتعاش" }, warm: { en: "warm", ar: "دافية" }, sweet: { en: "smooth and sweet", ar: "حلوة وناعمة" },
   floral: { en: "floral and seductive", ar: "فيها ورد وتشد" }, smoky: { en: "smoky and mysterious", ar: "غامضة وفيها بخور" }, soft: { en: "soft and refined", ar: "ناعمة وراقية" }, strength: { en: "bold and long-lasting", ar: "قوية وثابتة" }
 };
-const SLOTS = {
+const SLOTS_M = {
   morning: { en: "Morning", ar: "الصبح", when_en: "From your first coffee: 2 sprays on neck and wrists, 1 more after lunch.", when_ar: "الصبح مع القهوة: بختين على الرقبة والرسغ، وبخة كمان بعد الغدا.",
              fit_en: "is made for daylight, light enough for work and close company", fit_ar: "وتنفع للنهار والشغل" },
   evening: { en: "Evening", ar: "المسا", when_en: "As the day turns: 2–3 sprays before you head out.", when_ar: "قبل ما تنزل: ٢ لـ ٣ بخات.",
@@ -1001,6 +1012,28 @@ const SLOTS = {
   night:   { en: "Night", ar: "الليل", when_en: "After dark: 2 sprays, and let it speak for you.", when_ar: "بالليل: بختين وسيبها تشتغل.",
              fit_en: "comes alive after dark and stays with you", fit_ar: "وتنفع للسهر وتفضل معاك لآخر الليل" }
 };
+// ---- man / woman: feminine Arabic copies of the text above ----
+const AR_F = {"خميس بالليل، والموبايل مبيبطّلش رنّ عشان تنزل.": "خميس بالليل، والموبايل مبيبطّلش رنّ عشان تنزلي.", "نازل طبعاً، وكل ما نكتر كل ما تحلو": "نازلة طبعاً، وكل ما نكتر كل ما تحلو", "مسافر قريب… إيه أكتر حاجة مستنيها؟": "مسافرة قريب… إيه أكتر حاجة مستنياها؟", "إني أرجع حاسس إني اتغيرت": "إني أرجع حاسة إني اتغيرت", "صاحبك جايبلك فكرة مشروع وعايز رأيك بصراحة.": "صاحبتك جايبالك فكرة مشروع وعايزة رأيك بصراحة.", "أقوله على الأرقام اللي مش راكبة": "أقولها على الأرقام اللي مش راكبة", "أقوله إيه اللي عاجبني الأول، وبعدين اللي محتاج يتظبط": "أقولها إيه اللي عاجبني الأول، وبعدين اللي محتاج يتظبط", "عندك ديدلاين بعد عشر أيام، هتعمل إيه؟": "عندك ديدلاين بعد عشر أيام، هتعملي إيه؟", "دخلت مكان كله ناس متعرفهمش.": "دخلتي مكان كله ناس متعرفيهمش.", "في معرض فن، بتقف قدام إيه أطول وقت؟": "في معرض فن، بتقفي قدام إيه أطول وقت؟", "مكركبة، بس أنا عارف كل حاجة فين": "مكركبة، بس أنا عارفة كل حاجة فين", "في أنهي فصل بتحس إنك على طبيعتك؟": "في أنهي فصل بتحسي إنك على طبيعتك؟", "عايز ريحتك توصل للناس إزاي؟": "عايزة ريحتك توصل للناس إزاي؟", "اجتماعي": "اجتماعية", "هادي": "هادية", "واقعي": "واقعية", "خيالي": "خيالية", "عقلاني": "عقلانية", "حسّاس": "حسّاسة", "منظّم": "منظّمة", "عفوي": "عفوية", "الملتزم": "الملتزمة", "دقيق وتقدر تتسند عليه. ريحة نضيفة وكلاسيك من غير أفورة.": "دقيقة وتقدري تتسندي عليها. ريحة نضيفة وكلاسيك من غير أفورة.", "تعتمد عليه": "تعتمد عليها", "دقيق": "دقيقة", "ثابت": "ثابتة", "إنت الشخص اللي الناس بتتسند عليه من غير ما تقول. كلمتك واحدة، وبتاخد بالك من تفاصيل غيرك بيفوّتها، ولما تبدأ حاجة بتخلّصها. الناس مش بس بتحبك، دي بتثق فيك.": "إنتي الشخص اللي الناس بتتسند عليه من غير ما تقولي. كلمتك واحدة، وبتاخدي بالك من تفاصيل غيرك بيفوّتها، ولما تبدأي حاجة بتخلّصيها. الناس مش بس بتحبك، دي بتثق فيكي.", "الحنيّن": "الحنيّنة", "حنيّن ووفي. ريحة ناعمة ومريحة زي حضن البيت.": "حنيّنة ووفية. ريحة ناعمة ومريحة زي حضن البيت.", "وفي": "وفية", "حنين": "حنينة", "إنت اللي بتفتكر أعياد الميلاد والتفاصيل الصغيرة، وعارف كل واحد بيشرب قهوته إزاي. طيبتك هادية بس بتفرق مع الناس أوي. كلنا محتاجين حد زيك.": "إنتي اللي بتفتكري أعياد الميلاد والتفاصيل الصغيرة، وعارفة كل واحد بيشرب قهوته إزاي. طيبتك هادية بس بتفرق مع الناس أوي. كلنا محتاجين حد زيك.", "الحكيم": "الحكيمة", "عميق وبتحس بالناس. ريحة هادية وكل ما تقرّب تكتشف فيها حاجة.": "عميقة وبتحسي بالناس. ريحة هادية وكل ما تقرّبي تكتشفي فيها حاجة.", "فاهم الناس": "فاهمة الناس", "عميق": "عميقة", "نادر": "نادرة", "بتفهم الناس قبل ما يفتحوا بقهم، وبتحس الحاجة رايحة على فين قبل أي حد. شخصيتك من أندر الشخصيات: عميق وهادي وقوي من جوه. قليلين اللي يعرفوك بجد، بس اللي يعرفك مبينساكش.": "بتفهمي الناس قبل ما يفتحوا بقهم، وبتحسي الحاجة رايحة على فين قبل أي حد. شخصيتك من أندر الشخصيات: عميقة وهادية وقوية من جوه. قليلين اللي يعرفوكي بجد، بس اللي يعرفك مبينساكيش.", "مركّز ومستقل. ريحة شيك وقوية من غير دوشة.": "مركّزة ومستقلة. ريحة شيك وقوية من غير دوشة.", "صاحب رؤية": "صاحبة رؤية", "استراتيجي": "استراتيجية", "مستقل": "مستقلة", "بتفكر قبل الناس بخطوتين تلاتة، وغالباً بتطلع صح. مش بتجري ورا الموضة، إنت بتعرف هي رايحة فين. نادر ومركز وواثق في نفسك، والناس بترجعلك لما الموضوع يكون مهم بجد.": "بتفكري قبل الناس بخطوتين تلاتة، وغالباً بتطلعي صح. مش بتجري ورا الموضة، إنتي بتعرفي هي رايحة فين. نادرة ومركزة وواثقة في نفسك، والناس بترجعلك لما الموضوع يكون مهم بجد.", "العملي": "العملية", "هادي وعملي. ريحة فريش وبسيطة وفيها شخصية.": "هادية وعملية. ريحة فريش وبسيطة وفيها شخصية.", "شاطر": "شاطرة", "لما الكل يتوتر، إنت اللي بتحل المشكلة. هادي وشاطر وكوول، بتخلي الحاجات الصعبة تبان سهلة، ومش محتاج تعلي صوتك علشان الناس تحترمك.": "لما الكل يتوتر، إنتي اللي بتحلي المشكلة. هادية وشاطرة وكوول، بتخلي الحاجات الصعبة تبان سهلة، ومش محتاجة تعلي صوتك علشان الناس تحترمك.", "الفنان": "الفنانة", "رقيق وفنان. ريحة مختلفة وشبهك إنت بس.": "رقيقة وفنانة. ريحة مختلفة وشبهك إنتي بس.", "فنان": "فنانة", "رقيق": "رقيقة", "حقيقي": "حقيقية", "ذوقك باين في كل حاجة. بتاخد بالك من ألوان وتفاصيل غيرك مبيشوفهاش، وأي حاجة بتعملها عليها بصمتك. صعب حد يقلّدك، وده سرّك.": "ذوقك باين في كل حاجة. بتاخدي بالك من ألوان وتفاصيل غيرك مبيشوفهاش، وأي حاجة بتعمليها عليها بصمتك. صعب حد يقلّدك، وده سرّك.", "الحالم": "الحالمة", "حالم وقلبك أبيض. ريحة ناعمة بس فيها عمق.": "حالمة وقلبك أبيض. ريحة ناعمة بس فيها عمق.", "مثالي": "مثالية", "طيب": "طيبة", "بتشوف الدنيا زي ما المفروض تبقى، ومبتبطّلش تصدّق إنها ممكن تحلو. طيب وخيالك واسع وصادق مع نفسك، ووجودك بيخلّي اللي حواليك عايزين يبقوا أحسن.": "بتشوفي الدنيا زي ما المفروض تبقى، ومبتبطّليش تصدّقي إنها ممكن تحلو. طيبة وخيالك واسع وصادقة مع نفسك، ووجودك بيخلّي اللي حواليكي عايزين يبقوا أحسن.", "المفكّر": "المفكّرة", "فضولي ومختلف. ريحة مش متوقعة، لناس ذوقها عالي.": "فضولية ومختلفة. ريحة مش متوقعة، لناس ذوقها عالي.", "عبقري": "عبقرية", "فضولي": "فضولية", "مختلف": "مختلفة", "دماغك مبتهداش. بتسأل عن كل حاجة، وبتربط أفكار محدش يخطر على باله يربطها، وعارف أكتر بكتير من اللي بتقوله. وغالباً إنت أكتر حد الكلام معاه ممتع في القعدة.": "دماغك مبتهداش. بتسألي عن كل حاجة، وبتربطي أفكار محدش يخطر على باله يربطها، وعارفة أكتر بكتير من اللي بتقوليه. وغالباً إنتي أكتر حد الكلام معاه ممتع في القعدة.", "المغامر": "المغامرة", "جريء وطاقتك عالية. ريحة فريش وتشد.": "جريئة وطاقتك عالية. ريحة فريش وتشد.", "جريء": "جريئة", "جذاب": "جذابة", "سريع": "سريعة", "أول ما تدخل المكان الجو بيتغير. جريء وسريع ودمك خفيف، بتتحرك وغيرك لسه بيفكر، وفي الآخر دايماً بتظبطها.": "أول ما تدخلي المكان الجو بيتغير. جريئة وسريعة ودمك خفيف، بتتحركي وغيرك لسه بيفكر، وفي الآخر دايماً بتظبطيها.", "نجم القعدة": "نجمة القعدة", "مرح ودافي. ريحة حلوة بتخلّي الناس تسألك لابس إيه.": "مرحة ودافية. ريحة حلوة بتخلّي الناس تسألك لابسة إيه.", "مبهج": "مبهجة", "مرح": "مرحة", "كريم": "كريمة", "إنت السبب إن الخروجة طلعت حلوة. دافي وعفوي وحضورك مبيتنسيش، وبتخلّي اللي حواليك كلهم مبسوطين.": "إنتي السبب إن الخروجة طلعت حلوة. دافية وعفوية وحضورك مبيتنسيش، وبتخلّي اللي حواليكي كلهم مبسوطين.", "المتحمس": "المتحمسة", "متحمس وروحك حرة. ريحة مبهجة ومليانة حياة.": "متحمسة وروحك حرة. ريحة مبهجة ومليانة حياة.", "ملهم": "ملهمة", "حر": "حرة", "مبدع": "مبدعة", "بتقلب اليوم العادي مغامرة، واللي متعرفهمش بيبقوا صحابك في دقايق. حماسك بيعدّي على اللي حواليك، وأفكارك مبتخلصش. والناس بتفضل فاكرة إحساسها معاك حتى بعد ما تمشي.": "بتقلبي اليوم العادي مغامرة، واللي متعرفيهمش بيبقوا صحابك في دقايق. حماسك بيعدّي على اللي حواليكي، وأفكارك مبتخلصش. والناس بتفضل فاكرة إحساسها معاكي حتى بعد ما تمشي.", "المبتكر": "المبتكرة", "سريع وجريء. ريحة مش تقليدية وتفتح كلام.": "سريعة وجريئة. ريحة مش تقليدية وتفتح كلام.", "مبتكر": "مبتكرة", "إنت أذكى واحد في القعدة وأكتر واحد بيحلّيها. سريع وجريء وأفكارك مش تقليدية، ومبتمشيش على القواعد، وساعات إنت اللي بتحط قواعد جديدة.": "إنتي أذكى واحدة في القعدة وأكتر واحدة بتحلّيها. سريعة وجريئة وأفكارك مش تقليدية، ومبتمشيش على القواعد، وساعات إنتي اللي بتحطي قواعد جديدة.", "المنظّم": "المنظّمة", "منظم وحاسم. ريحة شيك وواثقة تكمّل معاك اليوم كله.": "منظمة وحاسمة. ريحة شيك وواثقة تكمّل معاكي اليوم كله.", "حاسم": "حاسمة", "منظم": "منظمة", "قوي": "قوية", "لما حاجة لازم تخلص، الكل بيبصّلك. حاسم ومنظم وتقدر تتسند عليه، وبتحوّل أي خطة لنتيجة. والناس بتمشي وراك من غير ما تطلب.": "لما حاجة لازم تخلص، الكل بيبصّلك. حاسمة ومنظمة وتقدري تتسندي عليها، وبتحوّلي أي خطة لنتيجة. والناس بتمشي وراكي من غير ما تطلبي.", "اجتماعي وكريم. ريحة دافية الناس بتفتكرك بيها.": "اجتماعية وكريمة. ريحة دافية الناس بتفتكرك بيها.", "دافي": "دافية", "محبوب": "محبوبة", "بتخلّي أي حد يحس إنه في بيته. كريم وبتفكر في غيرك والناس بتحبك بجد، وإنت قلب أي شلة تكون فيها.": "بتخلّي أي حد يحس إنه في بيته. كريمة وبتفكري في غيرك والناس بتحبك بجد، وإنتي قلب أي شلة تكوني فيها.", "المُلهِم": "المُلهِمة", "عندك كاريزما وبتهتم بالناس. ريحة غنية وأنيقة ودافية.": "عندك كاريزما وبتهتمي بالناس. ريحة غنية وأنيقة ودافية.", "الناس بتحب تبقى جنبك، وبتمشي من عندك أحسن ما جت. عندك كاريزما وبتهتم بالناس بجد، وبتعرف تقود بقلبك وتجيب نتيجة في نفس الوقت.": "الناس بتحب تبقى جنبك، وبتمشي من عندك أحسن ما جت. عندك كاريزما وبتهتمي بالناس بجد، وبتعرفي تقودي بقلبك وتجيبي نتيجة في نفس الوقت.", "صاحب القرار": "صاحبة القرار", "طموح وجريء. ريحة قوية وحضورها تقيل.": "طموحة وجريئة. ريحة قوية وحضورها تقيل.", "طموح": "طموحة", "قيادي": "قيادية", "إنت قائد بالفطرة. طموح وحاسم وحضورك قوي، بتحط الهدف وبتوصله. أقل من ٢ من كل ١٠٠ شخص عندهم شخصيتك، وده باين عليك.": "إنتي قائدة بالفطرة. طموحة وحاسمة وحضورك قوي، بتحطي الهدف وبتوصليله. أقل من ٢ من كل ١٠٠ شخص عندهم شخصيتك، وده باين عليكي.", "قبل ما تنزل: ٢ لـ ٣ بخات.": "قبل ما تنزلي: ٢ لـ ٣ بخات.", "وتنفع للسهر وتفضل معاك لآخر الليل": "وتنفع للسهر وتفضل معاكي لآخر الليل", "بالليل: بختين وسيبها تشتغل.": "بالليل: بختين وسيبيها تشتغل."};
+const T_AR_F = {"chooseSub": "١٢ سؤال، وتعرفي شخصيتك و٣ ريحات ليكي", "buildSub": "اختاري ٣ ريحات بنفسك · ٣ × ١٠ مل · ٢٩٩ جنيه", "styleLbl": "إنتي باختصار", "share": "خدي سكرين شوت للنتيجة ومنشنينا", "famWhy": "علشان إنتي", "trioLead": "اخترنالك ٣ ريحات من النوع اللي لايق عليكي، واحدة لكل وقت في يومك.", "tipsH": "عشان ريحتك تفضل معاكي طول اليوم", "tips": ["رُشي على أماكن النبض: الرقبة، ورا الودن، وجوه الرسغ.", "متفركيش إيديكي في بعض بعد الرش، سيبيها تنشف لوحدها.", "الريحة بتثبت أكتر على جلد مترطّب.", "خلّي الإزايز بعيد عن الشمس والحر."], "orderHint": "هتلاقي التلاتة متختارين ليكي في الصفحة الجاية.", "copy": "انسخي", "restart": "اعملي الاختبار تاني", "youChose": "اخترتي", "giftTitle": "عايزة تهادي حد؟", "giftSub": "لو عارفة نوع شخصيته (زي INFP) اختاريه، والبوكس علينا", "giftPick": "اختاري نوع الشخصية", "order": "اطلبي البوكس · ٣ × ١٠ مل · ٢٩٩ جنيه", "stick": "اطلبي البوكس · ٢٩٩ جنيه", "giftOrder": "اطلبيه هدية · ٣ × ١٠ مل · ٢٩٩ جنيه", "giftShare": "خدي سكرين شوت وابعتيها مع الهدية"};
+const femCopy = o => Array.isArray(o) ? o.map(femCopy) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, femCopy(v)])) : typeof o === "string" && AR_F[o] ? AR_F[o] : o;
+const Q_F = femCopy(Q_M), DIMS_F = femCopy(DIMS_M), TYPES_F = femCopy(TYPES_M), SLOTS_F = femCopy(SLOTS_M);
+let Q = Q_M, DIMS = DIMS_M, TYPES = TYPES_M, SLOTS = SLOTS_M;
+// who the text is about: the quiz taker, or the gift person on the gift path
+function applySex(){
+  const f = (gift || step === -2 ? gsex : sex) === "f";
+  Q = sex === "f" ? Q_F : Q_M; DIMS = f ? DIMS_F : DIMS_M; TYPES = f ? TYPES_F : TYPES_M; SLOTS = f ? SLOTS_F : SLOTS_M;
+}
+function TX(){
+  if (lang !== "ar") return T.en;
+  const t = sex === "f" ? { ...T.ar, ...T_AR_F } : { ...T.ar };
+  if (gsex) {   // the gift person: him or her
+    const h = gsex === "f";
+    t.giftYou = h ? "شخصيتها" : "شخصيته"; t.giftFam = h ? "نوع الريحة اللي يناسبها" : "نوع الريحة اللي يناسبه";
+  }
+  t.giftHint = (sex === "f" ? "مش متأكدة؟ " : "مش متأكد؟ ") + (gsex === "f" ? (sex === "f" ? "ابعتيلها الصفحة دي تعمل الاختبار في دقيقتين." : "ابعتلها الصفحة دي تعمل الاختبار في دقيقتين.")
+    : (sex === "f" ? "ابعتيله الصفحة دي يعمل الاختبار في دقيقتين." : "ابعتله الصفحة دي يعمل الاختبار في دقيقتين."));
+  return t;
+}
 const SLOT_ICON = { morning: "day", evening: "eve", night: "sig" };
 const ICONS = {
   day: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
@@ -1009,6 +1042,7 @@ const ICONS = {
 };
 
 
+const SEX_TXT = {"en": {"sexH": "I'm a", "m": "Man", "f": "Woman", "need": "Pick one so we can choose the right scents", "gsexH": "The gift is for a", "gm": "Man", "gf": "Woman"}, "ar": {"sexH": "إنت…", "m": "راجل", "f": "ست", "need": "اختار واحدة عشان نختارلك الريحة الصح", "gsexH": "الهدية لـ", "gm": "راجل", "gf": "ست"}};
 const T = {
   en: { eyebrow: "Discover yourself", title: "What do you smell like?", nameLbl: "", namePh: "Your first name (optional)",
     lead: "12 quick taps. Get your personality type and 3 scents picked for you: morning, evening and night.",
@@ -1034,13 +1068,15 @@ const T = {
     giftTitle: "عايز تهادي حد؟", giftSub: "لو عارف نوع شخصيته (زي INFP) اختاره، والبوكس علينا", giftH: "الهدية لمين؟", giftNameLbl: "اسم الشخص", giftNamePh: "اختياري", giftPick: "اختار نوع الشخصية", giftHint: "مش متأكد؟ ابعتله الصفحة دي يعمل الاختبار في دقيقتين.", giftFor: "هدية لـ", giftYou: "شخصيته", giftTrio: "البوكس المقترح", giftTrioLead: "٣ ريحات لايقة على الشخصية دي، واحدة لكل وقت في اليوم.", giftShare: "خد سكرين شوت وابعتها مع الهدية", giftOrder: "اطلبه هدية · ٣ × ١٠ مل · ٢٩٩ جنيه", giftFamWhy: "علشان الشخصية دي", giftStyle: "باختصار", giftFam: "نوع الريحة اللي يناسبه", stick: "اطلب البوكس · ٢٩٩ جنيه" }
 };
 
-let lang = "en", step = -1, answers = [], cname = "", gift = false, gname = "";
+let lang = "en", step = -1, answers = [], cname = "", gift = false, gname = "", sex = "", gsex = "";
+try { sex = localStorage.getItem("nf-sex") || ""; } catch (e) {}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const nm = sc => lang === "ar" ? (sc.name_ar || sc.name_en) : sc.name_en;
 const notes = sc => lang === "ar" ? (sc.notes_ar || sc.notes_en || "") : (sc.notes_en || "");
 const insp = sc => sc.inspired_by ? (lang === "ar" ? `مستوحى من “${sc.inspired_by}”` : `Inspired by “${sc.inspired_by}”`) : "";
 const famOf = id => FAMILIES.find(f => f.id === id);
 const famName = f => f ? (lang === "ar" ? f.name_ar : f.name_en) : "";
+const sexLbl = sc => ({ m: { en: "Men", ar: "رجالي" }, f: { en: "Women", ar: "حريمي" }, u: { en: "Unisex", ar: "للجنسين" } })[sc.gender || "u"][lang];
 const subName = sc => lang === "ar" ? (sc.sub_ar || sc.sub_en || "") : (sc.sub_en || "");
 
 function setLang(l){
@@ -1050,37 +1086,45 @@ function setLang(l){
 function el(html){ const app = document.getElementById("app"); app.innerHTML = html; document.body.classList.toggle("has-stick", !!app.querySelector("#stick")); const f = app.querySelector("h1,h2"); if (f) { f.setAttribute("tabindex","-1"); f.focus({ preventScroll: true }); } window.scrollTo(0,0); }
 
 function start(){
-  const t = T[lang];
+  const t = TX();
   el(`<div id="stage" aria-hidden="true"></div><div class="qpanel"><p class="eyebrow">${t.eyebrow}</p><h1>${t.title}</h1><p class="lead">${t.lead}</p>
   <label class="namefield">${t.nameLbl ? `<span>${t.nameLbl}</span>` : ""}<input id="cname" type="text" maxlength="24" autocomplete="given-name" placeholder="${t.namePh}" value="${esc(cname)}"></label>
+  <div class="sexpick" role="radiogroup" aria-label="${SEX_TXT[lang].sexH}"><span>${SEX_TXT[lang].sexH}</span>${["m", "f"].map(x => `<button type="button" role="radio" aria-checked="${sex === x}" class="pill${sex === x ? " on" : ""}" data-sex="${x}">${SEX_TXT[lang][x]}</button>`).join("")}</div>
+  <p class="sexneed" id="sexneed" hidden>${SEX_TXT[lang].need}</p>
   <div class="choices">
     <button class="card big" type="button" data-go="quiz"><strong>${t.chooseTitle}</strong><small>${t.chooseSub}</small></button>
     <button class="card mini" type="button" data-go="gift"><strong>${t.giftTitle}</strong><small>${t.giftSub}</small></button>
     <a class="card mini" href="${LINKS.bundle}" data-sc="build"><strong>${t.buildTitle}</strong><small>${t.buildSub}</small></a>
   </div></div>`);
-  const home = () => "welcome:" + cname; SCENE.show(true); SCENE.set(home());
+  const home = () => "welcome:" + cname + "|" + sex; SCENE.show(true); SCENE.set(home());
+  document.querySelectorAll("[data-sex]").forEach(b => b.onclick = () => { sex = b.dataset.sex; try { localStorage.setItem("nf-sex", sex); } catch (e) {} render(); });
+  const needSex = () => { if (sex) return false; const n = document.getElementById("sexneed"); n.hidden = false; n.scrollIntoView({ block: "center", behavior: "smooth" }); document.querySelector(".sexpick").classList.add("shake"); setTimeout(() => document.querySelector(".sexpick")?.classList.remove("shake"), 500); return true; };
   [["quiz", "welcome"], ["gift", "gift"]].forEach(([go, sc]) => { const b = document.querySelector(`[data-go="${go}"]`); b.onpointerenter = b.onfocus = () => SCENE.set(sc === "welcome" ? home() : sc); b.onpointerleave = () => SCENE.set(home()); });
   { const b = document.querySelector('[data-sc="build"]'); b.onpointerenter = b.onfocus = () => SCENE.set("build"); b.onpointerleave = () => SCENE.set(home()); }
   document.getElementById("cname").oninput = e => { cname = e.target.value.trim(); SCENE.set(home()); };
   document.getElementById("cname").onkeydown = e => { if (e.key === "Enter") document.querySelector('[data-go="quiz"]').click(); };
-  document.querySelector('[data-go="quiz"]').onclick = () => { gift = false; step = 0; answers = []; render(); };
+  document.querySelector('[data-go="quiz"]').onclick = () => { if (needSex()) return; gift = false; step = 0; answers = []; render(); };
   document.querySelector('[data-go="gift"]').onclick = () => { step = -2; render(); };
 }
 
 // Gift path: the buyer already knows the other person's four letters, so skip the questions.
 function giftPick(){
-  const t = T[lang];
+  const t = TX();
   el(`<div id="stage" aria-hidden="true"></div><div class="qpanel"><div class="qtop"><span></span><button class="back" type="button" id="back">${lang === "ar" ? "→" : "←"} ${t.back}</button></div>
   <h2>${t.giftH}</h2>
   <label class="namefield"><span>${t.giftNameLbl}</span><input id="gname" type="text" maxlength="24" placeholder="${t.giftNamePh}" value="${esc(gname)}"></label>
+  <div class="sexpick" role="radiogroup" aria-label="${SEX_TXT[lang].gsexH}"><span>${SEX_TXT[lang].gsexH}</span>${["m", "f"].map(x => `<button type="button" role="radio" aria-checked="${gsex === x}" class="pill${gsex === x ? " on" : ""}" data-gsex="${x}">${SEX_TXT[lang]["g" + x]}</button>`).join("")}</div>
+  <p class="sexneed" id="gsexneed" hidden>${SEX_TXT[lang].need}</p>
   <p class="eyebrow" style="margin-top:26px">${t.giftPick}</p>
   <div class="typegrid">${Object.keys(TYPES).map(c => `<button class="card" type="button" data-type="${c}"><b>${c}</b><small>${esc(TYPES[c][lang])}</small></button>`).join("")}</div>
   <p class="gifthint">${t.giftHint}</p></div>`);
   SCENE.show(true); SCENE.set("gift");
   document.getElementById("gname").oninput = e => { gname = e.target.value.trim(); };
+  document.querySelectorAll("[data-gsex]").forEach(b => b.onclick = () => { gsex = b.dataset.gsex; render(); });
   document.querySelectorAll("[data-type]").forEach(b => { b.onpointerenter = b.onfocus = () => SCENE.set("type:" + b.dataset.type + "|" + gname); });
   document.getElementById("back").onclick = () => { step = -1; render(); };
   document.querySelectorAll("[data-type]").forEach(b => b.onclick = () => {
+    if (!gsex) { const n = document.getElementById("gsexneed"); n.hidden = false; n.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
     const code = b.dataset.type; answers = [];
     Q.forEach((q, i) => { if (!q.dim) return; const L = q.dim.split("").find(x => code.includes(x)); const ai = q.a.findIndex(a => a.v === L); if (ai >= 0) answers[i] = ai; });
     gift = true; step = Q.length; render();
@@ -1088,7 +1132,7 @@ function giftPick(){
 }
 
 function question(){
-  const t = T[lang], q = Q[step];
+  const t = TX(), q = Q[step];
   el(`<div id="stage" aria-hidden="true"></div><div class="qpanel"><div class="qtop"><span>${t.q} ${lang === "ar" ? String(step + 1).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]) : step + 1} ${t.of} ${lang === "ar" ? "١٢" : Q.length}</span><button class="back" type="button" id="back">${lang === "ar" ? "→" : "←"} ${t.back}</button></div>
   <div class="bar" aria-hidden="true"><span style="width:${(step / Q.length) * 100}%"></span></div>
   <h2>${esc(q[lang])}</h2>
@@ -1114,6 +1158,9 @@ function score(){
   const code = pick("E","I","EI") + pick("S","N","SN") + pick("T","F","TF") + pick("J","P","JP");
   // Score every in-stock scent for every time slot, then assign greedily: best pair first, each scent once.
   let stock = CATALOG.filter(s => s.in_stock); if (stock.length < 3) stock = CATALOG.slice();   // stock not entered yet: recommend from the full range
+  const who = gift ? gsex : sex, okSex = sc => !who || !sc.gender || sc.gender === "u" || sc.gender === who;
+  // never mix men's and women's scents in a suggested box: only this person's scents + unisex
+  { const mine = stock.filter(okSex); if (mine.length >= 3) stock = mine; else if (who) { const all = CATALOG.filter(okSex); if (all.length >= 3) stock = all; } }
   const pn = Math.hypot(...ATTRS.map(a => prof[a])) || 1;
   // 1) personality + taste -> scent family (only families that have something in stock)
   const famScores = FAMILIES.filter(f => stock.some(s => s.family === f.id)).map(f => {
@@ -1132,6 +1179,8 @@ function score(){
   pairs.sort((p, q) => q.v - p.v);
   const used = new Set(), picks = {};
   for (const p of pairs) if (!picks[p.slot] && !used.has(p.s.id)) { picks[p.slot] = p.s; used.add(p.s.id); }
+  // a time of day with no strong match: take the closest of what's left (still the same men/women/unisex range)
+  for (const slot of ["morning", "evening", "night"]) if (!picks[slot]) { const c = stock.filter(x => !used.has(x.id)).sort((x, y) => y[slot] - x[slot])[0]; if (c) { picks[slot] = c; used.add(c.id); } }
   // perfumes to show under the family: in stock, same family, best fit first
   const fit = s => { const sn = Math.hypot(...ATTRS.map(a => s[a])) || 1; let c = 0; for (const a of ATTRS) c += prof[a] * s[a]; return c / (pn * sn); };
   const famList = fam ? stock.filter(s => s.family === fam.f.id).sort((a, b) => fit(b) - fit(a)) : [];
@@ -1145,11 +1194,11 @@ function reason(sc, slot, r){
   qs.forEach(q => r.quoted.add(q));
   const said = qs.slice(0, 2).map(qi => `“${esc(Q[qi].a[answers[qi]][lang])}”`).join(lang === "ar" ? " و" : " and ");
   const qual = top.map(a => ATTR_TXT[a][lang]).join(lang === "ar" ? " و" : " and ");
-  const t = T[lang], fit = SLOTS[slot]["fit_" + lang];
+  const t = TX(), fit = SLOTS[slot]["fit_" + lang];
   if (gift) return lang === "ar" ? `${esc(nm(sc))} ريحة ${qual || famName(famOf(sc.family))}، ${fit}.` : `${esc(nm(sc))} is ${qual || famName(famOf(sc.family)).toLowerCase()}, and it ${fit}.`;
   if (!top.length) return lang === "ar" ? `${esc(nm(sc))} ${fit.replace(/^و/, "")}.` : `${esc(nm(sc))} ${fit}.`;
   return lang === "ar"
-    ? `إجاباتك بتقول إنك بتحب الريحة ${qual}، و${esc(nm(sc))} بالظبط كده، ${fit}.`
+    ? `إجاباتك بتقول إنك ${sex === "f" ? "بتحبي" : "بتحب"} الريحة ${qual}، و${esc(nm(sc))} بالظبط كده، ${fit}.`
     : `${t.youChose} ${said}: the instinct of someone who knows exactly who they are. That calls for a scent that's ${qual}. ${esc(nm(sc))} is exactly that, and it ${fit}.`;
 }
 
@@ -1173,15 +1222,15 @@ function result(){
   const steps = [
     { sc: "ready:" + who, eb: G ? (ar ? "هدية" : "A gift") : (ar ? "اكتشف نفسك" : "Discover yourself"),
       h: G ? (gname ? (ar ? `نتيجة ${esc(gname)} جاهزة` : `${esc(gname)}'s result is ready`) : (ar ? "نتيجة الهدية جاهزة" : "Their result is ready")) : (cname ? (ar ? `${esc(cname)}، نتيجتك جاهزة` : `${esc(cname)}, your result is ready`) : (ar ? "نتيجتك جاهزة" : "Your result is ready")),
-      p: ar ? "هنكشفها واحدة واحدة. دوس عشان تكمّل." : "We'll reveal it one step at a time. Tap to continue." },
-    { sc: "type:" + r.code + "|" + (G ? gname : "@you"), eb: G ? (ar ? "نوع شخصيتهم" : "Their personality") : (ar ? "نوع شخصيتك" : "Your personality"),
+      p: ar ? (sex === "f" ? "هنكشفها واحدة واحدة. دوسي عشان تكمّلي." : "هنكشفها واحدة واحدة. دوس عشان تكمّل.") : "We'll reveal it one step at a time. Tap to continue." },
+    { sc: "type:" + r.code + "|" + (G ? gname : "@you"), eb: G ? (ar ? (gsex === "f" ? "نوع شخصيتها" : gsex === "m" ? "نوع شخصيته" : "نوع شخصيتهم") : "Their personality") : (ar ? "نوع شخصيتك" : "Your personality"),
       h: esc(ty[lang]), p: `<span class="wcode" dir="ltr">${r.code.split("").map(L => `<b>${L}</b>`).join("")}</span>` },
     { sc: "rare", eb: ar ? "مش أي حد" : "Not everyone", h: rarity(ty, r.code) || esc(ty["d_" + lang] || ""), small: true },
-    r.fam && { sc: "family:" + r.fam.f.id, eb: G ? (ar ? "عيلة الريحة اللي تناسبهم" : "Their scent family") : (ar ? "عيلة الريحة اللي تناسبك" : "Your scent family"),
+    r.fam && { sc: "family:" + r.fam.f.id, eb: G ? (ar ? (gsex === "f" ? "عيلة الريحة اللي تناسبها" : gsex === "m" ? "عيلة الريحة اللي تناسبه" : "عيلة الريحة اللي تناسبهم") : "Their scent family") : (ar ? "عيلة الريحة اللي تناسبك" : "Your scent family"),
       h: esc(famName(r.fam.f)), p: esc(ar ? r.fam.f.desc_ar : r.fam.f.desc_en) },
     ...slots.map(s => ({ sc: "reveal:" + r.picks[s].id + "|" + s, eb: `${esc(SLOTS[s][lang])} · ${ar ? "ريحة" : "scent"} ${slots.indexOf(s) + 1}/${slots.length}`,
       h: esc(nm(r.picks[s])), p: esc(insp(r.picks[s])) })),
-    { sc: "result:" + r.code + "|" + ids, eb: G ? (ar ? "البوكس بتاعهم" : "Their box") : (ar ? "البوكس بتاعك" : "Your box"),
+    { sc: "result:" + r.code + "|" + ids, eb: G ? (ar ? (gsex === "f" ? "البوكس بتاعها" : gsex === "m" ? "البوكس بتاعه" : "البوكس بتاعهم") : "Their box") : (ar ? "البوكس بتاعك" : "Your box"),
       h: slots.map(s => esc(nm(r.picks[s]))).join(" · "), small: true, last: true },
   ].filter(Boolean);
   let i = 0;
@@ -1193,7 +1242,7 @@ function result(){
       <div class="qtop"><span></span><button class="back" type="button" id="wskip">${ar ? "تخطّي ←" : "Skip →"}</button></div>
       <p class="eyebrow">${st.eb}</p><h1 class="${st.small ? "wsmall" : "wbig"}">${st.h}</h1>${st.p ? `<p class="lead">${st.p}</p>` : ""}
       <div class="wnav">${i > 0 ? `<button class="back" type="button" id="wprev">${ar ? "→ رجوع" : "← Back"}</button>` : "<span></span>"}
-        ${st.last ? `<button class="btn primary" type="button" id="wfull">${G ? (ar ? "شوف النتيجة كاملة" : "See the full result") : (ar ? "شوف نتيجتك كاملة" : "See my full result")}</button>`
+        ${st.last ? `<button class="btn primary" type="button" id="wfull">${G ? (ar ? (sex === "f" ? "شوفي النتيجة كاملة" : "شوف النتيجة كاملة") : "See the full result") : (ar ? (sex === "f" ? "شوفي نتيجتك كاملة" : "شوف نتيجتك كاملة") : "See my full result")}</button>`
                   : `<button class="btn primary" type="button" id="wnext">${ar ? "التالي" : "Next"}</button>`}</div></div>`);
     SCENE.show(true); SCENE.set(st.sc);
     const next = () => { if (i < steps.length - 1) { i++; show(); } else finish(); };
@@ -1208,14 +1257,14 @@ function result(){
 }
 
 function resultFull(){
-  const t = T[lang], r = score(), ty = TYPES[r.code]; r.quoted = new Set();
+  const t = TX(), r = score(), ty = TYPES[r.code]; r.quoted = new Set();
   const typeWhy = r.code.split("").map(L => {
     const qi = Q.findIndex((q, i) => q.a[answers[i]] && q.a[answers[i]].v === L);
     return `<li><b>${L} · ${esc(DIMS[L][lang])}</b>${qi >= 0 ? ` – “${esc(Q[qi].a[answers[qi]][lang])}”` : ""}</li>`; }).join("");
   const slots = ["morning", "evening", "night"].filter(s => r.picks[s]);
   const card = s => { const sc = r.picks[s], so = SLOTS[s];
     return `<div class="slot"><div class="ic" aria-hidden="true">${ICONS[SLOT_ICON[s]]}</div><div>
-      <div class="role">${so[lang]} · ${esc(famName(famOf(sc.family)))}</div><div class="name">${esc(nm(sc))}</div><p class="insp">${esc(insp(sc))}</p><p>${esc(notes(sc))}</p>
+      <div class="role">${so[lang]} · ${esc(famName(famOf(sc.family)))} · ${sexLbl(sc)}</div><div class="name">${esc(nm(sc))}</div><p class="insp">${esc(insp(sc))}</p><p>${esc(notes(sc))}</p>
       <p class="whyp"><b>${t.why}:</b> ${reason(sc, s, r)}</p>
       <div class="when">${esc(so["when_" + lang])}</div></div></div>`; };
   const trioName = slots.map(s => r.picks[s].name_en).join(" + ");
@@ -1239,7 +1288,7 @@ function resultFull(){
     <p>${esc(lang === "ar" ? r.fam.f.desc_ar : r.fam.f.desc_en)}</p>
     ${r.fam.letters.length ? `<p class="whyp"><b>${gift ? t.giftFamWhy : t.famWhy}:</b> ${r.fam.letters.map(L => `${L} · ${esc(DIMS[L][lang])}`).join(lang === "ar" ? "، " : ", ")}.</p>` : ""}
     <h3>${t.inFamily}</h3>
-    <ul class="plist">${r.famList.map(sc => `<li><b>${esc(nm(sc))}</b><span>${esc(subName(sc))} · ${esc(insp(sc))}</span></li>`).join("")}</ul>
+    <ul class="plist">${r.famList.map(sc => `<li><b>${esc(nm(sc))}</b><span>${esc(subName(sc))} · ${sexLbl(sc)} · ${esc(insp(sc))}</span></li>`).join("")}</ul>
   </div>` : ""}
   <div class="tips"><h3>${t.tipsH}</h3><ul>${t.tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
   <div class="order">
@@ -1257,7 +1306,7 @@ const SCENE = { set: k => window.SCENE && window.SCENE.set(k), show: v => window
 const SC = [["nightout","cozy"],["streets","horizon"],["numbers","heart"],["plan","pressure"],["crowd","pair"],["frame","blob"],["network","ripple"],["grid","chaos"],
   ["sea","linen","jasmine","vanilla","souk"],["summer","spring","autumn","winter"],["aura","trail","rings"],["minimal","frame","burst","relaxed"]];
 
-function render(){ clearTimeout(wrapT); if (step === -2) giftPick(); else if (step < 0) start(); else if (step < Q.length) question(); else result(); }
+function render(){ clearTimeout(wrapT); applySex(); if (step === -2) giftPick(); else if (step < 0) start(); else if (step < Q.length) question(); else result(); }
 document.getElementById("lang").onclick = () => setLang(lang === "en" ? "ar" : "en");
 // Ad links: ...#quiz (or #quiz-ar) jumps straight to question 1; ?lang=ar forces Arabic.
 const qs = new URLSearchParams(location.search), h = location.hash;
