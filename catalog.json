@@ -206,7 +206,7 @@
    "evening": 3,
    "night": 5,
    "in_stock": true,
-   "gender": "u"
+   "gender": "m"
   },
   {
    "id": "GT",
@@ -229,7 +229,7 @@
    "evening": 4,
    "night": 4,
    "in_stock": true,
-   "gender": "u"
+   "gender": "m"
   },
   {
    "id": "BI",
@@ -252,7 +252,7 @@
    "evening": 2,
    "night": 5,
    "in_stock": true,
-   "gender": "u"
+   "gender": "m"
   },
   {
    "id": "CB",

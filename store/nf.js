@@ -61,7 +61,7 @@
     if (pd && !document.querySelector('.nf-pd-petals')) { const s = svg('nf-petals nf-pd-petals'); pd.parentNode.insertBefore(s, pd); live.push(NafhaaPetals(s, { n: 3, seed: 9, w: 120, h: 56, dark: dark() })); }
   }
   // men's / women's / unisex tag on every scent option (display only: the option's own text is unchanged)
-  const SEX = { 'Desert Wind': 'm', 'Velvet Iris': 'm', 'Amber Leather': 'm', 'Midnight Orchid': 'u', 'Golden Tobacco': 'u', 'Black Incense': 'u',
+  const SEX = { 'Desert Wind': 'm', 'Velvet Iris': 'm', 'Amber Leather': 'm', 'Midnight Orchid': 'm', 'Golden Tobacco': 'm', 'Black Incense': 'm',
     'Capri Breeze': 'f', 'White Bloom': 'f', 'Amber Blossom': 'f', 'Rouge Crystal': 'u', 'Pink Praline': 'f', 'Velvet Patchouli': 'f' };
   const TAG = { m: 'Men · رجالي', f: 'Women · حريمي', u: 'Unisex · للجنسين' };
   function sexTags() {
