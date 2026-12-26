@@ -62,7 +62,7 @@
   }
   // men's / women's / unisex tag on every scent option (display only: the option's own text is unchanged)
   const SEX = { 'Desert Wind': 'm', 'Velvet Iris': 'm', 'Amber Leather': 'm', 'Midnight Orchid': 'm', 'Golden Tobacco': 'm', 'Black Incense': 'm',
-    'Capri Breeze': 'f', 'White Bloom': 'f', 'Amber Blossom': 'f', 'Rouge Crystal': 'u', 'Pink Praline': 'f', 'Velvet Patchouli': 'f' };
+    'Capri Breeze': 'f', 'White Bloom': 'f', 'Amber Blossom': 'f', 'Tonka Noir': 'f', 'Pink Praline': 'f', 'Velvet Patchouli': 'f' };
   const TAG = { m: 'Men · رجالي', f: 'Women · حريمي', u: 'Unisex · للجنسين' };
   function sexTags() {
     document.querySelectorAll('p, span, h2, h3, li, label').forEach((e) => {

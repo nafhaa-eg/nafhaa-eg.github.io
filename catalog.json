@@ -1,5 +1,5 @@
 {
- "_help": "Nafha scent list. Each scent belongs to one family (FRESH, FLORAL, AMBER, WOODY, GOURMAND, SMOKY) and a sub-family. Set in_stock to false to hide it. Scores 0-5: fresh/warm/sweet/floral/smoky/soft/strength describe the scent; morning/evening/night say how well it suits each time (4+ for morning or night, 3+ for evening). inspired_by is shown in quotes. gender: m (men), f (women) or u (unisex); the quiz shows unisex scents to everyone.",
+ "_help": "Nafha scent list. Each scent belongs to one family (FRESH, FLORAL, AMBER, WOODY, GOURMAND, SMOKY) and a sub-family. Set in_stock to false to hide it. Scores 0-5: fresh/warm/sweet/floral/smoky/soft/strength describe the scent; morning/evening/night say how well it suits each time (4+ for morning or night, 3+ for evening). inspired_by is shown in quotes. gender: m (men), f (women) or u (unisex). A suggested box only uses one side plus unisex.",
  "families": [
   {
    "id": "FRESH",
@@ -274,7 +274,7 @@
    "morning": 5,
    "evening": 2,
    "night": 0,
-   "in_stock": false,
+   "in_stock": true,
    "gender": "f"
   },
   {
@@ -297,7 +297,7 @@
    "morning": 4,
    "evening": 4,
    "night": 2,
-   "in_stock": false,
+   "in_stock": true,
    "gender": "f"
   },
   {
@@ -305,8 +305,8 @@
    "name_en": "Amber Blossom",
    "name_ar": "زهرة العنبر",
    "family": "AMBER",
-   "sub_en": "Floral amber",
-   "sub_ar": "عنبر وورد",
+   "sub_en": "Lavender amber",
+   "sub_ar": "لافندر وعنبر",
    "inspired_by": "YSL Libre",
    "notes_en": "Lavender, orange blossom, vanilla.",
    "notes_ar": "لافندر وزهر برتقال وفانيليا.",
@@ -320,31 +320,31 @@
    "morning": 2,
    "evening": 5,
    "night": 4,
-   "in_stock": false,
+   "in_stock": true,
    "gender": "f"
   },
   {
-   "id": "RC",
-   "name_en": "Rouge Crystal",
-   "name_ar": "روج كريستال",
+   "id": "TN",
+   "name_en": "Tonka Noir",
+   "name_ar": "تونكا نوار",
    "family": "AMBER",
-   "sub_en": "Amber woody",
-   "sub_ar": "عنبر وخشب",
-   "inspired_by": "Maison Francis Kurkdjian Baccarat Rouge 540",
-   "notes_en": "Saffron, jasmine, amberwood.",
-   "notes_ar": "زعفران وياسمين وخشب عنبري.",
-   "fresh": 1,
+   "sub_en": "Floral gourmand",
+   "sub_ar": "ورد وحلو",
+   "inspired_by": "Carolina Herrera Good Girl",
+   "notes_en": "Tuberose, cocoa, tonka bean.",
+   "notes_ar": "مسك الروم وكاكاو وتونكا.",
+   "fresh": 0,
    "warm": 4,
    "sweet": 4,
-   "floral": 2,
+   "floral": 4,
    "smoky": 1,
    "soft": 2,
    "strength": 5,
-   "morning": 1,
+   "morning": 0,
    "evening": 4,
    "night": 5,
-   "in_stock": false,
-   "gender": "u"
+   "in_stock": true,
+   "gender": "f"
   },
   {
    "id": "PP",
@@ -366,7 +366,7 @@
    "morning": 1,
    "evening": 4,
    "night": 4,
-   "in_stock": false,
+   "in_stock": true,
    "gender": "f"
   },
   {
@@ -389,7 +389,7 @@
    "morning": 4,
    "evening": 4,
    "night": 3,
-   "in_stock": false,
+   "in_stock": true,
    "gender": "f"
   }
  ]
