@@ -3,15 +3,15 @@
    drifting petal accents (titles, footer, product page) and the brand dark mode stylesheet. */
 (function () {
   if (window.__nfStore) return; window.__nfStore = 1;
-  const BASE = 'https://nafhaa-eg.github.io/store/', V = '10.' + Math.floor(Date.now() / 36e5);   // hourly cache-bust for css + drift
+  const BASE = 'https://nafhaa-eg.github.io/store/', V = '11.' + Math.floor(Date.now() / 36e5);   // hourly cache-bust for css + drift
   const ord = document.createElement('style'); ord.textContent = '@layer nfz;'; document.head.prepend(ord);
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'nf.css?v=' + V; document.head.appendChild(css);
   const fonts = document.createElement('link'); fonts.rel = 'stylesheet'; fonts.href = 'https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Noto+Nastaliq+Urdu:wght@500;600&family=Inter:wght@400;500&display=swap'; document.head.appendChild(fonts);
   const html = document.documentElement, dark = () => html.classList.contains('dk'), ar = () => !html.classList.contains('ab-lang-en');
   const live = [];                                   // animations to re-theme when dark mode flips
   const T = {
-    ar: { eye: 'نفحة', h: 'لكل شخصية ريحة… وإحنا هنلاقي اللي تناسبك.', p: 'جاوب على ١٢ سؤال سريع وخد ريحة للصبح وللمسا وللسهرة.', b: 'ابدأ الاختبار ←' },
-    en: { eye: 'NAFHAA', h: 'Your personality has a scent. We\'ll find yours.', p: 'Answer 12 quick questions and get a morning, evening and night scent.', b: 'Take the quiz →' },
+    ar: { eye: 'نفحة', h: 'لكل شخصية ريحة… وإحنا هنلاقي اللي تناسبك.', p: 'أول دفعة جاية قريب. احجز البوكس بتاعك ونبلغك قبل أي حد.', b: 'احجز البوكس بتاعك ←' },
+    en: { eye: 'NAFHAA', h: 'Your personality has a scent. We\'ll find yours.', p: 'First batch coming soon. Reserve your box and hear from us first.', b: 'Reserve your box →' },
   };
   const NS = 'http://www.w3.org/2000/svg', svg = (cls) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', cls); return s; };
   function ready(cb) { if (window.NafhaaDrift) return cb(); const s = document.createElement('script'); s.src = BASE + 'drift.js?v=' + V; s.onload = cb; document.head.appendChild(s); }
@@ -28,8 +28,8 @@
         <p class="nf-eye">NAFHAA <span>·</span> <span dir="rtl" lang="ar">نفحة</span></p>
         <h1>Your personality has a scent.<br>We'll find yours.</h1>
         <p class="nf-nast" dir="rtl" lang="ar">لكل شخصية ريحة… وإحنا هنلاقي اللي تناسبك.</p>
-        <p class="nf-line">Take the 2-minute quiz · a morning, evening and night scent, made for you</p>
-        <a class="nf-pill" href="https://nafhaa-eg.github.io/">Find your scent <span aria-hidden="true">→</span></a>
+        <p class="nf-line">First batch coming soon · reserve your box and hear from us first <span dir="rtl" lang="ar">· أول دفعة جاية قريب</span></p>
+        <a class="nf-pill" href="https://nafhaa-eg.github.io/reserve.html?utm_source=store">Reserve your box <span aria-hidden="true">→</span></a>
       </div></section>`;
     const sec = wrap.firstChild, s = svg('nf-hero-svg'); s.setAttribute('aria-hidden', 'true'); sec.appendChild(s);
     host.parentNode.insertBefore(wrap, host);
