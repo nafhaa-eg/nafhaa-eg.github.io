@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>احجز البوكس بتاعك · Reserve your box · NAFHAA | نفحة</title>
+<meta name="description" content="Your personality has a scent. We'll find yours. The first batch is coming soon: reserve your box and we'll message you on launch day. · لكل شخصية ريحة… وإحنا هنلاقي اللي تناسبك.">
+<meta property="og:title" content="احجز البوكس بتاعك · Reserve your NAFHAA box">
+<meta property="og:description" content="أول دفعة جاية قريب. سيب اسمك ورقمك وهنبلغك أول ما البوكس ينزل.">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Noto+Nastaliq+Urdu:wght@600&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#17130F;--ink2:#221C16;--gold:#C9A050;--gold2:#E2C27F;--sand:#F4EDE3;--muted:#B5AA9C;--line:#3A3027}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--sand);font-family:Inter,"IBM Plex Sans Arabic",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;padding:18px 20px 40px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--gold);text-decoration:none}
+.brand svg{width:34px;height:34px}.brand b{font-family:"Tenor Sans",serif;font-weight:400;letter-spacing:4px;font-size:15px}.brand i{font-family:"Noto Nastaliq Urdu",serif;font-style:normal;font-size:15px}
+.lang{background:none;border:1px solid var(--line);color:var(--sand);border-radius:20px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+.lang:hover{border-color:var(--gold)}
+.eyebrow{color:var(--gold);font-size:12px;letter-spacing:3px;text-transform:uppercase;margin:0 0 12px}
+h1{font-family:"Tenor Sans","IBM Plex Sans Arabic",serif;font-weight:400;font-size:32px;line-height:1.25;margin:0 0 12px}
+[dir=rtl] h1{font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:600}
+.lead{color:var(--muted);font-size:16px;line-height:1.6;margin:0 0 24px}
+label.f{display:block;margin-bottom:16px}label.f span{display:block;font-size:14px;opacity:.85;margin-bottom:6px}
+input,select{width:100%;padding:14px 16px;font:inherit;font-size:16px;color:var(--sand);background:var(--ink2);border:1px solid var(--line);border-radius:12px;outline:none}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+input[dir=ltr]{text-align:left}
+.opts{display:flex;gap:10px;margin-bottom:16px}.opts label{flex:1}
+.opts input{position:absolute;opacity:0;width:1px;height:1px}
+.opts b{display:block;text-align:center;padding:13px 10px;border:1px solid var(--line);border-radius:12px;background:var(--ink2);font-weight:500;cursor:pointer}
+.opts input:checked+b{border-color:var(--gold);color:var(--gold2);background:#2A2219}
+.opts input:focus-visible+b{outline:2px solid var(--gold2);outline-offset:2px}
+.q{font-size:14px;opacity:.85;margin:0 0 6px}
+.btn{display:block;width:100%;margin-top:8px;padding:16px;border:0;border-radius:14px;background:var(--gold);color:var(--ink);font:inherit;font-size:17px;font-weight:600;cursor:pointer;text-align:center;text-decoration:none}
+.btn[disabled]{opacity:.6;cursor:wait}
+.btn.ghost{background:none;border:1px solid var(--gold);color:var(--gold2);margin-top:14px}
+.note{color:var(--muted);font-size:13px;line-height:1.6;margin-top:14px}
+.err{color:#F0A38B;font-size:14px;min-height:20px;margin-top:10px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done{text-align:center;padding-top:30px}.done .seal{width:72px;height:72px;color:var(--gold);margin:0 auto 18px}
+footer{margin-top:auto;padding-top:34px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./" aria-label="NAFHAA quiz">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3 L90.7 26.5 L90.7 73.5 L50 97 L9.3 73.5 L9.3 26.5 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M50 16 L79.44 67 L20.56 67 Z" fill="none" stroke="currentColor"/><path d="M79.44 33 L50 84 L20.56 33 Z" fill="none" stroke="currentColor"/><path d="M50 41.4 C52.74 45.94 57.2 50.04 57.2 54 A7.2 7.2 0 0 1 42.8 54 C42.8 50.04 47.26 45.94 50 41.4 Z" fill="currentColor"/></svg>
+      <span><b>NAFHAA</b> <i>نفحة</i></span>
+    </a>
+    <button class="lang" id="lang" type="button">English</button>
+  </header>
+  <main id="app" aria-live="polite"></main>
+  <footer id="foot"></footer>
+</div>
+<script>
+const EXEC = "https://script.google.com/macros/s/AKfycbxf6WTsg0-feYMjeIARWl6_lrbY4vr7I6iPBCItaECKo_Pxg0ruJxVpzhKI7uyEqALf0w/exec";
+const GOVS = [["Cairo","القاهرة"],["Giza","الجيزة"],["Alexandria","الإسكندرية"],["Qalyubia","القليوبية"],["Sharqia","الشرقية"],["Dakahlia","الدقهلية"],["Gharbia","الغربية"],["Monufia","المنوفية"],["Beheira","البحيرة"],["Kafr El Sheikh","كفر الشيخ"],["Damietta","دمياط"],["Port Said","بورسعيد"],["Ismailia","الإسماعيلية"],["Suez","السويس"],["Faiyum","الفيوم"],["Beni Suef","بني سويف"],["Minya","المنيا"],["Asyut","أسيوط"],["Sohag","سوهاج"],["Qena","قنا"],["Luxor","الأقصر"],["Aswan","أسوان"],["Red Sea","البحر الأحمر"],["Matrouh","مطروح"],["New Valley","الوادي الجديد"],["North Sinai","شمال سيناء"],["South Sinai","جنوب سيناء"]];
+const T = {
+  ar: { dir:'rtl', other:'English', eyebrow:'أول دفعة جاية قريب', h1:'احجز البوكس بتاعك', lead:'سيب اسمك ورقم الواتساب، وأول ما البوكس ينزل هنبلغك قبل أي حد.',
+    name:'الاسم', phone:'رقم الواتساب', gov:'المحافظة', pick:'اختار', forq:'البوكس ليك ولا هدية؟', me:'ليا', gift:'هدية', sexq:'رجالي ولا حريمي؟', m:'رجالي', f:'حريمي',
+    scents:'عملت الاختبار؟ اكتب الروايح اللي طلعتلك (مش لازم)', scentsPh:'مثلاً: Desert Wind، Black Incense…', go:'احجز مكانك', sending:'لحظة…',
+    note:'رقمك هنستخدمه بس عشان نبلغك بالدفعة الجاية. مفيش دفع دلوقتي.', badName:'اكتب اسمك.', badPhone:'اكتب رقم موبايل مصري صح (01xxxxxxxxx).', badGov:'اختار المحافظة.', fail:'حصلت مشكلة، جرّب تاني كمان شوية.',
+    doneH:n=>`تمام يا ${n} ✨`, doneP:'اتسجلت في القايمة. أول ما البوكس ينزل هنبعتلك على واتساب.', quiz:'مش عارف روايحك؟ اعمل الاختبار', foot:'نفحة · لكل شخصية ريحة… وإحنا هنلاقي اللي تناسبك.' },
+  en: { dir:'ltr', other:'العربية', eyebrow:'First batch coming soon', h1:'Reserve your box', lead:'Leave your name and WhatsApp number. The moment the boxes are ready, you hear from us first.',
+    name:'Name', phone:'WhatsApp number', gov:'Governorate', pick:'Choose', forq:'Is the box for you or a gift?', me:'For me', gift:'A gift', sexq:"Men's or women's?", m:"Men's", f:"Women's",
+    scents:'Took the quiz? Your 3 scents (optional)', scentsPh:'e.g. Desert Wind, Black Incense…', go:'Reserve my box', sending:'One moment…',
+    note:"We'll only use your number to tell you about the next batch. Nothing to pay now.", badName:'Please write your name.', badPhone:'Please enter a valid Egyptian mobile number (01xxxxxxxxx).', badGov:'Please choose your governorate.', fail:'Something went wrong. Please try again in a bit.',
+    doneH:n=>`You're on the list, ${n} ✨`, doneP:"The moment the boxes are ready, we'll message you on WhatsApp.", quiz:"Don't know your scents? Take the quiz", foot:"NAFHAA · Your personality has a scent. We'll find yours." }
+};
+let L = 'ar', state = { name:'', phone:'', gov:'', for:'me', sex:'', scents:'' }, done = null;
+try { if (localStorage.getItem('nf-sex')) state.sex = localStorage.getItem('nf-sex') === 'f' ? 'f' : 'm'; } catch (e) {}
+const qs = new URLSearchParams(location.search); if (qs.get('lang') === 'en') L = 'en'; if (qs.get('scents')) state.scents = qs.get('scents').slice(0, 120);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+function render() {
+  const t = T[L]; document.documentElement.lang = L; document.documentElement.dir = t.dir;
+  document.getElementById('lang').textContent = t.other; document.getElementById('foot').textContent = t.foot;
+  const app = document.getElementById('app');
+  if (done) { app.innerHTML = `<div class="done"><svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3 L90.7 26.5 L90.7 73.5 L50 97 L9.3 73.5 L9.3 26.5 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M32 51 L45 64 L69 38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>${esc(t.doneH(done))}</h1><p class="lead">${t.doneP}</p><a class="btn ghost" href="./">${t.quiz}</a></div>`; return; }
+  const opt = (n, v, lbl) => `<label><input type="radio" name="${n}" value="${v}" ${state[n] === v ? 'checked' : ''}><b>${lbl}</b></label>`;
+  app.innerHTML = `<p class="eyebrow">${t.eyebrow}</p><h1>${t.h1}</h1><p class="lead">${t.lead}</p>
+  <form id="f" novalidate>
+    <label class="f"><span>${t.name}</span><input name="name" autocomplete="given-name" maxlength="60" value="${esc(state.name)}"></label>
+    <label class="f"><span>${t.phone}</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" maxlength="16" value="${esc(state.phone)}"></label>
+    <label class="f"><span>${t.gov}</span><select name="gov"><option value="">${t.pick}</option>${GOVS.map(g => `<option value="${g[0]}" ${state.gov === g[0] ? 'selected' : ''}>${L === 'ar' ? g[1] : g[0]}</option>`).join('')}</select></label>
+    <p class="q">${t.forq}</p><div class="opts">${opt('for', 'me', t.me)}${opt('for', 'gift', t.gift)}</div>
+    <p class="q">${t.sexq}</p><div class="opts">${opt('sex', 'm', t.m)}${opt('sex', 'f', t.f)}</div>
+    <label class="f"><span>${t.scents}</span><input name="scents" maxlength="120" placeholder="${t.scentsPh}" value="${esc(state.scents)}"></label>
+    <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <button class="btn" type="submit">${t.go}</button>
+    <div class="err" id="err" role="alert"></div>
+    <p class="note">${t.note}</p>
+  </form>`;
+  const f = document.getElementById('f');
+  f.addEventListener('input', () => { const d = new FormData(f); ['name', 'phone', 'gov', 'for', 'sex', 'scents'].forEach(k => { if (d.get(k) !== null) state[k] = String(d.get(k)); }); });
+  f.addEventListener('submit', submit);
+}
+async function submit(e) {
+  e.preventDefault();
+  const t = T[L], f = e.target, d = new FormData(f), err = document.getElementById('err');
+  const name = String(d.get('name') || '').trim(), phone = String(d.get('phone') || '').replace(/[^\d+]/g, '').replace(/^\+?20(?=1)/, '0').replace(/^0020/, '0');
+  if (name.length < 2) { err.textContent = t.badName; return; }
+  if (!/^01[0125]\d{8}$/.test(phone)) { err.textContent = t.badPhone; return; }
+  if (!d.get('gov')) { err.textContent = t.badGov; return; }
+  const b = f.querySelector('button'); b.disabled = true; b.textContent = t.sending; err.textContent = '';
+  const body = { type: 'waitlist', name, phone, gov: d.get('gov'), for: d.get('for') || 'me', sex: d.get('sex') || '', scents: String(d.get('scents') || '').trim(), lang: L, website: d.get('website') || '' };
+  try {
+    await fetch(EXEC, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    done = name.split(' ')[0]; render(); window.scrollTo(0, 0);
+  } catch (x) { b.disabled = false; b.textContent = t.go; err.textContent = t.fail; }
+}
+document.getElementById('lang').addEventListener('click', () => { L = L === 'ar' ? 'en' : 'ar'; render(); });
+render();
+</script>
+</body>
+</html>
