@@ -47,7 +47,7 @@ footer{margin-top:auto;padding-top:34px;text-align:center;color:var(--muted);fon
 <body>
 <div class="wrap">
   <header>
-    <a class="brand" href="./" aria-label="NAFHAA quiz">
+    <a class="brand" href="https://www.instagram.com/nafhaa_eg/" aria-label="NAFHAA on Instagram">
       <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3 L90.7 26.5 L90.7 73.5 L50 97 L9.3 73.5 L9.3 26.5 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M50 16 L79.44 67 L20.56 67 Z" fill="none" stroke="currentColor"/><path d="M79.44 33 L50 84 L20.56 33 Z" fill="none" stroke="currentColor"/><path d="M50 41.4 C52.74 45.94 57.2 50.04 57.2 54 A7.2 7.2 0 0 1 42.8 54 C42.8 50.04 47.26 45.94 50 41.4 Z" fill="currentColor"/></svg>
       <span><b>NAFHAA</b> <i>نفحة</i></span>
     </a>
@@ -64,22 +64,22 @@ const T = {
     name:'الاسم', phone:'رقم الواتساب', gov:'المحافظة', pick:'اختار', forq:'البوكس ليك ولا هدية؟', me:'ليا', gift:'هدية', sexq:'رجالي ولا حريمي؟', m:'رجالي', f:'حريمي',
     scents:'عملت الاختبار؟ اكتب الروايح اللي طلعتلك (مش لازم)', scentsPh:'مثلاً: Desert Wind، Black Incense…', go:'احجز مكانك', sending:'لحظة…',
     note:'رقمك هنستخدمه بس عشان نبلغك بالدفعة الجاية. مفيش دفع دلوقتي.', badName:'اكتب اسمك.', badPhone:'اكتب رقم موبايل مصري صح (01xxxxxxxxx).', badGov:'اختار المحافظة.', fail:'حصلت مشكلة، جرّب تاني كمان شوية.',
-    doneH:n=>`تمام يا ${n} ✨`, doneP:'اتسجلت في القايمة. أول ما البوكس ينزل هنبعتلك على واتساب.', quiz:'مش عارف روايحك؟ اعمل الاختبار', foot:'نفحة · لكل شخصية ريحة… وإحنا هنلاقي اللي تناسبك.' },
+    doneH:n=>`تمام يا ${n} ✨`, doneP:'اتسجلت في القايمة. أول ما البوكس ينزل هنبعتلك على واتساب.', quiz:'تابعنا على إنستجرام', foot:'نفحة · لكل شخصية ريحة… وإحنا هنلاقي اللي تناسبك.' },
   en: { dir:'ltr', other:'العربية', eyebrow:'First batch coming soon', h1:'Reserve your box', lead:'Leave your name and WhatsApp number. The moment the boxes are ready, you hear from us first.',
     name:'Name', phone:'WhatsApp number', gov:'Governorate', pick:'Choose', forq:'Is the box for you or a gift?', me:'For me', gift:'A gift', sexq:"Men's or women's?", m:"Men's", f:"Women's",
     scents:'Took the quiz? Your 3 scents (optional)', scentsPh:'e.g. Desert Wind, Black Incense…', go:'Reserve my box', sending:'One moment…',
     note:"We'll only use your number to tell you about the next batch. Nothing to pay now.", badName:'Please write your name.', badPhone:'Please enter a valid Egyptian mobile number (01xxxxxxxxx).', badGov:'Please choose your governorate.', fail:'Something went wrong. Please try again in a bit.',
-    doneH:n=>`You're on the list, ${n} ✨`, doneP:"The moment the boxes are ready, we'll message you on WhatsApp.", quiz:"Don't know your scents? Take the quiz", foot:"NAFHAA · Your personality has a scent. We'll find yours." }
+    doneH:n=>`You're on the list, ${n} ✨`, doneP:"The moment the boxes are ready, we'll message you on WhatsApp.", quiz:"Follow us on Instagram", foot:"NAFHAA · Your personality has a scent. We'll find yours." }
 };
 let L = 'ar', state = { name:'', phone:'', gov:'', for:'me', sex:'', scents:'' }, done = null;
 try { if (localStorage.getItem('nf-sex')) state.sex = localStorage.getItem('nf-sex') === 'f' ? 'f' : 'm'; } catch (e) {}
-const qs = new URLSearchParams(location.search); if (qs.get('lang') === 'en') L = 'en'; if (qs.get('scents')) state.scents = qs.get('scents').slice(0, 120);
+const qs = new URLSearchParams(location.search); if (qs.get('lang') === 'en') L = 'en'; 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 function render() {
   const t = T[L]; document.documentElement.lang = L; document.documentElement.dir = t.dir;
   document.getElementById('lang').textContent = t.other; document.getElementById('foot').textContent = t.foot;
   const app = document.getElementById('app');
-  if (done) { app.innerHTML = `<div class="done"><svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3 L90.7 26.5 L90.7 73.5 L50 97 L9.3 73.5 L9.3 26.5 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M32 51 L45 64 L69 38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>${esc(t.doneH(done))}</h1><p class="lead">${t.doneP}</p><a class="btn ghost" href="./">${t.quiz}</a></div>`; return; }
+  if (done) { app.innerHTML = `<div class="done"><svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3 L90.7 26.5 L90.7 73.5 L50 97 L9.3 73.5 L9.3 26.5 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M32 51 L45 64 L69 38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>${esc(t.doneH(done))}</h1><p class="lead">${t.doneP}</p><a class="btn ghost" href="https://www.instagram.com/nafhaa_eg/" rel="noopener">${t.quiz}</a></div>`; return; }
   const opt = (n, v, lbl) => `<label><input type="radio" name="${n}" value="${v}" ${state[n] === v ? 'checked' : ''}><b>${lbl}</b></label>`;
   app.innerHTML = `<p class="eyebrow">${t.eyebrow}</p><h1>${t.h1}</h1><p class="lead">${t.lead}</p>
   <form id="f" novalidate>
@@ -88,7 +88,6 @@ function render() {
     <label class="f"><span>${t.gov}</span><select name="gov"><option value="">${t.pick}</option>${GOVS.map(g => `<option value="${g[0]}" ${state.gov === g[0] ? 'selected' : ''}>${L === 'ar' ? g[1] : g[0]}</option>`).join('')}</select></label>
     <p class="q">${t.forq}</p><div class="opts">${opt('for', 'me', t.me)}${opt('for', 'gift', t.gift)}</div>
     <p class="q">${t.sexq}</p><div class="opts">${opt('sex', 'm', t.m)}${opt('sex', 'f', t.f)}</div>
-    <label class="f"><span>${t.scents}</span><input name="scents" maxlength="120" placeholder="${t.scentsPh}" value="${esc(state.scents)}"></label>
     <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <button class="btn" type="submit">${t.go}</button>
     <div class="err" id="err" role="alert"></div>
