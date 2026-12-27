@@ -13,12 +13,12 @@
 <style>
 :root{--ink:#17130F;--ink2:#221C16;--gold:#C9A050;--gold2:#E2C27F;--sand:#F4EDE3;--muted:#B5AA9C;--line:#3A3027}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--ink);color:var(--sand);font-family:Inter,"IBM Plex Sans Arabic",sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;overflow-x:hidden;background:var(--ink);color:var(--sand);font-family:Inter,"IBM Plex Sans Arabic",sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:520px;margin:0 auto;padding:18px 20px 40px;min-height:100vh;display:flex;flex-direction:column}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--gold);text-decoration:none}
 .brand svg{width:34px;height:34px}.brand b{font-family:"Tenor Sans",serif;font-weight:400;letter-spacing:4px;font-size:15px}.brand i{font-family:"Noto Nastaliq Urdu",serif;font-style:normal;font-size:15px}
-.lang{background:none;border:1px solid var(--line);color:var(--sand);border-radius:20px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+.lang{background:none;border:1px solid var(--line);color:var(--sand);border-radius:20px;padding:7px 14px;min-height:40px;font:inherit;font-size:13px;cursor:pointer}
 .lang:hover{border-color:var(--gold)}
 .eyebrow{color:var(--gold);font-size:12px;letter-spacing:3px;text-transform:uppercase;margin:0 0 12px}
 h1{font-family:"Tenor Sans","IBM Plex Sans Arabic",serif;font-weight:400;font-size:32px;line-height:1.25;margin:0 0 12px}
@@ -39,7 +39,7 @@ input[dir=ltr]{text-align:left}
 .btn.ghost{background:none;border:1px solid var(--gold);color:var(--gold2);margin-top:14px}
 .note{color:var(--muted);font-size:13px;line-height:1.6;margin-top:14px}
 .err{color:#F0A38B;font-size:14px;min-height:20px;margin-top:10px}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .done{text-align:center;padding-top:30px}.done .seal{width:72px;height:72px;color:var(--gold);margin:0 auto 18px}
 footer{margin-top:auto;padding-top:34px;text-align:center;color:var(--muted);font-size:13px}
 </style>

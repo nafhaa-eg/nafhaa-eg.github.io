@@ -114,7 +114,7 @@ h1:focus,h2:focus{outline:none}
 @media (prefers-reduced-motion: reduce){.bar span,.card{transition:none}}
 .sexpick{display:flex;align-items:center;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
 .sexpick>span{font-size:14px;opacity:.75;margin-inline-end:4px}
-.sexpick .pill{appearance:none;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:9px 20px;font:inherit;font-size:15px;cursor:pointer;opacity:.8;transition:transform .12s ease,background .2s ease,opacity .2s ease}
+.sexpick .pill{appearance:none;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:9px 20px;min-height:44px;min-width:64px;font:inherit;font-size:15px;cursor:pointer;opacity:.8;transition:transform .12s ease,background .2s ease,opacity .2s ease}
 .sexpick .pill.on{background:var(--gold);color:var(--ink);border-color:var(--gold);opacity:1;font-weight:600}
 .sexpick .pill:active{transform:scale(.97)}
 .sexneed{color:var(--gold2);font-size:14px;margin:4px 0 0}
@@ -868,8 +868,8 @@ REDUCE_M = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur = 'idle', t0 = 0, on = false, running = false, last = 0, lastStep = -1, dirty = true;
 function size() {
   DPR = Math.min(2, devicePixelRatio || 1); VW = innerWidth; VH = innerHeight; cv.width = VW * DPR; cv.height = VH * DPR;
-  const wide = VW > 900, sw = wide ? VW * .56 : VW, sh = wide ? VH : VH * .42;      // where the picture sits: left of the panel, or above it
-  S = Math.min(sw / 1000, sh / 700) * (wide ? 1.22 : 1.12); OX = sw / 2; OY = wide ? VH * .5 : sh * .63; dirty = true;
+  const wide = VW > 900, top = wide ? 0 : 58, sw = wide ? VW * .56 : VW, sh = wide ? VH : VH * .42 - top;      // where the picture sits: left of the panel, or above it (below the header on phones)
+  S = Math.min(sw / 1000, sh / 700) * (wide ? 1.22 : 1.12); OX = sw / 2; OY = wide ? VH * .5 : top + sh * .63; dirty = true;
 }
 addEventListener('resize', size); size();
 function draw() {
@@ -1049,7 +1049,7 @@ const ICONS = {
 
 const SEX_TXT = {"en": {"sexH": "I'm a", "m": "Man", "f": "Woman", "need": "Pick one so we can choose the right scents", "gsexH": "The gift is for a", "gm": "Man", "gf": "Woman"}, "ar": {"sexH": "إنت…", "m": "راجل", "f": "ست", "need": "اختار واحدة عشان نختارلك الريحة الصح", "gsexH": "الهدية لـ", "gm": "راجل", "gf": "ست"}};
 const T = {
-  en: { eyebrow: "Your personality has a scent. We'll find yours.", title: "What do you smell like?", nameLbl: "", namePh: "Your first name (optional)",
+  en: { eyebrow: "Your personality has a scent. We'll find yours.", title: "What do you smell like?", nameLbl: "", namePh: "Your first name",
     lead: "12 quick taps. Get your personality type and 3 scents picked for you: morning, evening and night.",
     chooseTitle: "Build my bundle", chooseSub: "12 questions · your personality type · your 3 scents",
     buildTitle: "I know what I like", buildSub: "Pick your own 3 · 3 × 10 ml · 299 EGP",
@@ -1059,8 +1059,8 @@ const T = {
     order: "Order my bundle · 3 × 10 ml · 299 EGP", orderHint: "Your three are ready. The button takes you straight to checkout with them already picked:", copy: "Copy", copied: "Copied",
     restart: "Retake the test", disclaimer: "Inspired by the 16 four-letter personality types. A guide to your taste, not a psychological test.",
     youChose: "You chose", pointsTo: "that points to scents that are", andIt: "is", soIt: "and it's", foot: "NAFHAA · Your personality has a scent. We'll find yours. · Made in Cairo", langBtn: "العربية", loading: "Loading…",
-    giftTitle: "Know their type? Gift it", giftSub: "Pick their 4 letters · we build their bundle", giftH: "Who's the gift for?", giftNameLbl: "Their name", giftNamePh: "Their first name (optional)", giftPick: "Pick their personality type", giftHint: "Not sure? Send them this page and let them take the 2-minute test.", giftFor: "A gift for", giftYou: "their scent personality", giftTrio: "Their bundle", giftTrioLead: "Built around their scent family: one for each part of the day.", giftShare: "Screenshot this and send it with the gift", giftOrder: "Order it as a gift · 3 × 10 ml · 299 EGP", giftFamWhy: "It matches their", giftStyle: "In short", giftFam: "Their scent family", stick: "Order my bundle · 299 EGP" },
-  ar: { eyebrow: "لكل شخصية ريحة… وإحنا هنلاقي اللي تناسبك.", title: "إيه الريحة اللي شبهك؟", nameLbl: "", namePh: "اسمك (اختياري)",
+    giftTitle: "Know their type? Gift it", giftSub: "Pick their 4 letters · we build their bundle", giftH: "Who's the gift for?", giftNameLbl: "Their name", giftNamePh: "Their first name", giftPick: "Pick their personality type", giftHint: "Not sure? Send them this page and let them take the 2-minute test.", giftFor: "A gift for", giftYou: "their scent personality", giftTrio: "Their bundle", giftTrioLead: "Built around their scent family: one for each part of the day.", giftShare: "Screenshot this and send it with the gift", giftOrder: "Order it as a gift · 3 × 10 ml · 299 EGP", giftFamWhy: "It matches their", giftStyle: "In short", giftFam: "Their scent family", stick: "Order my bundle · 299 EGP" },
+  ar: { eyebrow: "لكل شخصية ريحة… وإحنا هنلاقي اللي تناسبك.", title: "إيه الريحة اللي شبهك؟", nameLbl: "", namePh: "اسمك",
     lead: "جاوب على ١٢ سؤال سريع، وإحنا نختارلك ٣ روايح تناسبك: للصبح وللمسا وللسهرة.",
     chooseTitle: "يلا نبدأ", chooseSub: "١٢ سؤال، وتعرف شخصيتك و٣ روايح تناسبك",
     buildTitle: "هختار بنفسي", buildSub: "اختار ٣ روايح بنفسك · ٣ × ١٠ مل · ٢٩٩ جنيه",
@@ -1070,7 +1070,7 @@ const T = {
     order: "اطلب البوكس · ٣ × ١٠ مل · ٢٩٩ جنيه", orderHint: "هتلاقي التلاتة متختارين لك في الصفحة الجاية.", copy: "انسخ", copied: "اتنسخ",
     restart: "اعمل الاختبار تاني", disclaimer: "مبني على الـ١٦ نوع شخصية المعروفين. ده دليل لذوقك، مش تشخيص نفسي.",
     youChose: "اخترت", pointsTo: "يعني بتحب الريحة تبقى", andIt: "", soIt: "و", foot: "نفحة · لكل شخصية ريحة… وإحنا هنلاقي اللي تناسبك.", langBtn: "English", loading: "ثانية واحدة…",
-    giftTitle: "عايز تهادي حد؟", giftSub: "لو عارف نوع شخصيته (زي INFP) اختاره، والبوكس علينا", giftH: "الهدية لمين؟", giftNameLbl: "اسم الشخص", giftNamePh: "اختياري", giftPick: "اختار نوع الشخصية", giftHint: "مش متأكد؟ ابعتله الصفحة دي يعمل الاختبار في دقيقتين.", giftFor: "هدية لـ", giftYou: "شخصيته", giftTrio: "البوكس المقترح", giftTrioLead: "٣ روايح لايقة على الشخصية دي، واحدة لكل وقت في اليوم.", giftShare: "خد سكرين شوت وابعتها مع الهدية", giftOrder: "اطلبه هدية · ٣ × ١٠ مل · ٢٩٩ جنيه", giftFamWhy: "علشان الشخصية دي", giftStyle: "باختصار", giftFam: "نوع الريحة اللي يناسبه", stick: "اطلب البوكس · ٢٩٩ جنيه" }
+    giftTitle: "عايز تهادي حد؟", giftSub: "لو عارف نوع شخصيته (زي INFP) اختاره، والبوكس علينا", giftH: "الهدية لمين؟", giftNameLbl: "اسم الشخص", giftNamePh: "اسمه أو اسمها", giftPick: "اختار نوع الشخصية", giftHint: "مش متأكد؟ ابعتله الصفحة دي يعمل الاختبار في دقيقتين.", giftFor: "هدية لـ", giftYou: "شخصيته", giftTrio: "البوكس المقترح", giftTrioLead: "٣ روايح لايقة على الشخصية دي، واحدة لكل وقت في اليوم.", giftShare: "خد سكرين شوت وابعتها مع الهدية", giftOrder: "اطلبه هدية · ٣ × ١٠ مل · ٢٩٩ جنيه", giftFamWhy: "علشان الشخصية دي", giftStyle: "باختصار", giftFam: "نوع الريحة اللي يناسبه", stick: "اطلب البوكس · ٢٩٩ جنيه" }
 };
 
 let lang = "en", step = -1, answers = [], cname = "", gift = false, gname = "", sex = "", gsex = "";
