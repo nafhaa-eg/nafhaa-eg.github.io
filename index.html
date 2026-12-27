@@ -118,9 +118,9 @@ h1:focus,h2:focus{outline:none}
 .sexpick .pill.on{background:var(--gold);color:var(--ink);border-color:var(--gold);opacity:1;font-weight:600}
 .sexpick .pill:active{transform:scale(.97)}
 .sexneed{color:var(--gold2);font-size:14px;margin:4px 0 0}
-.sexpick.shake{animation:nfshake .4s ease}
+.sexpick.shake,.namefield.shake{animation:nfshake .4s ease}
 @keyframes nfshake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-@media (prefers-reduced-motion:reduce){.sexpick.shake{animation:none}}
+@media (prefers-reduced-motion:reduce){.sexpick.shake,.namefield.shake{animation:none}}
 </style>
 </head>
 <body>
@@ -1090,10 +1090,12 @@ function setLang(l){
 }
 function el(html){ const app = document.getElementById("app"); app.innerHTML = html; document.body.classList.toggle("has-stick", !!app.querySelector("#stick")); const f = app.querySelector("h1,h2"); if (f) { f.setAttribute("tabindex","-1"); f.focus({ preventScroll: true }); } window.scrollTo(0,0); }
 
+const NAME_NEED = { en: { me: "Write your name first.", gift: "Write their name first." }, ar: { me: "محتاجين اسمك الأول.", gift: "محتاجين اسم الشخص اللي هتهاديه الأول." } };
 function start(){
   const t = TX();
   el(`<div id="stage" aria-hidden="true"></div><div class="qpanel"><p class="eyebrow">${t.eyebrow}</p><h1>${t.title}</h1><p class="lead">${t.lead}</p>
   <label class="namefield">${t.nameLbl ? `<span>${t.nameLbl}</span>` : ""}<input id="cname" type="text" maxlength="24" autocomplete="given-name" placeholder="${t.namePh}" value="${esc(cname)}"></label>
+  <p class="sexneed" id="nameneed" hidden>${NAME_NEED[lang].me}</p>
   <div class="sexpick" role="radiogroup" aria-label="${SEX_TXT[lang].sexH}"><span>${SEX_TXT[lang].sexH}</span>${["m", "f"].map(x => `<button type="button" role="radio" aria-checked="${sex === x}" class="pill${sex === x ? " on" : ""}" data-sex="${x}">${SEX_TXT[lang][x]}</button>`).join("")}</div>
   <p class="sexneed" id="sexneed" hidden>${SEX_TXT[lang].need}</p>
   <div class="choices">
@@ -1106,9 +1108,10 @@ function start(){
   const needSex = () => { if (sex) return false; const n = document.getElementById("sexneed"); n.hidden = false; n.scrollIntoView({ block: "center", behavior: "smooth" }); document.querySelector(".sexpick").classList.add("shake"); setTimeout(() => document.querySelector(".sexpick")?.classList.remove("shake"), 500); return true; };
   [["quiz", "welcome"], ["gift", "gift"]].forEach(([go, sc]) => { const b = document.querySelector(`[data-go="${go}"]`); b.onpointerenter = b.onfocus = () => SCENE.set(sc === "welcome" ? home() : sc); b.onpointerleave = () => SCENE.set(home()); });
   { const b = document.querySelector('[data-sc="build"]'); b.onpointerenter = b.onfocus = () => SCENE.set("build"); b.onpointerleave = () => SCENE.set(home()); }
-  document.getElementById("cname").oninput = e => { cname = e.target.value.trim(); SCENE.set(home()); };
+  document.getElementById("cname").oninput = e => { cname = e.target.value.trim(); if (cname) document.getElementById("nameneed").hidden = true; SCENE.set(home()); };
   document.getElementById("cname").onkeydown = e => { if (e.key === "Enter") document.querySelector('[data-go="quiz"]').click(); };
-  document.querySelector('[data-go="quiz"]').onclick = () => { if (needSex()) return; gift = false; step = 0; answers = []; render(); };
+  const needName = () => { if (cname) return false; const n = document.getElementById("nameneed"); n.hidden = false; const f = document.getElementById("cname"); f.focus(); f.scrollIntoView({ block: "center", behavior: "smooth" }); f.closest(".namefield").classList.add("shake"); setTimeout(() => f.closest(".namefield")?.classList.remove("shake"), 500); return true; };
+  document.querySelector('[data-go="quiz"]').onclick = () => { const a = needName(), b = needSex(); if (a || b) return; gift = false; step = 0; answers = []; render(); };
   document.querySelector('[data-go="gift"]').onclick = () => { step = -2; render(); };
 }
 
@@ -1118,18 +1121,22 @@ function giftPick(){
   el(`<div id="stage" aria-hidden="true"></div><div class="qpanel"><div class="qtop"><span></span><button class="back" type="button" id="back">${lang === "ar" ? "→" : "←"} ${t.back}</button></div>
   <h2>${t.giftH}</h2>
   <label class="namefield"><span>${t.giftNameLbl}</span><input id="gname" type="text" maxlength="24" placeholder="${t.giftNamePh}" value="${esc(gname)}"></label>
+  <p class="sexneed" id="gnameneed" hidden>${NAME_NEED[lang].gift}</p>
   <div class="sexpick" role="radiogroup" aria-label="${SEX_TXT[lang].gsexH}"><span>${SEX_TXT[lang].gsexH}</span>${["m", "f"].map(x => `<button type="button" role="radio" aria-checked="${gsex === x}" class="pill${gsex === x ? " on" : ""}" data-gsex="${x}">${SEX_TXT[lang]["g" + x]}</button>`).join("")}</div>
   <p class="sexneed" id="gsexneed" hidden>${SEX_TXT[lang].need}</p>
   <p class="eyebrow" style="margin-top:26px">${t.giftPick}</p>
   <div class="typegrid">${Object.keys(TYPES).map(c => `<button class="card" type="button" data-type="${c}"><b>${c}</b><small>${esc(TYPES[c][lang])}</small></button>`).join("")}</div>
   <p class="gifthint">${t.giftHint}</p></div>`);
   SCENE.show(true); SCENE.set("gift");
-  document.getElementById("gname").oninput = e => { gname = e.target.value.trim(); };
+  document.getElementById("gname").oninput = e => { gname = e.target.value.trim(); if (gname) document.getElementById("gnameneed").hidden = true; };
   document.querySelectorAll("[data-gsex]").forEach(b => b.onclick = () => { gsex = b.dataset.gsex; render(); });
   document.querySelectorAll("[data-type]").forEach(b => { b.onpointerenter = b.onfocus = () => SCENE.set("type:" + b.dataset.type + "|" + gname); });
   document.getElementById("back").onclick = () => { step = -1; render(); };
   document.querySelectorAll("[data-type]").forEach(b => b.onclick = () => {
-    if (!gsex) { const n = document.getElementById("gsexneed"); n.hidden = false; n.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+    let stop = false;
+    if (!gname) { document.getElementById("gnameneed").hidden = false; document.getElementById("gname").focus(); stop = true; }
+    if (!gsex) { const n = document.getElementById("gsexneed"); n.hidden = false; if (!stop) n.scrollIntoView({ block: "center", behavior: "smooth" }); stop = true; }
+    if (stop) return;
     const code = b.dataset.type; answers = [];
     Q.forEach((q, i) => { if (!q.dim) return; const L = q.dim.split("").find(x => code.includes(x)); const ai = q.a.findIndex(a => a.v === L); if (ai >= 0) answers[i] = ai; });
     gift = true; step = Q.length; render();
