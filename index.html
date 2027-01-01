@@ -1320,7 +1320,9 @@ function noBoxPage(r, ty){
   document.getElementById("toshop").onclick = e => { e.preventDefault(); step = -3; render(); scrollTo(0, 0); };
   document.getElementById("again").onclick = () => { step = -1; answers = []; gift = false; wrapDone = ""; render(); };
 }
+let counted = false;
 function resultFull(){
+  if (!counted && window.nfEvent) { counted = true; nfEvent('done'); }
   const t = TX(), r = score(), ty = TYPES[r.code]; r.quoted = new Set();
   if (r.noBox) return noBoxPage(r, ty);
   const typeWhy = r.code.split("").map(L => {
@@ -1363,7 +1365,7 @@ function resultFull(){
     <p class="note">${t.disclaimer}</p>
   </div></div>
   <div class="stick" id="stick"><a class="btn primary" href="${ctaHref}">${ctaTxt(t.stick)}</a></div>`);
-  if (sell) document.querySelectorAll(".order a.btn.primary, #stick a.btn.primary").forEach(a => a.onclick = async e => { e.preventDefault(); const x = a.textContent; a.textContent = ST().chk; await loadStock(); if (canSell(rids)) { a.textContent = x; location.href = ctaHref; } else render(); });
+  if (sell) document.querySelectorAll(".order a.btn.primary, #stick a.btn.primary").forEach(a => a.onclick = async e => { e.preventDefault(); const x = a.textContent; a.textContent = ST().chk; await loadStock(); if (canSell(rids)) { a.textContent = x; if (window.nfEvent) nfEvent("pay"); location.href = ctaHref; } else render(); });
   SCENE.show(true); SCENE.set("result:" + r.code + "|" + slots.map(s => r.picks[s].id).join("-"));
   document.getElementById("again").onclick = () => { step = -1; answers = []; gift = false; wrapDone = ""; render(); };
 }
@@ -1427,7 +1429,7 @@ let goneMsg = "";
 async function toCheckout(a){
   const s = ST(), ids = basket.slice(), txt = a.textContent; a.textContent = s.chk; a.setAttribute("aria-busy", "true");
   await loadStock();
-  if (canSell(ids)) { a.textContent = txt; a.removeAttribute("aria-busy"); location.href = payLink(ids, lidName); return; }
+  if (canSell(ids)) { a.textContent = txt; a.removeAttribute("aria-busy"); if (window.nfEvent) nfEvent("pay"); location.href = payLink(ids, lidName); return; }
   if (STOCK === true) { const lost = ids.filter(i => { const x = CATALOG.find(c => c.id === i); return !x || !x.in_stock; }); basket = ids.filter(i => !lost.includes(i)); saveBasket();
     goneMsg = lost.length ? s.gone(lost.map(i => nm(CATALOG.find(c => c.id === i) || { name_en: i, name_ar: i })).join(lang === "ar" ? "، " : ", ")) : s.noBoxLeft; }
   step = -3; render(); scrollTo(0, 0);
@@ -1474,5 +1476,6 @@ setLang(qs.get("lang") === "ar" || h === "#quiz-ar" || h === "#gift-ar" || h ===
 loadCatalog().then(() => { if (step >= Q.length || step === -3 || step === -4) render(); });
 }
 </script>
+<script src="visit.js"></script><script>nfVisit('quiz');</script>
 </body>
 </html>

@@ -7,6 +7,7 @@
   const ord = document.createElement('style'); ord.textContent = '@layer nfz;'; document.head.prepend(ord);
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'nf.css?v=' + V; document.head.appendChild(css);
   const fonts = document.createElement('link'); fonts.rel = 'stylesheet'; fonts.href = 'https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Noto+Nastaliq+Urdu:wght@500;600&family=Inter:wght@400;500&display=swap'; document.head.appendChild(fonts);
+  const vs = document.createElement('script'); vs.src = BASE + '../visit.js?v=' + V; vs.onload = () => window.nfVisit && nfVisit('store'); document.head.appendChild(vs);
   const html = document.documentElement, dark = () => html.classList.contains('dk'), ar = () => !html.classList.contains('ab-lang-en');
   const live = [];                                   // animations to re-theme when dark mode flips
   const T = {
