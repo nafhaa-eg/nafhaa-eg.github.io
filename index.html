@@ -919,6 +919,8 @@ window.SCENE = { set, show, keys: () => Object.keys(SCN) };
 const STORE = "https://nafhaa.myeasyorders.com";
 const UTM = (() => { const p = new URLSearchParams(location.search), o = new URLSearchParams(); for (const k of ["utm_source","utm_medium","utm_campaign","utm_content"]) if (p.get(k)) o.set(k, p.get(k)); if (!o.has("utm_source")) o.set("utm_source", "nafha-quiz"); return "?" + o.toString(); })();
 const LINKS = { bundle: STORE + "/products/pick-3-3x10ml" + UTM, single: STORE + "/products/single-tester-10ml" + UTM };
+// EasyOrders limits how many options one product can hold, so mixed boxes have their own two products.
+const boxLink = ids => { const m = ids.filter(i => ["DW", "VI", "AL", "MO", "GT", "BI"].includes(i)).length; return m % 3 ? STORE + "/products/" + (m === 2 ? "mixed-box-2m1f" : "mixed-box-1m2f") + UTM : LINKS.bundle; };
 const PRICE = { one: 120, three: 299 };   // shown in the shop; keep the same as the EasyOrders products
 
 // ---- Scent list: edit catalog.json (or point CATALOG_CSV at a published Google Sheet). ----
@@ -1327,7 +1329,7 @@ function resultFull(){
   <p class="rare">${rarity(ty, r.code)}</p>
   <h2 style="margin-top:30px">${gift ? t.giftTrio : t.yourTrio}</h2><p class="lead" style="margin-top:6px">${gift ? t.giftTrioLead : t.trioLead}</p><p class="share">${gift ? t.giftShare : t.share}</p>
   <div class="trio">${slots.map(card).join("")}</div>
-  <div class="order"><a class="btn primary" href="${LINKS.bundle}&nfp=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.order}</a></div>
+  <div class="order"><a class="btn primary" href="${boxLink(slots.map(s => r.picks[s].id))}&nfp=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.order}</a></div>
   <p class="lead">${esc(ty["praise_" + lang] || ty["d_" + lang])}</p>
   <div class="chips">${(ty["strengths_" + lang] || []).map(x => `<span>${esc(x)}</span>`).join("")}</div>
   <p class="style"><b>${gift ? t.giftStyle : t.styleLbl}:</b> ${esc(ty["d_" + lang])}</p>
@@ -1346,7 +1348,7 @@ function resultFull(){
     <button class="back" type="button" id="again" style="justify-self:center">${t.restart}</button>
     <p class="note">${t.disclaimer}</p>
   </div></div>
-  <div class="stick" id="stick"><a class="btn primary" href="${LINKS.bundle}&nfp=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.stick}</a></div>`);
+  <div class="stick" id="stick"><a class="btn primary" href="${boxLink(slots.map(s => r.picks[s].id))}&nfp=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.stick}</a></div>`);
   SCENE.show(true); SCENE.set("result:" + r.code + "|" + slots.map(s => r.picks[s].id).join("-"));
   document.getElementById("again").onclick = () => { step = -1; answers = []; gift = false; wrapDone = ""; render(); };
 }
@@ -1370,7 +1372,7 @@ const saveBasket = () => { try { localStorage.setItem("nf-basket", JSON.stringif
 const picked = () => basket.map(id => CATALOG.find(s => s.id === id)).filter(s => s && s.in_stock);
 const totalOf = n => n === 3 ? PRICE.three : n * PRICE.one;
 const shot = sc => `<img src="img/${encodeURIComponent(sc.id)}.webp" alt="" width="450" height="600" loading="lazy" onerror="this.style.visibility='hidden'">`;
-const payLink = (ids, name) => (ids.length === 3 ? LINKS.bundle : LINKS.single) + "&nfp=" + ids.join("-") + (name ? "&n=" + encodeURIComponent(name) : "");
+const payLink = (ids, name) => (ids.length === 3 ? boxLink(ids) : LINKS.single) + "&nfp=" + ids.join("-") + (name ? "&n=" + encodeURIComponent(name) : "");
 
 function shop(){
   const s = ST(), list = CATALOG.slice().sort((a, b) => (b.in_stock - a.in_stock));
