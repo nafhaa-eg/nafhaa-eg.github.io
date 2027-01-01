@@ -121,6 +121,27 @@ h1:focus,h2:focus{outline:none}
 .sexpick.shake,.namefield.shake{animation:nfshake .4s ease}
 @keyframes nfshake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){.sexpick.shake,.namefield.shake{animation:none}}
+/* shop */
+#stage.short{height:12vh}@media(min-width:901px){#stage.short{height:0}}
+.shoph{font-size:clamp(32px,8.5vw,46px)}[hidden]{display:none!important}
+.offers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.offers span{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:#D9CFC2}.offers b{display:block;font-size:18px;font-weight:600;color:var(--gold2)}.offers s{opacity:.7}
+.filters{display:flex;gap:8px;margin:18px 0 14px}.filters .pill{flex:1;min-height:44px;border:1px solid #6a5a41;background:transparent;color:var(--sand);border-radius:999px;font:inherit;font-size:15px;cursor:pointer}.filters .pill.on{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:600}
+.shelf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{position:relative;width:100%;height:100%;display:flex;flex-direction:column;gap:3px;text-align:start;padding:0 0 12px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--ink2);color:var(--sand);font:inherit;cursor:pointer;transition:border-color .15s,transform .12s}
+.item:active{transform:scale(.98)}.item img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;display:block;margin-bottom:8px}.item>span:not(.tag){padding:0 12px}
+.item:focus-visible,.filters .pill:focus-visible,.rm:focus-visible,.upsell:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.tag{position:absolute;top:8px;inset-inline-start:8px;background:rgba(23,19,15,.82);color:var(--sand);border-radius:999px;padding:3px 10px;font-size:12px}
+.iname{font-size:16px;font-weight:600}.inote,.iinsp{font-size:13px;line-height:1.4;color:#CFC4B5}.iinsp{color:var(--gold2)}
+.iadd{margin-top:auto;padding-top:10px!important;font-size:15px;font-weight:600;color:var(--gold2)}.on .item{border-color:var(--gold);background:#33281a}.item[disabled]{opacity:.5;cursor:default}
+.traybox{width:100%;max-width:520px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;background:#221C16;border:1px solid rgba(201,160,80,.45);border-radius:18px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.traybox p{font-size:14px;line-height:1.35;color:var(--sand)}.traybox .btn{grid-column:1/-1;font-family:inherit;min-height:48px}.btn:disabled{opacity:.45;cursor:default}
+.thumbs{display:flex;gap:6px}.thumbs i{width:34px;height:44px;border:1px dashed #7d6a4b;border-radius:8px;overflow:hidden}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.has-stick .wrap:has(.shelf){padding-bottom:170px}.traybox.shake{animation:nfshake .4s ease}
+@media(min-width:901px){.stick.tray{left:auto;right:7vw;width:520px;padding-inline:0}[dir=rtl] .stick.tray{right:7vw;left:auto}}
+.lid{direction:ltr;display:grid;grid-template-columns:2fr 3fr;align-items:center;margin-top:18px;aspect-ratio:123/50;background:#0f0c09;border-radius:6px;position:relative;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.5);border-bottom:10px solid var(--gold)}.lid::before{content:"";position:absolute;inset:8px;border:1px solid var(--gold)}.lidl{display:grid;justify-items:center;gap:6px;color:var(--gold)}.lidl svg{width:52px;height:52px}.lidl b{font:400 13px "Tenor Sans",serif;letter-spacing:4px;padding-inline-start:4px}.lidr{border-left:1px solid rgba(201,160,80,.6);padding:0 12px;min-width:0}.lidr small{display:block;color:var(--gold2);font-size:12px}.lidr strong{display:block;font-family:"Tenor Sans","IBM Plex Sans Arabic",sans-serif;font-weight:400;color:#F4EDE3;line-height:1.3;overflow-wrap:anywhere}
+.lines{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px}.lines li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--ink2)}.lines img{width:56px;height:74px;object-fit:cover;border-radius:8px;display:block}.lines b{display:block;font-weight:600;font-size:16px}.lines span{display:block;font-size:13px;color:#CFC4B5;line-height:1.4}
+.rm{background:none;border:0;color:var(--gold2);font:inherit;font-size:14px;min-height:44px;padding:0 8px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.upsell{display:block;width:100%;text-align:start;margin-top:12px;padding:14px 16px;border:1px dashed var(--gold);border-radius:14px;background:rgba(201,160,80,.1);color:var(--sand);font:inherit;cursor:pointer}.upsell b{display:block;color:var(--gold2);font-weight:600}.upsell span{font-size:14px}
+.sum{margin:18px 0 6px}.sum div{display:flex;justify-content:space-between;padding:5px 0;font-size:15px;color:#D9CFC2}.sum dd{margin:0}.sum .tot{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:20px;font-weight:600;color:var(--sand)}.shop .note{color:#CFC4B5;font-size:14px;text-align:start}.shop .need{color:var(--gold2)}
 </style>
 </head>
 <body>
@@ -897,7 +918,8 @@ window.SCENE = { set, show, keys: () => Object.keys(SCN) };
 {
 const STORE = "https://nafhaa.myeasyorders.com";
 const UTM = (() => { const p = new URLSearchParams(location.search), o = new URLSearchParams(); for (const k of ["utm_source","utm_medium","utm_campaign","utm_content"]) if (p.get(k)) o.set(k, p.get(k)); if (!o.has("utm_source")) o.set("utm_source", "nafha-quiz"); return "?" + o.toString(); })();
-const LINKS = { bundle: STORE + "/products/pick-3-3x10ml" + UTM };
+const LINKS = { bundle: STORE + "/products/pick-3-3x10ml" + UTM, single: STORE + "/products/single-tester-10ml" + UTM };
+const PRICE = { one: 120, three: 299 };   // shown in the shop; keep the same as the EasyOrders products
 
 // ---- Scent list: edit catalog.json (or point CATALOG_CSV at a published Google Sheet). ----
 const CATALOG_CSV = "https://script.google.com/macros/s/AKfycbxf6WTsg0-feYMjeIARWl6_lrbY4vr7I6iPBCItaECKo_Pxg0ruJxVpzhKI7uyEqALf0w/exec";   // live scent list from the Nafhaa back office (Catalog tab); falls back to catalog.json
@@ -1019,7 +1041,7 @@ const SLOTS_M = {
 };
 // ---- man / woman: feminine Arabic copies of the text above ----
 const AR_F = {"خميس بالليل، والموبايل مبيبطّلش رنّ عشان تنزل.": "خميس بالليل، والموبايل مبيبطّلش رنّ عشان تنزلي.", "نازل طبعاً، وكل ما نكتر كل ما تحلو": "نازلة طبعاً، وكل ما نكتر كل ما تحلو", "مسافر قريب… إيه أكتر حاجة مستنيها؟": "مسافرة قريب… إيه أكتر حاجة مستنياها؟", "إني أرجع حاسس إني اتغيرت": "إني أرجع حاسة إني اتغيرت", "صاحبك جايبلك فكرة مشروع وعايز رأيك بصراحة.": "صاحبتك جايبالك فكرة مشروع وعايزة رأيك بصراحة.", "أقوله على الأرقام اللي مش راكبة": "أقولها على الأرقام اللي مش راكبة", "أقوله إيه اللي عاجبني الأول، وبعدين اللي محتاج يتظبط": "أقولها إيه اللي عاجبني الأول، وبعدين اللي محتاج يتظبط", "عندك ديدلاين بعد عشر أيام، هتعمل إيه؟": "عندك ديدلاين بعد عشر أيام، هتعملي إيه؟", "دخلت مكان كله ناس متعرفهمش.": "دخلتي مكان كله ناس متعرفيهمش.", "في معرض فن، بتقف قدام إيه أطول وقت؟": "في معرض فن، بتقفي قدام إيه أطول وقت؟", "مكركبة، بس أنا عارف كل حاجة فين": "مكركبة، بس أنا عارفة كل حاجة فين", "في أنهي فصل بتحس إنك على طبيعتك؟": "في أنهي فصل بتحسي إنك على طبيعتك؟", "عايز ريحتك توصل للناس إزاي؟": "عايزة ريحتك توصل للناس إزاي؟", "اجتماعي": "اجتماعية", "هادي": "هادية", "واقعي": "واقعية", "خيالي": "خيالية", "عقلاني": "عقلانية", "حسّاس": "حسّاسة", "منظّم": "منظّمة", "عفوي": "عفوية", "الملتزم": "الملتزمة", "دقيق وتقدر تتسند عليه. ريحة نضيفة وكلاسيك من غير أفورة.": "دقيقة وتقدري تتسندي عليها. ريحة نضيفة وكلاسيك من غير أفورة.", "تعتمد عليه": "تعتمد عليها", "دقيق": "دقيقة", "ثابت": "ثابتة", "إنت الشخص اللي الناس بتتسند عليه من غير ما تقول. كلمتك واحدة، وبتاخد بالك من تفاصيل غيرك بيفوّتها، ولما تبدأ حاجة بتخلّصها. الناس مش بس بتحبك، دي بتثق فيك.": "إنتي الشخص اللي الناس بتتسند عليه من غير ما تقولي. كلمتك واحدة، وبتاخدي بالك من تفاصيل غيرك بيفوّتها، ولما تبدأي حاجة بتخلّصيها. الناس مش بس بتحبك، دي بتثق فيكي.", "الحنيّن": "الحنيّنة", "حنيّن ووفي. ريحة ناعمة ومريحة زي حضن البيت.": "حنيّنة ووفية. ريحة ناعمة ومريحة زي حضن البيت.", "وفي": "وفية", "حنين": "حنينة", "إنت اللي بتفتكر أعياد الميلاد والتفاصيل الصغيرة، وعارف كل واحد بيشرب قهوته إزاي. طيبتك هادية بس بتفرق مع الناس أوي. كلنا محتاجين حد زيك.": "إنتي اللي بتفتكري أعياد الميلاد والتفاصيل الصغيرة، وعارفة كل واحد بيشرب قهوته إزاي. طيبتك هادية بس بتفرق مع الناس أوي. كلنا محتاجين حد زيك.", "الحكيم": "الحكيمة", "عميق وبتحس بالناس. ريحة هادية وكل ما تقرّب تكتشف فيها حاجة.": "عميقة وبتحسي بالناس. ريحة هادية وكل ما تقرّبي تكتشفي فيها حاجة.", "فاهم الناس": "فاهمة الناس", "عميق": "عميقة", "نادر": "نادرة", "بتفهم الناس قبل ما يفتحوا بقهم، وبتحس الحاجة رايحة على فين قبل أي حد. شخصيتك من أندر الشخصيات: عميق وهادي وقوي من جوه. قليلين اللي يعرفوك بجد، بس اللي يعرفك مبينساكش.": "بتفهمي الناس قبل ما يفتحوا بقهم، وبتحسي الحاجة رايحة على فين قبل أي حد. شخصيتك من أندر الشخصيات: عميقة وهادية وقوية من جوه. قليلين اللي يعرفوكي بجد، بس اللي يعرفك مبينساكيش.", "مركّز ومستقل. ريحة شيك وقوية من غير دوشة.": "مركّزة ومستقلة. ريحة شيك وقوية من غير دوشة.", "صاحب رؤية": "صاحبة رؤية", "استراتيجي": "استراتيجية", "مستقل": "مستقلة", "بتفكر قبل الناس بخطوتين تلاتة، وغالباً بتطلع صح. مش بتجري ورا الموضة، إنت بتعرف هي رايحة فين. نادر ومركز وواثق في نفسك، والناس بترجعلك لما الموضوع يكون مهم بجد.": "بتفكري قبل الناس بخطوتين تلاتة، وغالباً بتطلعي صح. مش بتجري ورا الموضة، إنتي بتعرفي هي رايحة فين. نادرة ومركزة وواثقة في نفسك، والناس بترجعلك لما الموضوع يكون مهم بجد.", "العملي": "العملية", "هادي وعملي. ريحة فريش وبسيطة وفيها شخصية.": "هادية وعملية. ريحة فريش وبسيطة وفيها شخصية.", "شاطر": "شاطرة", "لما الكل يتوتر، إنت اللي بتحل المشكلة. هادي وشاطر وكوول، بتخلي الحاجات الصعبة تبان سهلة، ومش محتاج تعلي صوتك علشان الناس تحترمك.": "لما الكل يتوتر، إنتي اللي بتحلي المشكلة. هادية وشاطرة وكوول، بتخلي الحاجات الصعبة تبان سهلة، ومش محتاجة تعلي صوتك علشان الناس تحترمك.", "الفنان": "الفنانة", "رقيق وفنان. ريحة مختلفة وشبهك إنت بس.": "رقيقة وفنانة. ريحة مختلفة وشبهك إنتي بس.", "فنان": "فنانة", "رقيق": "رقيقة", "حقيقي": "حقيقية", "ذوقك باين في كل حاجة. بتاخد بالك من ألوان وتفاصيل غيرك مبيشوفهاش، وأي حاجة بتعملها عليها بصمتك. صعب حد يقلّدك، وده سرّك.": "ذوقك باين في كل حاجة. بتاخدي بالك من ألوان وتفاصيل غيرك مبيشوفهاش، وأي حاجة بتعمليها عليها بصمتك. صعب حد يقلّدك، وده سرّك.", "الحالم": "الحالمة", "حالم وقلبك أبيض. ريحة ناعمة بس فيها عمق.": "حالمة وقلبك أبيض. ريحة ناعمة بس فيها عمق.", "مثالي": "مثالية", "طيب": "طيبة", "بتشوف الدنيا زي ما المفروض تبقى، ومبتبطّلش تصدّق إنها ممكن تحلو. طيب وخيالك واسع وصادق مع نفسك، ووجودك بيخلّي اللي حواليك عايزين يبقوا أحسن.": "بتشوفي الدنيا زي ما المفروض تبقى، ومبتبطّليش تصدّقي إنها ممكن تحلو. طيبة وخيالك واسع وصادقة مع نفسك، ووجودك بيخلّي اللي حواليكي عايزين يبقوا أحسن.", "المفكّر": "المفكّرة", "فضولي ومختلف. ريحة مش متوقعة، لناس ذوقها عالي.": "فضولية ومختلفة. ريحة مش متوقعة، لناس ذوقها عالي.", "عبقري": "عبقرية", "فضولي": "فضولية", "مختلف": "مختلفة", "دماغك مبتهداش. بتسأل عن كل حاجة، وبتربط أفكار محدش يخطر على باله يربطها، وعارف أكتر بكتير من اللي بتقوله. وغالباً إنت أكتر حد الكلام معاه ممتع في القعدة.": "دماغك مبتهداش. بتسألي عن كل حاجة، وبتربطي أفكار محدش يخطر على باله يربطها، وعارفة أكتر بكتير من اللي بتقوليه. وغالباً إنتي أكتر حد الكلام معاه ممتع في القعدة.", "المغامر": "المغامرة", "جريء وطاقتك عالية. ريحة فريش وتشد.": "جريئة وطاقتك عالية. ريحة فريش وتشد.", "جريء": "جريئة", "جذاب": "جذابة", "سريع": "سريعة", "أول ما تدخل المكان الجو بيتغير. جريء وسريع ودمك خفيف، بتتحرك وغيرك لسه بيفكر، وفي الآخر دايماً بتظبطها.": "أول ما تدخلي المكان الجو بيتغير. جريئة وسريعة ودمك خفيف، بتتحركي وغيرك لسه بيفكر، وفي الآخر دايماً بتظبطيها.", "نجم القعدة": "نجمة القعدة", "مرح ودافي. ريحة حلوة بتخلّي الناس تسألك لابس إيه.": "مرحة ودافية. ريحة حلوة بتخلّي الناس تسألك لابسة إيه.", "مبهج": "مبهجة", "مرح": "مرحة", "كريم": "كريمة", "إنت السبب إن الخروجة طلعت حلوة. دافي وعفوي وحضورك مبيتنسيش، وبتخلّي اللي حواليك كلهم مبسوطين.": "إنتي السبب إن الخروجة طلعت حلوة. دافية وعفوية وحضورك مبيتنسيش، وبتخلّي اللي حواليكي كلهم مبسوطين.", "المتحمس": "المتحمسة", "متحمس وروحك حرة. ريحة مبهجة ومليانة حياة.": "متحمسة وروحك حرة. ريحة مبهجة ومليانة حياة.", "ملهم": "ملهمة", "حر": "حرة", "مبدع": "مبدعة", "بتقلب اليوم العادي مغامرة، واللي متعرفهمش بيبقوا صحابك في دقايق. حماسك بيعدّي على اللي حواليك، وأفكارك مبتخلصش. والناس بتفضل فاكرة إحساسها معاك حتى بعد ما تمشي.": "بتقلبي اليوم العادي مغامرة، واللي متعرفيهمش بيبقوا صحابك في دقايق. حماسك بيعدّي على اللي حواليكي، وأفكارك مبتخلصش. والناس بتفضل فاكرة إحساسها معاكي حتى بعد ما تمشي.", "المبتكر": "المبتكرة", "سريع وجريء. ريحة مش تقليدية وتفتح كلام.": "سريعة وجريئة. ريحة مش تقليدية وتفتح كلام.", "مبتكر": "مبتكرة", "إنت أذكى واحد في القعدة وأكتر واحد بيحلّيها. سريع وجريء وأفكارك مش تقليدية، ومبتمشيش على القواعد، وساعات إنت اللي بتحط قواعد جديدة.": "إنتي أذكى واحدة في القعدة وأكتر واحدة بتحلّيها. سريعة وجريئة وأفكارك مش تقليدية، ومبتمشيش على القواعد، وساعات إنتي اللي بتحطي قواعد جديدة.", "المنظّم": "المنظّمة", "منظم وحاسم. ريحة شيك وواثقة تكمّل معاك اليوم كله.": "منظمة وحاسمة. ريحة شيك وواثقة تكمّل معاكي اليوم كله.", "حاسم": "حاسمة", "منظم": "منظمة", "قوي": "قوية", "لما حاجة لازم تخلص، الكل بيبصّلك. حاسم ومنظم وتقدر تتسند عليه، وبتحوّل أي خطة لنتيجة. والناس بتمشي وراك من غير ما تطلب.": "لما حاجة لازم تخلص، الكل بيبصّلك. حاسمة ومنظمة وتقدري تتسندي عليها، وبتحوّلي أي خطة لنتيجة. والناس بتمشي وراكي من غير ما تطلبي.", "اجتماعي وكريم. ريحة دافية الناس بتفتكرك بيها.": "اجتماعية وكريمة. ريحة دافية الناس بتفتكرك بيها.", "دافي": "دافية", "محبوب": "محبوبة", "بتخلّي أي حد يحس إنه في بيته. كريم وبتفكر في غيرك والناس بتحبك بجد، وإنت قلب أي شلة تكون فيها.": "بتخلّي أي حد يحس إنه في بيته. كريمة وبتفكري في غيرك والناس بتحبك بجد، وإنتي قلب أي شلة تكوني فيها.", "المُلهِم": "المُلهِمة", "عندك كاريزما وبتهتم بالناس. ريحة غنية وأنيقة ودافية.": "عندك كاريزما وبتهتمي بالناس. ريحة غنية وأنيقة ودافية.", "الناس بتحب تبقى جنبك، وبتمشي من عندك أحسن ما جت. عندك كاريزما وبتهتم بالناس بجد، وبتعرف تقود بقلبك وتجيب نتيجة في نفس الوقت.": "الناس بتحب تبقى جنبك، وبتمشي من عندك أحسن ما جت. عندك كاريزما وبتهتمي بالناس بجد، وبتعرفي تقودي بقلبك وتجيبي نتيجة في نفس الوقت.", "صاحب القرار": "صاحبة القرار", "طموح وجريء. ريحة قوية وحضورها تقيل.": "طموحة وجريئة. ريحة قوية وحضورها تقيل.", "طموح": "طموحة", "قيادي": "قيادية", "إنت قائد بالفطرة. طموح وحاسم وحضورك قوي، بتحط الهدف وبتوصله. أقل من ٢ من كل ١٠٠ شخص عندهم شخصيتك، وده باين عليك.": "إنتي قائدة بالفطرة. طموحة وحاسمة وحضورك قوي، بتحطي الهدف وبتوصليله. أقل من ٢ من كل ١٠٠ شخص عندهم شخصيتك، وده باين عليكي.", "قبل ما تنزل: ٢ لـ ٣ بخات.": "قبل ما تنزلي: ٢ لـ ٣ بخات.", "وتنفع للسهر وتفضل معاك لآخر الليل": "وتنفع للسهر وتفضل معاكي لآخر الليل", "بالليل: بختين وسيبها تشتغل.": "بالليل: بختين وسيبيها تشتغل."};
-const T_AR_F = {"chooseSub": "١٢ سؤال، وتعرفي شخصيتك و٣ روايح تناسبك", "buildSub": "اختاري ٣ روايح بنفسك · ٣ × ١٠ مل · ٢٩٩ جنيه", "styleLbl": "إنتي باختصار", "share": "خدي سكرين شوت للنتيجة ومنشنينا", "famWhy": "علشان إنتي", "trioLead": "اخترنالك ٣ روايح من النوع اللي لايق عليكي، واحدة لكل وقت في يومك.", "tipsH": "عشان ريحتك تفضل معاكي طول اليوم", "tips": ["رُشي على أماكن النبض: الرقبة، ورا الودن، وجوه الرسغ.", "متفركيش إيديكي في بعض بعد الرش، سيبيها تنشف لوحدها.", "الريحة بتثبت أكتر على جلد مترطّب.", "خلّي الإزايز بعيد عن الشمس والحر."], "orderHint": "هتلاقي التلاتة متختارين ليكي في الصفحة الجاية.", "copy": "انسخي", "restart": "اعملي الاختبار تاني", "youChose": "اخترتي", "giftTitle": "عايزة تهادي حد؟", "giftSub": "لو عارفة نوع شخصيته (زي INFP) اختاريه، والبوكس علينا", "giftPick": "اختاري نوع الشخصية", "order": "اطلبي البوكس · ٣ × ١٠ مل · ٢٩٩ جنيه", "stick": "اطلبي البوكس · ٢٩٩ جنيه", "giftOrder": "اطلبيه هدية · ٣ × ١٠ مل · ٢٩٩ جنيه", "giftShare": "خدي سكرين شوت وابعتيها مع الهدية", "lead": "جاوبي على ١٢ سؤال سريع، وإحنا نختارلك ٣ روايح تناسبك: للصبح وللمسا وللسهرة."};
+const T_AR_F = {"chooseSub": "١٢ سؤال، وتعرفي شخصيتك و٣ روايح تناسبك", "buildTitle": "أنا عارفة هختار إيه", "buildSub": "اختاري الروايح بنفسك · واحدة بـ ١٢٠ أو ٣ بـ ٢٩٩ جنيه", "styleLbl": "إنتي باختصار", "share": "خدي سكرين شوت للنتيجة ومنشنينا", "famWhy": "علشان إنتي", "trioLead": "اخترنالك ٣ روايح من النوع اللي لايق عليكي، واحدة لكل وقت في يومك.", "tipsH": "عشان ريحتك تفضل معاكي طول اليوم", "tips": ["رُشي على أماكن النبض: الرقبة، ورا الودن، وجوه الرسغ.", "متفركيش إيديكي في بعض بعد الرش، سيبيها تنشف لوحدها.", "الريحة بتثبت أكتر على جلد مترطّب.", "خلّي الإزايز بعيد عن الشمس والحر."], "orderHint": "هتلاقي التلاتة متختارين ليكي في الصفحة الجاية.", "copy": "انسخي", "restart": "اعملي الاختبار تاني", "youChose": "اخترتي", "giftTitle": "عايزة تهادي حد؟", "giftSub": "لو عارفة نوع شخصيته (زي INFP) اختاريه، والبوكس علينا", "giftPick": "اختاري نوع الشخصية", "order": "اطلبي البوكس · ٣ × ١٠ مل · ٢٩٩ جنيه", "stick": "اطلبي البوكس · ٢٩٩ جنيه", "giftOrder": "اطلبيه هدية · ٣ × ١٠ مل · ٢٩٩ جنيه", "giftShare": "خدي سكرين شوت وابعتيها مع الهدية", "lead": "جاوبي على ١٢ سؤال سريع، وإحنا نختارلك ٣ روايح تناسبك: للصبح وللمسا وللسهرة."};
 const femCopy = o => Array.isArray(o) ? o.map(femCopy) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, femCopy(v)])) : typeof o === "string" && AR_F[o] ? AR_F[o] : o;
 const Q_F = femCopy(Q_M), DIMS_F = femCopy(DIMS_M), TYPES_F = femCopy(TYPES_M), SLOTS_F = femCopy(SLOTS_M);
 let Q = Q_M, DIMS = DIMS_M, TYPES = TYPES_M, SLOTS = SLOTS_M;
@@ -1052,7 +1074,7 @@ const T = {
   en: { eyebrow: "Your personality has a scent. We'll find yours.", title: "What do you smell like?", nameLbl: "", namePh: "Your first name",
     lead: "12 quick taps. Get your personality type and 3 scents picked for you: morning, evening and night.",
     chooseTitle: "Build my bundle", chooseSub: "12 questions · your personality type · your 3 scents",
-    buildTitle: "I know what I like", buildSub: "Pick your own 3 · 3 × 10 ml · 299 EGP",
+    buildTitle: "I know what I'll pick", buildSub: "Choose your own scents · 1 for 120 EGP or 3 for 299 EGP",
     q: "Question", of: "of", back: "Back", you: "Your scent personality", whyType: "Why this is you", yourTrio: "Your bundle",
     why: "Why it's you", styleLbl: "Your scent style", share: "Screenshot your result and tag us", yourFamily: "Your scent family", famWhy: "It matches your", inFamily: "In stock for you in this family", trioLead: "Built around your family: one for each part of your day.", codeLbl: "Your bundle code",
     tipsH: "To smell good all day", tips: ["Spray on pulse points: neck, behind the ears, inner wrists.", "Don't rub your wrists together; let it dry.", "Moisturised skin holds scent longer.", "Keep your bottles away from heat and sunlight."],
@@ -1063,7 +1085,7 @@ const T = {
   ar: { eyebrow: "لكل شخصية ريحة… وإحنا هنلاقي اللي تناسبك.", title: "إيه الريحة اللي شبهك؟", nameLbl: "", namePh: "اسمك",
     lead: "جاوب على ١٢ سؤال سريع، وإحنا نختارلك ٣ روايح تناسبك: للصبح وللمسا وللسهرة.",
     chooseTitle: "يلا نبدأ", chooseSub: "١٢ سؤال، وتعرف شخصيتك و٣ روايح تناسبك",
-    buildTitle: "هختار بنفسي", buildSub: "اختار ٣ روايح بنفسك · ٣ × ١٠ مل · ٢٩٩ جنيه",
+    buildTitle: "أنا عارف هختار إيه", buildSub: "اختار الروايح بنفسك · واحدة بـ ١٢٠ أو ٣ بـ ٢٩٩ جنيه",
     q: "سؤال", of: "من", back: "رجوع", you: "شخصيتك", whyType: "ليه دي شخصيتك؟", yourTrio: "البوكس بتاعك",
     why: "ليه تناسبك", styleLbl: "إنت باختصار", share: "خد سكرين شوت للنتيجة ومنشنّا", yourFamily: "نوع الريحة اللي يناسبك", famWhy: "علشان إنت", inFamily: "المتاح من النوع ده دلوقتي", trioLead: "اخترنالك ٣ روايح من النوع اللي لايق عليك، واحدة لكل وقت في يومك.", codeLbl: "كود البوكس",
     tipsH: "عشان ريحتك تفضل معاك طول اليوم", tips: ["رُش على أماكن النبض: الرقبة، ورا الودن، وجوه الرسغ.", "متفركش إيديك في بعض بعد الرش، سيبها تنشف لوحدها.", "الريحة بتثبت أكتر على جلد مترطّب.", "خلّي الإزايز بعيد عن الشمس والحر."],
@@ -1101,13 +1123,13 @@ function start(){
   <div class="choices">
     <button class="card big" type="button" data-go="quiz"><strong>${t.chooseTitle}</strong><small>${t.chooseSub}</small></button>
     <button class="card mini" type="button" data-go="gift"><strong>${t.giftTitle}</strong><small>${t.giftSub}</small></button>
-    <a class="card mini" href="${LINKS.bundle}" data-sc="build"><strong>${t.buildTitle}</strong><small>${t.buildSub}</small></a>
+    <button class="card mini" type="button" data-sc="build"><strong>${t.buildTitle}</strong><small>${t.buildSub}</small></button>
   </div></div>`);
   const home = () => "welcome:" + cname + "|" + sex; SCENE.show(true); SCENE.set(home());
   document.querySelectorAll("[data-sex]").forEach(b => b.onclick = () => { sex = b.dataset.sex; try { localStorage.setItem("nf-sex", sex); } catch (e) {} render(); });
   const needSex = () => { if (sex) return false; const n = document.getElementById("sexneed"); n.hidden = false; n.scrollIntoView({ block: "center", behavior: "smooth" }); document.querySelector(".sexpick").classList.add("shake"); setTimeout(() => document.querySelector(".sexpick")?.classList.remove("shake"), 500); return true; };
   [["quiz", "welcome"], ["gift", "gift"]].forEach(([go, sc]) => { const b = document.querySelector(`[data-go="${go}"]`); b.onpointerenter = b.onfocus = () => SCENE.set(sc === "welcome" ? home() : sc); b.onpointerleave = () => SCENE.set(home()); });
-  { const b = document.querySelector('[data-sc="build"]'); b.onpointerenter = b.onfocus = () => SCENE.set("build"); b.onpointerleave = () => SCENE.set(home()); }
+  { const b = document.querySelector('[data-sc="build"]'); b.onpointerenter = b.onfocus = () => SCENE.set("build"); b.onpointerleave = () => SCENE.set(home()); b.onclick = () => { gift = false; step = -3; render(); }; }
   document.getElementById("cname").oninput = e => { cname = e.target.value.trim(); if (cname) document.getElementById("nameneed").hidden = true; SCENE.set(home()); };
   document.getElementById("cname").onkeydown = e => { if (e.key === "Enter") document.querySelector('[data-go="quiz"]').click(); };
   const needName = () => { if (cname) return false; const n = document.getElementById("nameneed"); n.hidden = false; const f = document.getElementById("cname"); f.focus(); f.scrollIntoView({ block: "center", behavior: "smooth" }); f.closest(".namefield").classList.add("shake"); setTimeout(() => f.closest(".namefield")?.classList.remove("shake"), 500); return true; };
@@ -1305,7 +1327,7 @@ function resultFull(){
   <p class="rare">${rarity(ty, r.code)}</p>
   <h2 style="margin-top:30px">${gift ? t.giftTrio : t.yourTrio}</h2><p class="lead" style="margin-top:6px">${gift ? t.giftTrioLead : t.trioLead}</p><p class="share">${gift ? t.giftShare : t.share}</p>
   <div class="trio">${slots.map(card).join("")}</div>
-  <div class="order"><a class="btn primary" href="${LINKS.bundle}&trio=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.order}</a></div>
+  <div class="order"><a class="btn primary" href="${LINKS.bundle}&nfp=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.order}</a></div>
   <p class="lead">${esc(ty["praise_" + lang] || ty["d_" + lang])}</p>
   <div class="chips">${(ty["strengths_" + lang] || []).map(x => `<span>${esc(x)}</span>`).join("")}</div>
   <p class="style"><b>${gift ? t.giftStyle : t.styleLbl}:</b> ${esc(ty["d_" + lang])}</p>
@@ -1324,9 +1346,78 @@ function resultFull(){
     <button class="back" type="button" id="again" style="justify-self:center">${t.restart}</button>
     <p class="note">${t.disclaimer}</p>
   </div></div>
-  <div class="stick" id="stick"><a class="btn primary" href="${LINKS.bundle}&trio=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.stick}</a></div>`);
+  <div class="stick" id="stick"><a class="btn primary" href="${LINKS.bundle}&nfp=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.stick}</a></div>`);
   SCENE.show(true); SCENE.set("result:" + r.code + "|" + slots.map(s => r.picks[s].id).join("-"));
   document.getElementById("again").onclick = () => { step = -1; answers = []; gift = false; wrapDone = ""; render(); };
+}
+
+// ---- Shop: choose your own scents, 1 single or a box of 3, men's and women's together. EasyOrders only takes the order and payment. ----
+const S_EN = { eye: "Choose your own", h: "Pick your scents", lead: "One single, or a box of three. Mix men's and women's however you like.", all: "All", m: "For him", f: "For her", add: "Add", added: "Added", out: "Sold out",
+  egp: "EGP", full: "Your box has 3 scents. Remove one to swap it.", none: "Your basket is empty", one: "1 single · add 2 more for a box", two: "1 more and your box is ready", three: "Your box of 3 is ready", view: "View basket",
+  bEye: "Your basket", bH1: "Your single", bH2: "Almost a box", bH3: "Your box of 3", rm: "Remove", more: "Add more scents", swap: "Change my picks", nameL: "Name on the box lid", nameP: "Your name, or theirs if it's a gift", pf: "Picked for", you: "You",
+  sub: "3 singles", save: "Box saving", total: "Total", ship: "Delivery is added at checkout.", pay: "Go to checkout", need: "Add 1 more for a box of three, or remove one to order a single.", up: n => `Add ${n} more and get all three for ${PRICE.three} EGP instead of ${PRICE.one * 3}.`, next: "Next: your address and payment on our secure checkout.", empty: "Nothing here yet.", ml: "10 ml" };
+const S_AR = { eye: "اختار بنفسك", h: "اختار روايحك", lead: "واحدة لوحدها، أو بوكس من ٣. وممكن تخلط رجالي وحريمي زي ما تحب.", all: "الكل", m: "رجالي", f: "حريمي", add: "ضيف", added: "اتضافت", out: "خلصت",
+  egp: "جنيه", full: "البوكس فيه ٣ روايح خلاص. شيل واحدة لو عايز تبدّلها.", none: "السلة لسه فاضية", one: "واحدة لوحدها · ضيف ٢ ويبقى بوكس", two: "فاضل واحدة والبوكس يكمل", three: "البوكس بتاعك جاهز", view: "شوف السلة",
+  bEye: "السلة", bH1: "اختيارك", bH2: "البوكس قرّب يكمل", bH3: "البوكس بتاعك", rm: "شيل", more: "ضيف روايح تانية", swap: "غيّر اختياراتي", nameL: "الاسم على غطا البوكس", nameP: "اسمك، أو اسم اللي هتهاديه", pf: "متختار لـ", you: "ليك",
+  sub: "٣ لوحدهم", save: "توفير البوكس", total: "الإجمالي", ship: "التوصيل بيتضاف في صفحة الدفع.", pay: "كمّل للدفع", need: "ضيف واحدة كمان ويبقى بوكس من ٣، أو شيل واحدة وخد واحدة بس.", up: n => `ضيف ${ad(n)} كمان وخد التلاتة بـ ${ad(PRICE.three)} جنيه بدل ${ad(PRICE.one * 3)}.`, next: "الخطوة الجاية: عنوانك والدفع في صفحة آمنة.", empty: "لسه مفيش حاجة هنا.", ml: "١٠ مل" };
+const S_AR_F = { eye: "اختاري بنفسك", h: "اختاري روايحك", lead: "واحدة لوحدها، أو بوكس من ٣. وممكن تخلطي رجالي وحريمي زي ما تحبي.", add: "ضيفي", full: "البوكس فيه ٣ روايح خلاص. شيلي واحدة لو عايزة تبدّليها.", one: "واحدة لوحدها · ضيفي ٢ ويبقى بوكس", view: "شوفي السلة", rm: "شيلي", more: "ضيفي روايح تانية", swap: "غيّري اختياراتي", nameP: "اسمك، أو اسم اللي هتهاديه", you: "ليكي", pay: "كمّلي للدفع", need: "ضيفي واحدة كمان ويبقى بوكس من ٣، أو شيلي واحدة وخدي واحدة بس.", up: n => `ضيفي ${ad(n)} كمان وخدي التلاتة بـ ${ad(PRICE.three)} جنيه بدل ${ad(PRICE.one * 3)}.` };
+const ad = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const ST = () => lang === "ar" ? (sex === "f" ? { ...S_AR, ...S_AR_F } : S_AR) : S_EN;
+const money = n => lang === "ar" ? `${ad(n)} جنيه` : `${n} EGP`;
+let basket = [], filt = "all", lidName = null;
+try { basket = JSON.parse(localStorage.getItem("nf-basket") || "[]").filter(x => typeof x === "string").slice(0, 3); } catch (e) {}
+const saveBasket = () => { try { localStorage.setItem("nf-basket", JSON.stringify(basket)); } catch (e) {} };
+const picked = () => basket.map(id => CATALOG.find(s => s.id === id)).filter(s => s && s.in_stock);
+const totalOf = n => n === 3 ? PRICE.three : n * PRICE.one;
+const shot = sc => `<img src="img/${encodeURIComponent(sc.id)}.webp" alt="" width="450" height="600" loading="lazy" onerror="this.style.visibility='hidden'">`;
+const payLink = (ids, name) => (ids.length === 3 ? LINKS.bundle : LINKS.single) + "&nfp=" + ids.join("-") + (name ? "&n=" + encodeURIComponent(name) : "");
+
+function shop(){
+  const s = ST(), list = CATALOG.slice().sort((a, b) => (b.in_stock - a.in_stock));
+  basket = picked().map(x => x.id); saveBasket();
+  el(`<div id="stage" class="short" aria-hidden="true"></div><div class="qpanel shop"><div class="qtop"><span></span><button class="back" type="button" id="back">${lang === "ar" ? "→" : "←"} ${TX().back}</button></div>
+  <p class="eyebrow">${s.eye}</p><h1 class="shoph">${s.h}</h1><p class="lead">${s.lead}</p>
+  <div class="offers"><span><b>${money(PRICE.one)}</b>1 × ${s.ml}</span><span><b>${money(PRICE.three)}</b>3 × ${s.ml} <s>${money(PRICE.one * 3)}</s></span></div>
+  <div class="filters" role="radiogroup" aria-label="${s.h}">${["all", "m", "f"].map(f => `<button type="button" role="radio" class="pill${filt === f ? " on" : ""}" aria-checked="${filt === f}" data-f="${f}">${s[f]}</button>`).join("")}</div>
+  <ul class="shelf">${list.map(sc => `<li data-id="${esc(sc.id)}" data-g="${sc.gender}"><button type="button" class="item" ${sc.in_stock ? "" : "disabled"}>${shot(sc)}<span class="tag">${sexLbl(sc)}</span>
+    <span class="iname">${esc(nm(sc))}</span><span class="inote">${esc(notes(sc))}</span><span class="iinsp">${esc(insp(sc))}</span><span class="iadd"></span></button></li>`).join("")}</ul></div>
+  <div class="stick tray" id="stick"><div class="traybox"><div class="thumbs" aria-hidden="true"></div><p role="status" id="traymsg"></p><button class="btn primary" type="button" id="view"></button></div></div>`);
+  SCENE.show(true); SCENE.set("build");
+  const paint = msg => {
+    const p = picked(), n = p.length;
+    document.querySelectorAll(".shelf li").forEach(li => { const on = basket.includes(li.dataset.id), b = li.querySelector(".item"); li.hidden = filt !== "all" && li.dataset.g !== filt && li.dataset.g !== "u"; li.classList.toggle("on", on); b.setAttribute("aria-pressed", on); li.querySelector(".iadd").textContent = b.disabled ? s.out : on ? "✓ " + s.added : "+ " + s.add; });
+    document.querySelector(".thumbs").innerHTML = [0, 1, 2].map(i => `<i>${p[i] ? shot(p[i]) : ""}</i>`).join("");
+    document.getElementById("traymsg").textContent = msg || [s.none, s.one, s.two, s.three][n];
+    const v = document.getElementById("view"); v.textContent = n ? `${s.view} · ${money(totalOf(n))}` : s.view; v.disabled = !n;
+  };
+  document.querySelectorAll(".item").forEach(b => b.onclick = () => { const id = b.parentNode.dataset.id, i = basket.indexOf(id);
+    if (i >= 0) basket.splice(i, 1); else if (basket.length >= 3) { paint(s.full); const t = document.querySelector(".traybox"); t.classList.remove("shake"); void t.offsetWidth; t.classList.add("shake"); return; } else basket.push(id);
+    saveBasket(); paint(); });
+  document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filt = b.dataset.f; document.querySelectorAll("[data-f]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); paint(); });
+  document.getElementById("view").onclick = () => { step = -4; render(); };
+  document.getElementById("back").onclick = () => { step = -1; render(); };
+  paint();
+}
+
+function basketPage(){
+  const s = ST(), p = picked(), n = p.length; if (lidName === null) lidName = cname;
+  if (!n) { step = -3; return shop(); }
+  const star = document.querySelector(".brand svg").outerHTML;
+  el(`<div id="stage" class="short" aria-hidden="true"></div><div class="qpanel shop"><div class="qtop"><span></span><button class="back" type="button" id="back">${lang === "ar" ? "→" : "←"} ${s.swap}</button></div>
+  <p class="eyebrow">${s.bEye}</p><h1 class="shoph">${[s.bH1, s.bH2, s.bH3][n - 1]}</h1>
+  ${n === 3 ? `<div class="lid" aria-hidden="true"><div class="lidl">${star}<b>NAFHAA</b></div><div class="lidr"><small>${s.pf}</small><strong id="lid"></strong></div></div>
+  <label class="namefield"><span>${s.nameL}</span><input id="lname" type="text" maxlength="16" autocomplete="off" placeholder="${s.nameP}" value="${esc(lidName)}"></label>` : ""}
+  <ul class="lines">${p.map(sc => `<li>${shot(sc)}<div><b>${esc(nm(sc))}</b><span>${sexLbl(sc)} · ${s.ml}</span><span>${esc(notes(sc))}</span></div><button type="button" class="rm" data-rm="${esc(sc.id)}" aria-label="${s.rm} ${esc(nm(sc))}">${s.rm}</button></li>`).join("")}</ul>
+  ${n < 3 ? `<button class="upsell" type="button" id="more"><b>+ ${s.more}</b><span>${s.up(3 - n)}</span></button>` : ""}
+  <dl class="sum">${n === 3 ? `<div><dt>${s.sub}</dt><dd>${money(PRICE.one * 3)}</dd></div><div><dt>${s.save}</dt><dd>− ${money(PRICE.one * 3 - PRICE.three)}</dd></div>` : ""}<div class="tot"><dt>${s.total}</dt><dd>${money(totalOf(n))}</dd></div></dl>
+  <p class="note">${s.ship}</p>
+  <div class="order">${n === 2 ? `<p class="note need">${s.need}</p>` : `<a class="btn primary" id="pay" href="${payLink(p.map(x => x.id), lidName)}">${s.pay} · ${money(totalOf(n))}</a><p class="note">${s.next}</p>`}</div></div>`);
+  SCENE.show(true); SCENE.set("build");
+  const lid = () => { const e = document.getElementById("lid"); if (e) { e.textContent = lidName || s.you; e.style.fontSize = Math.min(34, 300 / Math.max(6, (lidName || s.you).length)) + "px"; } const a = document.getElementById("pay"); if (a) a.href = payLink(p.map(x => x.id), lidName); };
+  const ln = document.getElementById("lname"); if (ln) ln.oninput = e => { lidName = e.target.value.trim(); lid(); };
+  lid();
+  document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { basket = basket.filter(x => x !== b.dataset.rm); saveBasket(); render(); });
+  ["back", "more"].forEach(i => { const b = document.getElementById(i); if (b) b.onclick = () => { step = -3; render(); }; });
 }
 
 const SCENE = { set: k => window.SCENE && window.SCENE.set(k), show: v => window.SCENE && window.SCENE.show(v) };
@@ -1335,15 +1426,16 @@ const SCENE = { set: k => window.SCENE && window.SCENE.set(k), show: v => window
 const SC = [["nightout","cozy"],["streets","horizon"],["numbers","heart"],["plan","pressure"],["crowd","pair"],["frame","blob"],["network","ripple"],["grid","chaos"],
   ["sea","linen","jasmine","vanilla","souk"],["summer","spring","autumn","winter"],["aura","trail","rings"],["minimal","frame","burst","relaxed"]];
 
-function render(){ clearTimeout(wrapT); applySex(); if (step === -2) giftPick(); else if (step < 0) start(); else if (step < Q.length) question(); else result(); }
+function render(){ clearTimeout(wrapT); applySex(); if (step === -2) giftPick(); else if (step === -3) shop(); else if (step === -4) basketPage(); else if (step < 0) start(); else if (step < Q.length) question(); else result(); }
 document.getElementById("lang").onclick = () => setLang(lang === "en" ? "ar" : "en");
 // Ad links: ...#quiz (or #quiz-ar) jumps straight to question 1; ?lang=ar forces Arabic.
 const qs = new URLSearchParams(location.search), h = location.hash;
 if (h === "#quiz" || h === "#quiz-ar") step = 0;
 if (h === "#gift" || h === "#gift-ar") step = -2;
+if (h === "#shop" || h === "#shop-ar") step = -3;
 CATALOG = clean(FALLBACK.scents);
-setLang(qs.get("lang") === "ar" || h === "#quiz-ar" || h === "#gift-ar" || (!qs.get("lang") && /^ar/.test(navigator.language || "")) ? "ar" : "en");
-loadCatalog().then(() => { if (step >= Q.length) render(); });
+setLang(qs.get("lang") === "ar" || h === "#quiz-ar" || h === "#gift-ar" || h === "#shop-ar" || (!qs.get("lang") && /^ar/.test(navigator.language || "")) ? "ar" : "en");
+loadCatalog().then(() => { if (step >= Q.length || step === -3 || step === -4) render(); });
 }
 </script>
 </body>

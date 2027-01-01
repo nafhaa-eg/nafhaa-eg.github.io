@@ -3,7 +3,7 @@
    drifting petal accents (titles, footer, product page) and the brand dark mode stylesheet. */
 (function () {
   if (window.__nfStore) return; window.__nfStore = 1;
-  const BASE = 'https://nafhaa-eg.github.io/store/', V = '11.' + Math.floor(Date.now() / 36e5);   // hourly cache-bust for css + drift
+  const BASE = 'https://nafhaa-eg.github.io/store/', V = '12.' + Math.floor(Date.now() / 36e5);   // hourly cache-bust for css + drift
   const ord = document.createElement('style'); ord.textContent = '@layer nfz;'; document.head.prepend(ord);
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'nf.css?v=' + V; document.head.appendChild(css);
   const fonts = document.createElement('link'); fonts.rel = 'stylesheet'; fonts.href = 'https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Noto+Nastaliq+Urdu:wght@500;600&family=Inter:wght@400;500&display=swap'; document.head.appendChild(fonts);
@@ -82,4 +82,54 @@
     let tm = 0; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(all, 250); }).observe(document.body, { childList: true, subtree: true });
     let was = dark(); new MutationObserver(() => { const d = dark(); if (d !== was) { was = d; live.forEach((a) => a.setDark(d)); } }).observe(html, { attributes: true, attributeFilter: ['class'] });
   });
+})();
+
+/* Basket handover from the quiz site: /products/...?nfp=DW  or  ?nfp=DW-SJ-BI (&n=name for the lid).
+   Covers the page, selects the scents, opens checkout, and leaves only this basket in the cart. It never places the order. */
+(function () {
+  const N = { DW: 'Desert Wind', VI: 'Velvet Iris', AL: 'Amber Leather', MO: 'Midnight Orchid', GT: 'Golden Tobacco', BI: 'Black Incense', SJ: 'Solar Jasmine', WB: 'White Bloom', AB: 'Amber Blossom', SC: 'Star Caramel', PL: 'Pink Lilac', VP: 'Velvet Patchouli' };
+  const HOME = 'https://nafhaa-eg.github.io/', q = new URLSearchParams(location.search), S = sessionStorage, $$ = (s) => [...document.querySelectorAll(s)], wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const ids = (q.get('nfp') || '').split('-').filter((x) => N[x]).filter((x, i, a) => a.indexOf(x) === i), names = ids.map((x) => N[x]);
+  const until = async (fn, ms) => { const t = Date.now(); for (;;) { const v = fn(); if (v) return v; if (Date.now() - t > ms) return null; await wait(120); } };
+  const has = (t, list) => list.every((n) => t.includes(n)) && Object.values(N).filter((n) => t.includes(n)).length === list.length;
+  const RM = 'button[aria-label="Remove item"]';
+  let cover = null;
+  function show(en, ar, links) {
+    if (!cover) { cover = document.createElement('div'); cover.setAttribute('role', 'status'); cover.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#17130F;color:#F4EDE3;display:grid;place-content:center;justify-items:center;gap:14px;padding:28px;text-align:center;font:17px/1.6 Inter,"IBM Plex Sans Arabic",sans-serif'; document.body.appendChild(cover); }
+    cover.innerHTML = '<div style="font:400 24px/1 Tenor Sans,serif;letter-spacing:7px;color:#C9A050">NAFHAA</div><div>' + en + '</div><div dir="rtl" lang="ar">' + ar + '</div>' + (links || []).map((l) => '<a href="' + l[1] + '" style="display:block;min-height:48px;line-height:48px;padding:0 26px;border-radius:999px;background:' + (l[2] ? '#C9A050;color:#17130F' : 'transparent;color:#E2C27F;border:1px solid #C9A050') + ';text-decoration:none">' + l[0] + '</a>').join('');
+  }
+  const hide = () => { if (cover) { cover.remove(); cover = null; } };
+  const sorry = () => show('One of your picks can\'t be ordered yet.', 'واحدة من اختياراتك مش متاحة للطلب دلوقتي.', [['Change my picks · غيّر اختياراتي', HOME + '#shop', 1], ['Reserve my box · احجز البوكس', HOME + 'reserve.html?utm_source=store']]);
+  async function tidy() {   // only this basket, quantity 1, and the name filled in
+    const list = JSON.parse(S.getItem('nfp') || '[]'); if (!list.length) return hide();
+    const rows = () => $$('li').filter((l) => l.querySelector(RM));
+    await until(() => rows().length, 9000);
+    for (let i = 0; i < 12; i++) {
+      const r = rows(), good = r.filter((l) => has(l.textContent, list)), bad = r.filter((l) => !good.includes(l)).concat(good.slice(1));
+      if (!good.length) break;
+      if (bad.length) { bad[0].querySelector(RM).click(); await wait(900); continue; }
+      const d = good[0].querySelector('button[aria-label="Decrease quantity"]'); if (d && +(d.parentElement.textContent.trim() || 1) > 1) { d.click(); await wait(900); continue; }
+      break;
+    }
+    const f = document.querySelector('input[name=full_name]'), n = S.getItem('nfpn');
+    if (f && n && !f.value) { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(f, n); f.dispatchEvent(new Event('input', { bubbles: true })); }
+    S.removeItem('nfp'); S.removeItem('nfpn'); hide();
+  }
+  async function go() {
+    show('Opening secure checkout…', 'بنفتحلك صفحة الدفع…');
+    let opt;
+    if (ids.length === 3) {
+      const b = await until(() => document.querySelector('button[aria-haspopup=listbox]'), 12000); if (!b) return hide();
+      b.click(); opt = await until(() => $$('[role=option]').find((o) => has(o.textContent, names)), 2500);
+    } else opt = await until(() => $$('[role=radio]').find((o) => has(o.textContent + (o.getAttribute('aria-label') || ''), names)), 12000);
+    if (!opt) return sorry();
+    opt.click(); await wait(600);
+    const buy = await until(() => $$('button').find((b) => !b.disabled && /^(Buy now|إتمام الطلب)$/.test(b.textContent.trim())), 2500);
+    if (!buy) return sorry();
+    S.setItem('nfp', JSON.stringify(names)); S.setItem('nfpn', q.get('n') || ''); buy.click();
+    if (await until(() => location.pathname === '/checkout', 9000)) return tidy();
+    S.removeItem('nfp'); S.removeItem('nfpn'); sorry();
+  }
+  const run = () => { if ((ids.length === 1 || ids.length === 3) && location.pathname.startsWith('/products/')) go(); else if (location.pathname === '/checkout' && S.getItem('nfp')) tidy(); };
+  if (!window.__nfBasket) { window.__nfBasket = 1; document.body ? run() : addEventListener('DOMContentLoaded', run); }
 })();
