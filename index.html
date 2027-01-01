@@ -132,7 +132,8 @@ h1:focus,h2:focus{outline:none}
 .item:focus-visible,.filters .pill:focus-visible,.rm:focus-visible,.upsell:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .tag{position:absolute;top:8px;inset-inline-start:8px;background:rgba(23,19,15,.82);color:var(--sand);border-radius:999px;padding:3px 10px;font-size:12px}
 .iname{font-size:16px;font-weight:600}.inote,.iinsp{font-size:13px;line-height:1.4;color:#CFC4B5}.iinsp{color:var(--gold2)}
-.iadd{margin-top:auto;padding-top:10px!important;font-size:15px;font-weight:600;color:var(--gold2)}.on .item{border-color:var(--gold);background:#33281a}.item[disabled]{opacity:.5;cursor:default}
+.istock{font-size:13px;font-weight:600;color:#B9D3A4}.istock.low{color:#F0B874}.istock.no{color:#E6A08F}.item[disabled] .iadd{display:none}.item[disabled] img{filter:grayscale(.8);opacity:.55}.stick.tray[hidden]{display:none}.stockmsg{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 16px;padding:14px 16px;border:1px solid var(--gold);border-radius:14px;background:rgba(201,160,80,.1)}.stockmsg p{flex:1 1 220px;margin:0;font-size:15px;line-height:1.5}
+.iadd{margin-top:auto;padding-top:10px!important;font-size:15px;font-weight:600;color:var(--gold2)}.on .item{border-color:var(--gold);background:#33281a}.item[disabled]{cursor:default}
 .traybox{width:100%;max-width:520px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;background:#221C16;border:1px solid rgba(201,160,80,.45);border-radius:18px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.traybox p{font-size:14px;line-height:1.35;color:var(--sand)}.traybox .btn{grid-column:1/-1;font-family:inherit;min-height:48px}.btn:disabled{opacity:.45;cursor:default}
 .thumbs{display:flex;gap:6px}.thumbs i{width:34px;height:44px;border:1px dashed #7d6a4b;border-radius:8px;overflow:hidden}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .has-stick .wrap:has(.shelf){padding-bottom:170px}.traybox.shake{animation:nfshake .4s ease}
@@ -944,14 +945,24 @@ function parseCSV(txt){
 function clean(list){
   return list.map(x => { const o = { ...x }; for (const k of [...ATTRS, "morning", "evening", "night"]) o[k] = +o[k] || 0;
     o.in_stock = !["false", "no", "0", "out"].includes(String(x.in_stock ?? "true").trim().toLowerCase());
+    o.left = String(x.left ?? "").trim() === "" ? null : Math.max(0, +x.left || 0); if (o.left === 0) o.in_stock = false;
     { const g = String(x.gender || (FALLBACK.scents.find(f => f.id === x.id) || {}).gender || "u").trim().toLowerCase(); o.gender = /^(f|w|female|woman|women|حريمي|ست)/.test(g) ? "f" : /^(m|male|man|men|رجالي|راجل)/.test(g) ? "m" : "u"; }
     return o; }).filter(x => x.id && x.name_en);
 }
-let CATALOG_FROM_SHEET = false;
+let CATALOG_FROM_SHEET = false, STOCK = null, BOTTLES = null;   // STOCK: null = still checking, true = live numbers loaded, false = couldn't check
+const noStock = l => l.map(x => ({ ...x, in_stock: false, left: null }));
+// Live stock only. If it can't be read, nothing is sold: people can reserve instead.
+async function loadStock(){
+  try { const r = await fetch(CATALOG_CSV, { cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined }); if (r.ok) { const raw = parseCSV(await r.text()), l = clean(raw);
+    if (l.length && "left" in raw[0]) { CATALOG = l; CATALOG_FROM_SHEET = true; STOCK = true; BOTTLES = raw[0].bottles_left === "" || raw[0].bottles_left == null ? null : +raw[0].bottles_left || 0; return true; } } } catch (_) {}
+  CATALOG = noStock(CATALOG); STOCK = false; return false;
+}
+const canSell = ids => STOCK === true && (ids.length === 1 || ids.length === 3) && (BOTTLES === null || BOTTLES >= ids.length) && ids.every(i => { const x = CATALOG.find(c => c.id === i); return x && x.in_stock; });
+const RESERVE = "reserve.html?utm_source=shop";
 async function loadCatalog(){
-  // 1) the Google Sheet, 2) catalog.json beside this page, 3) the copy built into this page
-  try { if (CATALOG_CSV) { const r = await fetch(CATALOG_CSV, { cache: "no-store" }); if (r.ok) { const l = clean(parseCSV(await r.text())); if (l.length) { CATALOG = l; CATALOG_FROM_SHEET = true; } } } } catch (_) {}
-  try { const r = await fetch("catalog.json", { cache: "no-store" }); if (r.ok) { const j = await r.json(); if (j.families) FAMILIES = j.families; const l = clean(j.scents); if (l.length && !CATALOG_FROM_SHEET) CATALOG = l; } } catch (_) {}
+  // the page's own copy gives names and notes; only the Google Sheet says what can be sold
+  try { const r = await fetch("catalog.json", { cache: "no-store" }); if (r.ok) { const j = await r.json(); if (j.families) FAMILIES = j.families; const l = clean(j.scents); if (l.length) CATALOG = noStock(l); } } catch (_) {}
+  await loadStock();
 }
 
 // ---- Questions. Personality ones carry a letter; every answer nudges a scent profile. ----
@@ -1297,15 +1308,16 @@ function result(){
 // no men's/women's scents for this person yet: show the personality, no mixed box
 function noBoxPage(r, ty){
   const ar = lang === "ar", w = (gift ? gsex : sex) === "f", t = TX();
-  const msg = ar ? (w ? (gift ? "الروايح الحريمي جاية قريب. لسه مش هنقدر نعمل لها بوكس، بس تقدر تختار روايح بنفسك." : "الروايح الحريمي جاية قريب. لسه مش هنقدر نعملك بوكس، بس تقدري تختاري روايح بنفسك.")
-                       : (gift ? "الروايح الرجالي جاية قريب. لسه مش هنقدر نعمل له بوكس، بس تقدر تختار روايح بنفسك." : "الروايح الرجالي جاية قريب. لسه مش هنقدر نعملك بوكس، بس تقدر تختار روايح بنفسك."))
-                 : (w ? "Women's scents are coming soon, so we can't build a box yet. You can still pick scents yourself." : "Men's scents are coming soon, so we can't build a box yet. You can still pick scents yourself.");
+  const msg = ar ? (w ? (gift ? "الروايح الحريمي خلصانة دلوقتي. لسه مش هنقدر نعمل لها بوكس، بس تقدر تختار من المتاح بنفسك." : "الروايح الحريمي خلصانة دلوقتي. لسه مش هنقدر نعملك بوكس، بس تقدري تختاري من المتاح بنفسك.")
+                       : (gift ? "الروايح الرجالي خلصانة دلوقتي. لسه مش هنقدر نعمل له بوكس، بس تقدر تختار من المتاح بنفسك." : "الروايح الرجالي خلصانة دلوقتي. لسه مش هنقدر نعملك بوكس، بس تقدر تختار من المتاح بنفسك."))
+                 : (w ? "Women's scents are out of stock right now, so we can't build a box yet. You can still pick from what's in stock." : "Men's scents are out of stock right now, so we can't build a box yet. You can still pick from what's in stock.");
   el(`<div class="qpanel"><p class="eyebrow">${gift ? esc(t.giftYou || "") : esc(t.you)} · ${r.code}</p><h1>${esc(ty[lang])}</h1>
   <p class="lead">${esc(ty["praise_" + lang] || ty["d_" + lang])}</p>
   <p class="lead" style="opacity:.85">${msg}</p>
-  <div class="choices"><a class="card big" href="${LINKS.bundle}"><strong>${t.buildTitle}</strong><small>${t.buildSub}</small></a></div>
+  <div class="choices"><a class="card big" href="#shop" id="toshop"><strong>${t.buildTitle}</strong><small>${t.buildSub}</small></a></div>
   <button class="back" type="button" id="again" style="justify-self:center">${t.restart}</button></div>`);
   SCENE.show(false);
+  document.getElementById("toshop").onclick = e => { e.preventDefault(); step = -3; render(); scrollTo(0, 0); };
   document.getElementById("again").onclick = () => { step = -1; answers = []; gift = false; wrapDone = ""; render(); };
 }
 function resultFull(){
@@ -1320,6 +1332,8 @@ function resultFull(){
       <div class="role">${so[lang]} · ${esc(famName(famOf(sc.family)))} · ${sexLbl(sc)}</div><div class="name">${esc(nm(sc))}</div><p class="insp">${esc(insp(sc))}</p><p>${esc(notes(sc))}</p>
       <p class="whyp"><b>${t.why}:</b> ${reason(sc, s, r)}</p>
       <div class="when">${esc(so["when_" + lang])}</div></div></div>`; };
+  const rids = slots.map(s => r.picks[s].id), sell = canSell(rids);   // order only what is really in stock, otherwise reserve
+  const ctaHref = sell ? payLink(rids, gift ? "" : cname) : RESERVE, ctaTxt = x => sell ? (gift ? t.giftOrder : x) : ST().res;
   const trioName = slots.map(s => r.picks[s].name_en).join(" + ");
   const packCode = `NAFHAA-${r.code}-${slots.map(s => r.picks[s].id).join("-")}`;   // paste into the order note; the packing tool reads it
   const eyebrow = gift ? (lang === "ar" ? `${t.giftFor} ${gname ? esc(gname) : "حد غالي عليك"}` : `${t.giftFor} ${gname ? esc(gname) : "someone special"} · ${t.giftYou}`)
@@ -1329,7 +1343,7 @@ function resultFull(){
   <p class="rare">${rarity(ty, r.code)}</p>
   <h2 style="margin-top:30px">${gift ? t.giftTrio : t.yourTrio}</h2><p class="lead" style="margin-top:6px">${gift ? t.giftTrioLead : t.trioLead}</p><p class="share">${gift ? t.giftShare : t.share}</p>
   <div class="trio">${slots.map(card).join("")}</div>
-  <div class="order"><a class="btn primary" href="${boxLink(slots.map(s => r.picks[s].id))}&nfp=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.order}</a></div>
+  <div class="order"><a class="btn primary" href="${ctaHref}">${ctaTxt(t.order)}</a>${sell ? "" : `<p class="note">${STOCK === null ? ST().chk : ST().resNote}</p>`}</div>
   <p class="lead">${esc(ty["praise_" + lang] || ty["d_" + lang])}</p>
   <div class="chips">${(ty["strengths_" + lang] || []).map(x => `<span>${esc(x)}</span>`).join("")}</div>
   <p class="style"><b>${gift ? t.giftStyle : t.styleLbl}:</b> ${esc(ty["d_" + lang])}</p>
@@ -1340,7 +1354,7 @@ function resultFull(){
     <p class="subs">${esc(lang === "ar" ? r.fam.f.subs_ar : r.fam.f.subs)}</p>
     <p>${esc(lang === "ar" ? r.fam.f.desc_ar : r.fam.f.desc_en)}</p>
     ${r.fam.letters.length ? `<p class="whyp"><b>${gift ? t.giftFamWhy : t.famWhy}:</b> ${r.fam.letters.map(L => `${L} · ${esc(DIMS[L][lang])}`).join(lang === "ar" ? "، " : ", ")}.</p>` : ""}
-    <h3>${t.inFamily}</h3>
+    <h3>${r.famList.some(x => x.in_stock) ? t.inFamily : lang === "ar" ? "من النوع ده" : "In this family"}</h3>
     <ul class="plist">${r.famList.map(sc => `<li><b>${esc(nm(sc))}</b><span>${esc(subName(sc))} · ${sexLbl(sc)} · ${esc(insp(sc))}</span></li>`).join("")}</ul>
   </div>` : ""}
   <div class="tips"><h3>${t.tipsH}</h3><ul>${t.tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
@@ -1348,21 +1362,24 @@ function resultFull(){
     <button class="back" type="button" id="again" style="justify-self:center">${t.restart}</button>
     <p class="note">${t.disclaimer}</p>
   </div></div>
-  <div class="stick" id="stick"><a class="btn primary" href="${boxLink(slots.map(s => r.picks[s].id))}&nfp=${slots.map(s => r.picks[s].id).join("-")}${!gift && cname ? "&n=" + encodeURIComponent(cname) : ""}">${gift ? t.giftOrder : t.stick}</a></div>`);
+  <div class="stick" id="stick"><a class="btn primary" href="${ctaHref}">${ctaTxt(t.stick)}</a></div>`);
+  if (sell) document.querySelectorAll(".order a.btn.primary, #stick a.btn.primary").forEach(a => a.onclick = async e => { e.preventDefault(); const x = a.textContent; a.textContent = ST().chk; await loadStock(); if (canSell(rids)) { a.textContent = x; location.href = ctaHref; } else render(); });
   SCENE.show(true); SCENE.set("result:" + r.code + "|" + slots.map(s => r.picks[s].id).join("-"));
   document.getElementById("again").onclick = () => { step = -1; answers = []; gift = false; wrapDone = ""; render(); };
 }
 
 // ---- Shop: choose your own scents, 1 single or a box of 3, men's and women's together. EasyOrders only takes the order and payment. ----
-const S_EN = { eye: "Choose your own", h: "Pick your scents", lead: "One single, or a box of three. Mix men's and women's however you like.", all: "All", m: "For him", f: "For her", add: "Add", added: "Added", out: "Sold out",
+const S_EN = { eye: "Choose your own", h: "Pick your scents", lead: "One single, or a box of three. Mix men's and women's however you like.", all: "All", m: "For him", f: "For her", add: "Add", added: "Added", out: "Out of stock", wait: "Checking stock…", left: n => n <= 5 ? `Only ${n} left` : "In stock", res: "Reserve my box", resNote: "Nothing to pay now. We'll message you when it's ready.",
+  closed: "Everything is out of stock right now. Reserve your box and you'll be first when the next batch is ready.", unk: "We couldn't check stock just now.", retry: "Try again", noBoxLeft: "There aren't enough bottles left for a box of 3 right now. Pick one, or reserve your box.", gone: x => `${x} just went out of stock, so we took it out of your basket.`, chk: "Checking stock…",
   egp: "EGP", full: "Your box has 3 scents. Remove one to swap it.", none: "Your basket is empty", one: "1 single · add 2 more for a box", two: "1 more and your box is ready", three: "Your box of 3 is ready", view: "View basket",
   bEye: "Your basket", bH1: "Your single", bH2: "Almost a box", bH3: "Your box of 3", rm: "Remove", more: "Add more scents", swap: "Change my picks", nameL: "Name on the box lid", nameP: "Your name, or theirs if it's a gift", pf: "Picked for", you: "You",
   sub: "3 singles", save: "Box saving", total: "Total", ship: "Delivery is added at checkout.", pay: "Go to checkout", need: "Add 1 more for a box of three, or remove one to order a single.", up: n => `Add ${n} more and get all three for ${PRICE.three} EGP instead of ${PRICE.one * 3}.`, next: "Next: your address and payment on our secure checkout.", empty: "Nothing here yet.", ml: "10 ml" };
-const S_AR = { eye: "اختار بنفسك", h: "اختار روايحك", lead: "واحدة لوحدها، أو بوكس من ٣. وممكن تخلط رجالي وحريمي زي ما تحب.", all: "الكل", m: "رجالي", f: "حريمي", add: "ضيف", added: "اتضافت", out: "خلصت",
+const S_AR = { eye: "اختار بنفسك", h: "اختار روايحك", lead: "واحدة لوحدها، أو بوكس من ٣. وممكن تخلط رجالي وحريمي زي ما تحب.", all: "الكل", m: "رجالي", f: "حريمي", add: "ضيف", added: "اتضافت", out: "خلصت", wait: "بنشوف المتاح…", left: n => n <= 5 ? (n === 1 ? "فاضل واحدة بس" : n === 2 ? "فاضل اتنين بس" : `فاضل ${ad(n)} بس`) : "متاحة", res: "احجز البوكس", resNote: "مش هتدفع حاجة دلوقتي. هنبعتلك لما يبقى جاهز.",
+  closed: "كل الروايح خلصانة دلوقتي. احجز البوكس بتاعك وهتبقى أول واحد لما الدفعة الجاية تجهز.", unk: "معرفناش نشوف المتاح دلوقتي.", retry: "جرّب تاني", noBoxLeft: "الإزايز المتاحة دلوقتي مش مكفية بوكس من ٣. اختار واحدة، أو احجز البوكس.", gone: x => `${x} لسه خلصانة حالاً، فشلناها من السلة.`, chk: "بنشوف المتاح…",
   egp: "جنيه", full: "البوكس فيه ٣ روايح خلاص. شيل واحدة لو عايز تبدّلها.", none: "السلة لسه فاضية", one: "واحدة لوحدها · ضيف ٢ ويبقى بوكس", two: "فاضل واحدة والبوكس يكمل", three: "البوكس بتاعك جاهز", view: "شوف السلة",
   bEye: "السلة", bH1: "اختيارك", bH2: "البوكس قرّب يكمل", bH3: "البوكس بتاعك", rm: "شيل", more: "ضيف روايح تانية", swap: "غيّر اختياراتي", nameL: "الاسم على غطا البوكس", nameP: "اسمك، أو اسم اللي هتهاديه", pf: "متختار لـ", you: "ليك",
   sub: "٣ لوحدهم", save: "توفير البوكس", total: "الإجمالي", ship: "التوصيل بيتضاف في صفحة الدفع.", pay: "كمّل للدفع", need: "ضيف واحدة كمان ويبقى بوكس من ٣، أو شيل واحدة وخد واحدة بس.", up: n => `ضيف ${ad(n)} كمان وخد التلاتة بـ ${ad(PRICE.three)} جنيه بدل ${ad(PRICE.one * 3)}.`, next: "الخطوة الجاية: عنوانك والدفع في صفحة آمنة.", empty: "لسه مفيش حاجة هنا.", ml: "١٠ مل" };
-const S_AR_F = { eye: "اختاري بنفسك", h: "اختاري روايحك", lead: "واحدة لوحدها، أو بوكس من ٣. وممكن تخلطي رجالي وحريمي زي ما تحبي.", add: "ضيفي", full: "البوكس فيه ٣ روايح خلاص. شيلي واحدة لو عايزة تبدّليها.", one: "واحدة لوحدها · ضيفي ٢ ويبقى بوكس", view: "شوفي السلة", rm: "شيلي", more: "ضيفي روايح تانية", swap: "غيّري اختياراتي", nameP: "اسمك، أو اسم اللي هتهاديه", you: "ليكي", pay: "كمّلي للدفع", need: "ضيفي واحدة كمان ويبقى بوكس من ٣، أو شيلي واحدة وخدي واحدة بس.", up: n => `ضيفي ${ad(n)} كمان وخدي التلاتة بـ ${ad(PRICE.three)} جنيه بدل ${ad(PRICE.one * 3)}.` };
+const S_AR_F = { res: "احجزي البوكس", resNote: "مش هتدفعي حاجة دلوقتي. هنبعتلك لما يبقى جاهز.", closed: "كل الروايح خلصانة دلوقتي. احجزي البوكس بتاعك وهتبقي أول واحدة لما الدفعة الجاية تجهز.", retry: "جرّبي تاني", noBoxLeft: "الإزايز المتاحة دلوقتي مش مكفية بوكس من ٣. اختاري واحدة، أو احجزي البوكس.", eye: "اختاري بنفسك", h: "اختاري روايحك", lead: "واحدة لوحدها، أو بوكس من ٣. وممكن تخلطي رجالي وحريمي زي ما تحبي.", add: "ضيفي", full: "البوكس فيه ٣ روايح خلاص. شيلي واحدة لو عايزة تبدّليها.", one: "واحدة لوحدها · ضيفي ٢ ويبقى بوكس", view: "شوفي السلة", rm: "شيلي", more: "ضيفي روايح تانية", swap: "غيّري اختياراتي", nameP: "اسمك، أو اسم اللي هتهاديه", you: "ليكي", pay: "كمّلي للدفع", need: "ضيفي واحدة كمان ويبقى بوكس من ٣، أو شيلي واحدة وخدي واحدة بس.", up: n => `ضيفي ${ad(n)} كمان وخدي التلاتة بـ ${ad(PRICE.three)} جنيه بدل ${ad(PRICE.one * 3)}.` };
 const ad = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 const ST = () => lang === "ar" ? (sex === "f" ? { ...S_AR, ...S_AR_F } : S_AR) : S_EN;
 const money = n => lang === "ar" ? `${ad(n)} جنيه` : `${n} EGP`;
@@ -1376,34 +1393,50 @@ const payLink = (ids, name) => (ids.length === 3 ? boxLink(ids) : LINKS.single) 
 
 function shop(){
   const s = ST(), list = CATALOG.slice().sort((a, b) => (b.in_stock - a.in_stock));
-  basket = picked().map(x => x.id); saveBasket();
+  if (STOCK === true) { basket = picked().map(x => x.id); saveBasket(); }
+  const any = list.some(x => x.in_stock), note = STOCK === null ? "" : STOCK === false ? s.unk : !any ? s.closed : BOTTLES !== null && BOTTLES < 3 ? s.noBoxLeft : "";
   el(`<div id="stage" class="short" aria-hidden="true"></div><div class="qpanel shop"><div class="qtop"><span></span><button class="back" type="button" id="back">${lang === "ar" ? "→" : "←"} ${TX().back}</button></div>
   <p class="eyebrow">${s.eye}</p><h1 class="shoph">${s.h}</h1><p class="lead">${s.lead}</p>
   <div class="offers"><span><b>${money(PRICE.one)}</b>1 × ${s.ml}</span><span><b>${money(PRICE.three)}</b>3 × ${s.ml} <s>${money(PRICE.one * 3)}</s></span></div>
   <div class="filters" role="radiogroup" aria-label="${s.h}">${["all", "m", "f"].map(f => `<button type="button" role="radio" class="pill${filt === f ? " on" : ""}" aria-checked="${filt === f}" data-f="${f}">${s[f]}</button>`).join("")}</div>
+  ${note ? `<div class="stockmsg" role="status"><p>${note}</p>${STOCK === false ? `<button type="button" class="btn ghost" id="retry">${s.retry}</button>` : ""}<a class="btn primary" href="${RESERVE}">${s.res}</a></div>` : ""}
   <ul class="shelf">${list.map(sc => `<li data-id="${esc(sc.id)}" data-g="${sc.gender}"><button type="button" class="item" ${sc.in_stock ? "" : "disabled"}>${shot(sc)}<span class="tag">${sexLbl(sc)}</span>
-    <span class="iname">${esc(nm(sc))}</span><span class="inote">${esc(notes(sc))}</span><span class="iinsp">${esc(insp(sc))}</span><span class="iadd"></span></button></li>`).join("")}</ul></div>
+    <span class="iname">${esc(nm(sc))}</span><span class="inote">${esc(notes(sc))}</span><span class="iinsp">${esc(insp(sc))}</span><span class="istock${sc.in_stock ? sc.left !== null && sc.left <= 5 ? " low" : "" : " no"}">${STOCK === null ? s.wait : STOCK === false ? "" : sc.in_stock ? s.left(sc.left === null ? 99 : sc.left) : s.out}</span><span class="iadd"></span></button></li>`).join("")}</ul></div>
   <div class="stick tray" id="stick"><div class="traybox"><div class="thumbs" aria-hidden="true"></div><p role="status" id="traymsg"></p><button class="btn primary" type="button" id="view"></button></div></div>`);
   SCENE.show(true); SCENE.set("build");
   const paint = msg => {
     const p = picked(), n = p.length;
-    document.querySelectorAll(".shelf li").forEach(li => { const on = basket.includes(li.dataset.id), b = li.querySelector(".item"); li.hidden = filt !== "all" && li.dataset.g !== filt && li.dataset.g !== "u"; li.classList.toggle("on", on); b.setAttribute("aria-pressed", on); li.querySelector(".iadd").textContent = b.disabled ? s.out : on ? "✓ " + s.added : "+ " + s.add; });
+    document.querySelectorAll(".shelf li").forEach(li => { const on = basket.includes(li.dataset.id), b = li.querySelector(".item"); li.hidden = filt !== "all" && li.dataset.g !== filt && li.dataset.g !== "u"; li.classList.toggle("on", on); b.setAttribute("aria-pressed", on); li.querySelector(".iadd").textContent = b.disabled ? "" : on ? "✓ " + s.added : "+ " + s.add; });
     document.querySelector(".thumbs").innerHTML = [0, 1, 2].map(i => `<i>${p[i] ? shot(p[i]) : ""}</i>`).join("");
     document.getElementById("traymsg").textContent = msg || [s.none, s.one, s.two, s.three][n];
     const v = document.getElementById("view"); v.textContent = n ? `${s.view} · ${money(totalOf(n))}` : s.view; v.disabled = !n;
+    const tb = document.querySelector(".stick.tray"); if (tb) tb.hidden = !any;
   };
   document.querySelectorAll(".item").forEach(b => b.onclick = () => { const id = b.parentNode.dataset.id, i = basket.indexOf(id);
-    if (i >= 0) basket.splice(i, 1); else if (basket.length >= 3) { paint(s.full); const t = document.querySelector(".traybox"); t.classList.remove("shake"); void t.offsetWidth; t.classList.add("shake"); return; } else basket.push(id);
+    if (i >= 0) basket.splice(i, 1); else if (BOTTLES !== null && basket.length >= BOTTLES) { paint(s.noBoxLeft); return; } else if (basket.length >= 3) { paint(s.full); const t = document.querySelector(".traybox"); t.classList.remove("shake"); void t.offsetWidth; t.classList.add("shake"); return; } else basket.push(id);
     saveBasket(); paint(); });
   document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filt = b.dataset.f; document.querySelectorAll("[data-f]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); paint(); });
   document.getElementById("view").onclick = () => { step = -4; render(); };
   document.getElementById("back").onclick = () => { step = -1; render(); };
-  paint();
+  const rt = document.getElementById("retry"); if (rt) rt.onclick = async () => { rt.disabled = true; rt.textContent = s.chk; await loadStock(); render(); };
+  paint(goneMsg); goneMsg = "";
 }
 
+let goneMsg = "";
+// Last look at live stock right before the store opens: nobody is sent to pay for a scent that has run out.
+async function toCheckout(a){
+  const s = ST(), ids = basket.slice(), txt = a.textContent; a.textContent = s.chk; a.setAttribute("aria-busy", "true");
+  await loadStock();
+  if (canSell(ids)) { a.textContent = txt; a.removeAttribute("aria-busy"); location.href = payLink(ids, lidName); return; }
+  if (STOCK === true) { const lost = ids.filter(i => { const x = CATALOG.find(c => c.id === i); return !x || !x.in_stock; }); basket = ids.filter(i => !lost.includes(i)); saveBasket();
+    goneMsg = lost.length ? s.gone(lost.map(i => nm(CATALOG.find(c => c.id === i) || { name_en: i, name_ar: i })).join(lang === "ar" ? "، " : ", ")) : s.noBoxLeft; }
+  step = -3; render(); scrollTo(0, 0);
+}
 function basketPage(){
+  if (STOCK !== true) return shop();
   const s = ST(), p = picked(), n = p.length; if (lidName === null) lidName = cname;
   if (!n) { step = -3; return shop(); }
+  basket = p.map(x => x.id);
   const star = document.querySelector(".brand svg").outerHTML;
   el(`<div id="stage" class="short" aria-hidden="true"></div><div class="qpanel shop"><div class="qtop"><span></span><button class="back" type="button" id="back">${lang === "ar" ? "→" : "←"} ${s.swap}</button></div>
   <p class="eyebrow">${s.bEye}</p><h1 class="shoph">${[s.bH1, s.bH2, s.bH3][n - 1]}</h1>
@@ -1419,6 +1452,7 @@ function basketPage(){
   const ln = document.getElementById("lname"); if (ln) ln.oninput = e => { lidName = e.target.value.trim(); lid(); };
   lid();
   document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { basket = basket.filter(x => x !== b.dataset.rm); saveBasket(); render(); });
+  const pay = document.getElementById("pay"); if (pay) pay.onclick = e => { e.preventDefault(); if (!pay.hasAttribute("aria-busy")) toCheckout(pay); };
   ["back", "more"].forEach(i => { const b = document.getElementById(i); if (b) b.onclick = () => { step = -3; render(); }; });
 }
 
@@ -1435,7 +1469,7 @@ const qs = new URLSearchParams(location.search), h = location.hash;
 if (h === "#quiz" || h === "#quiz-ar") step = 0;
 if (h === "#gift" || h === "#gift-ar") step = -2;
 if (h === "#shop" || h === "#shop-ar") step = -3;
-CATALOG = clean(FALLBACK.scents);
+CATALOG = noStock(clean(FALLBACK.scents));
 setLang(qs.get("lang") === "ar" || h === "#quiz-ar" || h === "#gift-ar" || h === "#shop-ar" || (!qs.get("lang") && /^ar/.test(navigator.language || "")) ? "ar" : "en");
 loadCatalog().then(() => { if (step >= Q.length || step === -3 || step === -4) render(); });
 }
